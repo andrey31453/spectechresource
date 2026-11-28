@@ -152,6 +152,9 @@ onBeforeUnmount(() => {
           <img :src="category.image" alt="">
           <span v-if="variant !== 'dark'">{{ category.number }} / {{ category.title }}</span>
         </div>
+        <div v-if="embedded && variant === 'dark'" class="experimental__hero-machine experimental__hero-machine--aks">
+          <img src="/landing/images/hero/aks-hero.webp" alt="">
+        </div>
       </div>
       <div class="experimental__hero-lines" aria-hidden="true" />
     </section>
@@ -245,9 +248,12 @@ onBeforeUnmount(() => {
 .experimental__hero-machine:nth-child(2) { transform: translateY(34px); }
 .experimental__hero-machine:nth-child(3) { transform: translateY(12px); }
 .experimental__hero-machine img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.7) contrast(1.08); transition: transform .8s ease; }
+.experimental__hero-machine--aks { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
 .experimental__hero-machine span { position: absolute; right: 8px; bottom: 8px; left: 8px; color: white; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-shadow: 0 1px 5px #000; text-transform: uppercase; }
 .is-active .experimental__hero-machines { transform: translateY(0); opacity: .16; }
 .experimental--dark.is-active .experimental__hero-machines { right: 2vw; bottom: 6%; width: 58vw; height: 72%; opacity: .32; }
+.experimental--dark.is-active .experimental__hero-machine:not(.experimental__hero-machine--aks) { opacity: 0; transition: opacity .8s ease; }
+.experimental--dark.is-active .experimental__hero-machine--aks { opacity: 1; }
 .experimental__hero-lines { position: absolute; right: 0; bottom: 0; width: 44%; height: 75%; opacity: .4; background: repeating-linear-gradient(135deg, transparent 0 42px, currentColor 43px 44px); mask-image: linear-gradient(to left, black, transparent); }
 .experimental__categories { position: relative; max-width: 1440px; margin: 0 auto; padding: 70px clamp(20px, 4vw, 64px) 110px; }
 .experimental__section-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 30px; }

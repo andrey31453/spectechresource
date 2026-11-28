@@ -36,7 +36,7 @@ useJsonLd("product", {
         <EquipmentGallery :photos="model.photos" :title="title" />
         <div class="min-w-0 rounded-xl border border-[#e0e5e8] bg-white p-6 sm:p-8">
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#e0e5e8] pb-6">
-            <div><p class="m-0 text-2xl font-extrabold">{{ formatPrice(model.pricePerShift) }}</p><p v-if="model.pricePerShift" class="mt-1 mb-0 text-sm text-[#55616b]">за смену 8 часов</p></div>
+            <div><p class="m-0 text-2xl font-extrabold"><template v-if="model.pricePerShift"><span class="mr-1 text-sm font-semibold text-[#55616b]">от</span>{{ formatMoney(model.pricePerShift) }} <span class="font-normal text-[#55616b]">₽</span></template><template v-else-if="model.pricePerHour"><span class="mr-1 text-sm font-semibold text-[#55616b]">от</span>{{ formatMoney(model.pricePerHour) }} <span class="font-normal text-[#55616b]">₽</span></template><template v-else>—</template></p><p v-if="model.pricePerShift" class="mt-1 mb-0 text-sm text-[#55616b]">за смену 8 часов</p></div>
             <a href="#model-order" :class="button" :data-equipment-type-slug="typeSlug" :data-equipment-model-id="model.id" :data-equipment-label="title">Заказать {{ title }}</a>
           </div>
           <p v-if="model.pricePerHour" class="mt-4 text-sm text-[#55616b]">{{ formatPrice(model.pricePerHour) }} за час</p>

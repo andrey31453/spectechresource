@@ -37,32 +37,6 @@ async function logout() {
       <button type="button" class="button button--ghost" @click="logout">Выйти</button>
     </div>
 
-    <section class="admin-dashboard__todo">
-      <h2>Разделы</h2>
-      <p>
-        <NuxtLink to="/admin/leads"><strong>Заявки</strong></NuxtLink> — журнал: фильтры по статусу и датам,
-        поиск по контактам, карточка заявки с повтором отправки в Битрикс24 и выгрузка в CSV.
-      </p>
-      <p>
-        <NuxtLink to="/admin/catalog"><strong>Каталог</strong></NuxtLink> — разделы, виды техники, модели,
-        характеристики и цены. Изменения сразу видны на сайте.
-      </p>
-      <p>
-        <NuxtLink to="/admin/services"><strong>Услуги</strong></NuxtLink> — земляные работы, вывоз грунта,
-        демонтаж и другие услуги: описание, SEO-текст, изображение и публикация.
-      </p>
-      <p>
-        <NuxtLink to="/admin/settings"><strong>Настройки</strong></NuxtLink> — телефон и мессенджеры, адрес,
-        реквизиты, счётчик Метрики и города. Изменения сразу видны на сайте.
-      </p>
-      <p>
-        <NuxtLink to="/admin/pages"><strong>Страницы</strong></NuxtLink> — политика ПДн и другие статические
-        страницы: markdown-текст, SEO-поля и публикация. Адрес — корневой: <code>/код</code>.
-      </p>
-      <p>
-        <NuxtLink to="/admin/content"><strong>Контент</strong></NuxtLink> — FAQ для главной, видов и услуг,
-        преимущества, порядок работы и цифры доверия. Изменения сразу видны на сайте.
-      </p>
-    </section>
+    <AdminGuide />
   </div>
 </template>
