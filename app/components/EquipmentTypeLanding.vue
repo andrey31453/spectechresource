@@ -104,7 +104,14 @@ if (landing.value?.type.priceFrom) {
 
     <TypePhotoGallery :photos="gallery" :label="landing.type.name" />
 
-    <CtaBlock :phone="site?.phone ?? ''" />
+    <CtaBlock
+      v-if="site"
+      :phone="site.phone"
+      :title="`Нужна ${landing.type.name.toLowerCase()}?`"
+      :equipment-type-slug="typeSlug"
+      :equipment-label="landing.type.name"
+      text="Уточним наличие, рассчитаем смену и сроки подачи на объект."
+    />
 
     <section class="section" style="margin-top: 24px">
       <h2>Цена и условия</h2>
@@ -144,15 +151,6 @@ if (landing.value?.type.priceFrom) {
       <h2>Вопросы и ответы</h2>
       <FaqList :items="landing.faq" />
     </section>
-
-    <CtaBlock
-      v-if="site"
-      :phone="site.phone"
-      :title="`Нужна ${landing.type.name.toLowerCase()}?`"
-      :equipment-type-slug="typeSlug"
-      :equipment-label="landing.type.name"
-      text="Уточним наличие, рассчитаем смену и сроки подачи на объект."
-    />
 
     <p v-if="site" class="muted" style="margin-top: 16px">{{ site.priceDisclaimer }}</p>
   </div>
