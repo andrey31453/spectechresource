@@ -75,6 +75,7 @@ const requisites = computed(() =>
               <NuxtLink to="/uslugi" :class="link">Услуги</NuxtLink>
               <NuxtLink to="/kontakty" :class="link">Контакты</NuxtLink>
               <NuxtLink to="/politika-obrabotki-personalnyh-dannyh" :class="link">Политика ПДн</NuxtLink>
+              <a href="/photo-credits.html" :class="link">Источники фотографий</a>
             </nav>
             <p class="mt-5 mb-0 text-xs leading-relaxed text-snow">© {{ year }} {{ site.companyName }}.</p>
           </div>

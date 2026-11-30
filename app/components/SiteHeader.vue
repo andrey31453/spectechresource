@@ -62,7 +62,7 @@ const isActive = (path: string) => path === "/arenda-"
   >
     <div class="mx-auto flex max-w-site items-center justify-between gap-3 px-5 py-3 md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
       <SiteBrand />
-      <nav class="hidden items-center justify-self-center gap-3 lg:flex" aria-label="Основное меню">
+      <nav class="hidden items-center justify-self-center gap-[18px] lg:flex" aria-label="Основное меню">
         <details class="group relative" @click="handleMenuClick">
           <summary :class="['flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold hover:text-flame2 [&::-webkit-details-marker]:hidden', isActive('/arenda-') || isActive('/katalog') ? 'text-flame2' : 'text-snow']">Каталог техники <SiteIcon name="chevron" class="size-3 transition-transform group-open:rotate-180" /></summary>
           <div class="absolute left-0 top-full max-h-[70dvh] w-80 overflow-auto rounded-card border border-line-dark bg-night p-2">
@@ -75,8 +75,8 @@ const isActive = (path: string) => path === "/arenda-"
             <NuxtLink v-for="service in services" :key="service.slug" :to="servicePath(service.slug)" :class="[menuLink, isActive(servicePath(service.slug)) ? 'bg-panel text-flame2!' : '']">{{ service.title }}</NuxtLink>
           </div>
         </details>
-        <NuxtLink to="/stoimost" :class="[menuLink, isActive('/stoimost') ? 'bg-panel text-flame2!' : '']">Стоимость</NuxtLink>
-        <NuxtLink to="/kontakty" :class="[menuLink, isActive('/kontakty') ? 'bg-panel text-flame2!' : '']">Контакты</NuxtLink>
+        <NuxtLink to="/stoimost" :class="[menuLink, 'px-0!', isActive('/stoimost') ? 'bg-panel text-flame2!' : '']">Стоимость</NuxtLink>
+        <NuxtLink to="/kontakty" :class="[menuLink, 'px-0!', isActive('/kontakty') ? 'bg-panel text-flame2!' : '']">Контакты</NuxtLink>
       </nav>
       <div class="flex items-center justify-self-end gap-3">
         <a :href="telHref(site.phone)" class="hidden min-h-11 shrink-0 items-center whitespace-nowrap text-sm font-bold text-snow hover:text-flame2 xl:inline-flex">{{ site.phone }}</a>
