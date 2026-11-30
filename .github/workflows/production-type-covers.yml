@@ -44,20 +44,22 @@ jobs:
           opts=(-o PreferredAuthentications=password -o PubkeyAuthentication=no -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o ConnectTimeout=20)
           remote=root@129.101.113.247
           if [[ -n "$PHOTOS_RELEASE" ]]; then
-            mkdir "$RUNNER_TEMP/photos"
-            tar -xzf "$RUNNER_TEMP/type-covers.tar.gz" -C "$RUNNER_TEMP/photos"
-            while IFS= read -r -d '' file <&3; do
-              relative=${file#"$RUNNER_TEMP/photos/"}
-              [[ "$relative" =~ ^[0-9]{4}/[0-9]{2}/[a-f0-9-]+-(small|medium|full)\.webp$ ]] || exit 1
-              sshpass -e scp "${opts[@]}" "$file" "$remote:/opt/spectech/type-cover.tmp"
-              sshpass -e ssh "${opts[@]}" "$remote" "set -e; target=/opt/spectech/shared/uploads/$relative; if test -e \"\$target\"; then cmp /opt/spectech/type-cover.tmp \"\$target\"; else install -D -o spectech -g spectech -m 640 /opt/spectech/type-cover.tmp \"\$target\"; fi; rm /opt/spectech/type-cover.tmp"
-            done 3< <(find "$RUNNER_TEMP/photos" -type f -print0)
+            sshpass -e scp "${opts[@]}" "$RUNNER_TEMP/type-covers.tar.gz" "$remote:/opt/spectech/type-covers.tar.gz"
           fi
           sshpass -e scp "${opts[@]}" "$RUNNER_TEMP/type-covers.json" "$remote:/opt/spectech/type-covers.json"
           sshpass -e ssh "${opts[@]}" "$remote" 'bash -s' <<'REMOTE'
           set -euo pipefail
           umask 077
-          trap 'rm -f /opt/spectech/type-covers.json' EXIT
+          trap 'rm -f /opt/spectech/type-covers.json /opt/spectech/type-covers.tar.gz' EXIT
+          mkdir -p /opt/spectech/type-covers-staging
+          tar -xzf /opt/spectech/type-covers.tar.gz -C /opt/spectech/type-covers-staging
+          find /opt/spectech/type-covers-staging -type f -print0 | while IFS= read -r -d '' file; do
+            relative=${file#/opt/spectech/type-covers-staging/}
+            [[ "$relative" =~ ^[0-9]{4}/[0-9]{2}/[a-f0-9-]+-(small|medium|full)\.webp$ ]] || exit 1
+            target=/opt/spectech/shared/uploads/$relative
+            if test -e "$target"; then cmp "$file" "$target"; else install -D -o spectech -g spectech -m 640 "$file" "$target"; fi
+          done
+          rm -rf /opt/spectech/type-covers-staging
           cd /opt/spectech/current
           set -a
           source /opt/spectech/shared/app.env
