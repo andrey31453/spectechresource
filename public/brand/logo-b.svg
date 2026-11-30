@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" fill="none">
+  <title>СПЕЦТЕХРЕСУРС — промышленный знак</title>
+  <g stroke="#ff901e" stroke-width="12" stroke-linejoin="round" stroke-linecap="square">
+    <path d="M30 174H184L205 193L191 215H42L23 196Z"/>
+    <path d="M65 165V119H135L154 165M91 119V74H130L150 119M131 77L202 29L259 122L241 133L196 65L154 111"/>
+    <path d="M259 122L277 157L253 174L229 153L241 133"/>
+    <path d="M55 194H169M108 87V108"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-style="italic" font-weight="900">
+    <text x="306" y="128" font-size="84" letter-spacing="-4" fill="#eef2f4">СПЕЦ<tspan fill="#ff901e">ТЕХ</tspan></text>
+    <text x="310" y="193" font-size="56" letter-spacing="14" fill="#eef2f4">РЕСУРС</text>
+  </g>
+  <path d="M311 216H854" stroke="#ff901e" stroke-width="6"/>
+</svg>

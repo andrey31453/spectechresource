@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed } from "vue";
 import type { HomeDto, SiteDto } from "~/types/catalog";
 import { telHref } from "~/utils/phone";
 
 type ExperimentalVariant = "light" | "dark" | "editorial";
 
 const props = defineProps<{ variant: ExperimentalVariant; embedded?: boolean; section?: "hero" | "categories" }>();
-const emit = defineEmits<{ activate: [] }>();
 
 const { data: site } = await useSite();
 const { data: home } = await useAsyncData<HomeDto>(
@@ -41,11 +40,6 @@ const fallbackSite: SiteDto = {
 
 const siteInfo = computed(() => site.value ?? fallbackSite);
 const categories = computed(() => home.value?.categories.slice(0, 4) ?? []);
-const active = ref(false);
-const reduceMotion = ref(false);
-const hero = ref<HTMLElement | null>(null);
-let revealTimer: ReturnType<typeof setTimeout> | undefined;
-
 const fallbackImages = [
   "/landing/images/tech/hero.webp",
   "/landing/images/tech/park.webp",
@@ -67,52 +61,10 @@ function categoryTitle(title: string) {
   return { first, rest: rest.join(" ") };
 }
 
-function reveal() {
-  if (active.value || revealTimer !== undefined) return;
-  const activate = () => {
-    revealTimer = undefined;
-    active.value = true;
-    emit("activate");
-  };
-  if (props.variant === "dark" && !reduceMotion.value) {
-    revealTimer = setTimeout(activate, 50);
-  } else {
-    activate();
-  }
-}
-
-function onPointerMove(event: PointerEvent) {
-  if (event.pointerType === "mouse") reveal();
-}
-
-function onClick() {
-  if (props.variant === "dark") reveal();
-}
-
-function onKeydown(event: KeyboardEvent) {
-  if (event.target instanceof HTMLElement && ["A", "BUTTON", "INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    reveal();
-  }
-}
-
-onMounted(() => {
-  reduceMotion.value = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduceMotion.value) reveal();
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  window.addEventListener("keydown", onKeydown);
-});
-
-onBeforeUnmount(() => {
-  clearTimeout(revealTimer);
-  window.removeEventListener("pointermove", onPointerMove);
-  window.removeEventListener("keydown", onKeydown);
-});
 </script>
 
 <template>
-  <component :is="embedded ? 'div' : 'main'" ref="hero" class="experimental" :class="[`experimental--${variant}`, { 'is-active': active, 'min-h-0!': embedded }]" @click.once="onClick">
+  <component :is="embedded ? 'div' : 'main'" class="experimental is-active" :class="[`experimental--${variant}`, { 'min-h-0!': embedded }]">
     <div v-if="section !== 'categories'" class="experimental__backdrop" aria-hidden="true" />
 
     <header v-if="!embedded" class="experimental__header">
@@ -128,7 +80,7 @@ onBeforeUnmount(() => {
       <a href="/#zayavka" class="experimental__header-cta">Подобрать технику <span>↗</span></a>
     </header>
 
-    <section v-if="section !== 'categories'" class="experimental__hero" :class="{ 'min-h-dvh!': embedded && !active }" aria-labelledby="experimental-title">
+    <section v-if="section !== 'categories'" class="experimental__hero" aria-labelledby="experimental-title">
       <div class="experimental__hero-copy">
         <p class="experimental__eyebrow">Спецтехника для задач, которые нельзя отложить</p>
         <h1 id="experimental-title">Аренда<br><em>спецтехники</em></h1>
@@ -139,10 +91,7 @@ onBeforeUnmount(() => {
           </li>
         </ul>
         <p v-else class="experimental__lead">Машины с экипажем. Подача точно к началу работ.</p>
-        <button class="experimental__start" :class="{ 'min-h-11': embedded }" type="button" @click="reveal">
-          <span class="experimental__start-dot" />
-          Двигайте курсор, чтобы смотреть парк
-        </button>
+
       </div>
       <div class="experimental__hero-stamp" aria-hidden="true">
         <span>СПЕЦТЕХ</span><strong>01</strong><span>МОСКВА / МО</span>
@@ -216,7 +165,7 @@ onBeforeUnmount(() => {
   color: var(--exp-ink);
   font-family: var(--font-sans);
 }
-.experimental__header { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px clamp(20px, 4vw, 64px); transform: translateY(-110%); border-bottom: 1px solid rgb(21 24 23 / 12%); background: color-mix(in srgb, var(--exp-bg) 88%, transparent); backdrop-filter: blur(14px); transition: transform .7s cubic-bezier(.22,1,.36,1); }
+.experimental__header { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px clamp(20px, 4vw, 64px); transform: translateY(-110%); border-bottom: 1px solid rgb(21 24 23 / 12%); background: color-mix(in srgb, var(--exp-bg) 88%, transparent); backdrop-filter: blur(14px);  }
 .is-active .experimental__header { transform: translateY(0); }
 .experimental__brand { display: flex; flex-direction: column; color: inherit; font-size: 15px; font-weight: 800; letter-spacing: -.04em; text-decoration: none; text-transform: uppercase; }
 .experimental__brand small { margin-top: 3px; color: var(--exp-muted); font-size: 9px; font-weight: 500; letter-spacing: .1em; text-transform: none; }
@@ -225,34 +174,30 @@ onBeforeUnmount(() => {
 .experimental__phone { color: var(--exp-muted) !important; }
 .experimental__header-cta { padding: 12px 16px; border: 1px solid currentColor; font-size: 11px; font-weight: 800; text-transform: uppercase; }
 .experimental__header-cta span { margin-left: 10px; color: var(--exp-accent); font-size: 16px; }
-.experimental__hero { position: relative; display: flex; min-height: 100svh; align-items: center; padding: 12vh clamp(20px, 10vw, 160px); transition: min-height .95s cubic-bezier(.22,1,.36,1), padding .95s cubic-bezier(.22,1,.36,1); }
-.experimental--dark .experimental__hero { transition-duration: .8s; }
+.experimental__hero { position: relative; display: flex; min-height: 100svh; align-items: center; padding: 12vh clamp(20px, 10vw, 160px);  }
+.experimental--dark .experimental__hero {  }
 .is-active .experimental__hero { min-height: 34svh; padding-top: 120px; padding-bottom: 38px; }
 .experimental--dark.is-active .experimental__hero { min-height: 30.6svh; padding-top: 108px; padding-bottom: 34px; }
 .experimental--dark.is-active h1 { font-size: clamp(40px, 6vw, 96px); }
 .experimental--dark.is-active .experimental__eyebrow { margin-bottom: 20px; }
 .experimental--dark.is-active .experimental__lead { margin-top: 27px; }
-.experimental--dark.is-active .experimental__start { display: none; }
 .experimental__hero-copy { position: relative; z-index: 1; max-width: 900px; }
 .experimental__eyebrow { margin: 0 0 26px; color: var(--exp-muted); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .experimental h1 { margin: 0; font-size: clamp(64px, 12vw, 190px); font-weight: 800; letter-spacing: -.09em; line-height: .78; text-transform: uppercase; }
 .experimental h1 em { color: var(--exp-accent); font-style: normal; }
 .experimental__lead { max-width: 370px; margin: 34px 0 0; color: var(--exp-muted); font-size: clamp(16px, 1.5vw, 22px); line-height: 1.35; }
-.experimental__start { display: flex; align-items: center; gap: 12px; margin-top: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
-.experimental__start-dot { width: 12px; height: 12px; border-radius: 999px; background: var(--exp-accent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--exp-accent) 18%, transparent); }
-.is-active .experimental__start { opacity: 0; pointer-events: none; }
 .experimental__hero-stamp { position: absolute; right: clamp(20px, 8vw, 120px); bottom: 12%; display: grid; gap: 8px; color: var(--exp-muted); font-size: 9px; letter-spacing: .12em; text-align: right; }
 .experimental__hero-stamp strong { color: var(--exp-accent); font-size: clamp(80px, 13vw, 180px); letter-spacing: -.1em; line-height: .75; }
-.experimental__hero-machines { position: absolute; right: clamp(20px, 8vw, 120px); bottom: 10%; display: flex; width: min(48vw, 680px); height: 44%; gap: 8px; transform: translateY(20px); opacity: .9; transition: opacity .7s ease, transform .9s cubic-bezier(.22,1,.36,1); }
+.experimental__hero-machines { position: absolute; right: clamp(20px, 8vw, 120px); bottom: 10%; display: flex; width: min(48vw, 680px); height: 44%; gap: 8px; transform: translateY(20px); opacity: .9;  }
 .experimental__hero-machine { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: 2px; background: #b8b5ad; }
 .experimental__hero-machine:nth-child(2) { transform: translateY(34px); }
 .experimental__hero-machine:nth-child(3) { transform: translateY(12px); }
-.experimental__hero-machine img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.7) contrast(1.08); transition: transform .8s ease; }
-.experimental__hero-machine--aks { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+.experimental__hero-machine img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.7) contrast(1.08);  }
+.experimental__hero-machine--aks { position: absolute; inset: 0; opacity: 0;  }
 .experimental__hero-machine span { position: absolute; right: 8px; bottom: 8px; left: 8px; color: white; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-shadow: 0 1px 5px #000; text-transform: uppercase; }
 .is-active .experimental__hero-machines { transform: translateY(0); opacity: .16; }
 .experimental--dark.is-active .experimental__hero-machines { right: 2vw; bottom: 6%; width: 58vw; height: 72%; opacity: .32; }
-.experimental--dark.is-active .experimental__hero-machine:not(.experimental__hero-machine--aks) { opacity: 0; transition: opacity .8s ease; }
+.experimental--dark.is-active .experimental__hero-machine:not(.experimental__hero-machine--aks) { opacity: 0;  }
 .experimental--dark.is-active .experimental__hero-machine--aks { opacity: 1; }
 .experimental__hero-lines { position: absolute; right: 0; bottom: 0; width: 44%; height: 75%; opacity: .4; background: repeating-linear-gradient(135deg, transparent 0 42px, currentColor 43px 44px); mask-image: linear-gradient(to left, black, transparent); }
 .experimental__categories { position: relative; max-width: 1440px; margin: 0 auto; padding: 70px clamp(20px, 4vw, 64px) 110px; }

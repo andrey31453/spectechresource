@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted } from "vue";
 import type { HomeDto } from "~/types/catalog";
 import { initLanding } from "~/utils/landing";
 import { telHref } from "~/utils/phone";
@@ -23,7 +23,6 @@ import { useAsyncData, useHead } from "nuxt/app";
  */
 definePageMeta({ layout: false });
 
-const heroActive = ref(false);
 
 const { data: site } = await useSite();
 const headerTypes = await useCatalogNavigation();
@@ -330,9 +329,9 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div>
-    <SiteHeader v-if="site" :site="site" :categories="headerTypes" :services="services" fixed :active="heroActive" />
+    <SiteHeader v-if="site" :site="site" :categories="headerTypes" :services="services" fixed />
     <main id="main">
-      <HomeExperimentalLanding variant="dark" section="hero" embedded @activate="heroActive = true" />
+      <HomeExperimentalLanding variant="dark" section="hero" embedded />
 
       <HomeParkCatalog :categories="categories" :models="models" :price-disclaimer="priceDisclaimer" />
 

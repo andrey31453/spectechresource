@@ -68,15 +68,21 @@ describe("shared design system", () => {
     expect(landing).not.toMatch(/border-radius:[23]px/);
     expect(read("app/pages/stoimost.vue")).toContain("overflow-x-auto rounded-card border");
   });
-  it("uses selected interlocking logo across public and admin shells", () => {
+  it("keeps the interlocking logo in admin and experimental shells", () => {
     const logo = read("app/components/SiteLogo.vue");
     expect(logo).toContain("M512 822L818 645");
     expect(logo).toContain("M206 499L308 440");
     expect(logo).toContain("translate(0 1024) scale(1 -1)");
-    for (const path of ["app/components/SiteBrand.vue", "app/layouts/admin.vue", "app/pages/index5.vue", "app/pages/index6.vue"]) {
+    for (const path of ["app/layouts/admin.vue", "app/pages/index5.vue", "app/pages/index6.vue"]) {
       expect(read(path)).toContain("<SiteLogo");
       expect(read(path)).not.toContain("M0 35.5");
     }
+  });
+  it("uses the selected logo with an explicit preview marker in the public brand", () => {
+    const brand = read("app/components/SiteBrand.vue");
+    expect(brand).toContain("brandLogoSource(route.query.utm_content)");
+    expect(brand).toContain(':src="logoSource"');
+    expect(brand).not.toContain("<SiteLogo");
   });
   it("declares existing favicon assets globally", () => {
     const config = read("nuxt.config.ts");
