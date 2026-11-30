@@ -81,10 +81,11 @@ function categoryTitle(title: string) {
     </header>
 
     <section v-if="section !== 'categories'" class="experimental__hero" aria-labelledby="experimental-title">
+      <div class="relative z-1 mx-auto w-full max-w-site px-5 md:px-8">
       <div class="experimental__hero-copy">
         <p class="experimental__eyebrow">Спецтехника для задач, которые нельзя отложить</p>
         <h1 id="experimental-title">Аренда<br><em>спецтехники</em></h1>
-        <ul v-if="variant === 'dark'" class="experimental__benefits m-0 mt-8 grid w-max list-none gap-3 p-0 text-[clamp(20px,2.2vw,28px)] leading-tight font-semibold text-snow">
+        <ul v-if="variant === 'dark'" class="experimental__benefits m-0 mt-8 grid w-max list-none gap-3 p-0 text-[clamp(14px,1.54vw,19.6px)] leading-tight font-semibold text-snow">
           <li v-for="benefit in ['Машины с экипажем', 'Полный пакет документов', 'Подача к началу работ']" :key="benefit" class="flex items-center gap-3 whitespace-nowrap">
             <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-flame" />
             {{ benefit }}
@@ -92,6 +93,7 @@ function categoryTitle(title: string) {
         </ul>
         <p v-else class="experimental__lead">Машины с экипажем. Подача точно к началу работ.</p>
 
+      </div>
       </div>
       <div class="experimental__hero-stamp" aria-hidden="true">
         <span>СПЕЦТЕХ</span><strong>01</strong><span>МОСКВА / МО</span>
@@ -174,16 +176,17 @@ function categoryTitle(title: string) {
 .experimental__phone { color: var(--exp-muted) !important; }
 .experimental__header-cta { padding: 12px 16px; border: 1px solid currentColor; font-size: 11px; font-weight: 800; text-transform: uppercase; }
 .experimental__header-cta span { margin-left: 10px; color: var(--exp-accent); font-size: 16px; }
-.experimental__hero { position: relative; display: flex; min-height: 100svh; align-items: center; padding: 12vh clamp(20px, 10vw, 160px);  }
+.experimental__hero { position: relative; display: flex; min-height: 100svh; align-items: center; padding: 12vh 0;  }
 .experimental--dark .experimental__hero {  }
 .is-active .experimental__hero { min-height: 34svh; padding-top: 120px; padding-bottom: 38px; }
 .experimental--dark.is-active .experimental__hero { min-height: 30.6svh; padding-top: 108px; padding-bottom: 34px; }
-.experimental--dark.is-active h1 { font-size: clamp(40px, 6vw, 96px); }
+.experimental--dark.is-active h1 { font-size: clamp(28px, 4.2vw, 67.2px); }
 .experimental--dark.is-active .experimental__eyebrow { margin-bottom: 20px; }
 .experimental--dark.is-active .experimental__lead { margin-top: 27px; }
 .experimental__hero-copy { position: relative; z-index: 1; max-width: 900px; }
 .experimental__eyebrow { margin: 0 0 26px; color: var(--exp-muted); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.experimental h1 { margin: 0; font-size: clamp(64px, 12vw, 190px); font-weight: 800; letter-spacing: -.09em; line-height: .78; text-transform: uppercase; }
+.experimental__hero .experimental__eyebrow { font-size: 10px; }
+.experimental h1 { margin: 0; font-size: clamp(44.8px, 8.4vw, 133px); font-weight: 800; letter-spacing: -.09em; line-height: .78; text-transform: uppercase; }
 .experimental h1 em { color: var(--exp-accent); font-style: normal; }
 .experimental__lead { max-width: 370px; margin: 34px 0 0; color: var(--exp-muted); font-size: clamp(16px, 1.5vw, 22px); line-height: 1.35; }
 .experimental__hero-stamp { position: absolute; right: clamp(20px, 8vw, 120px); bottom: 12%; display: grid; gap: 8px; color: var(--exp-muted); font-size: 9px; letter-spacing: .12em; text-align: right; }
@@ -270,12 +273,12 @@ function categoryTitle(title: string) {
   .experimental__header { padding: 16px 20px; }
   .experimental__header nav { display: none; }
   .experimental__header-cta { padding: 10px; font-size: 9px; }
-  .experimental__hero { min-height: 88svh; padding: 100px 20px 60px; }
+  .experimental__hero { min-height: 88svh; padding: 100px 0 60px; }
   .is-active .experimental__hero { min-height: 38svh; padding-top: 100px; }
   .experimental--dark.is-active .experimental__hero { min-height: 34.2svh; padding-top: 90px; padding-bottom: 32px; }
-  .experimental--dark h1 { font-size: clamp(30px, 10vw, 62px); letter-spacing: -.08em; }
+  .experimental--dark h1 { font-size: clamp(21px, 7vw, 43.4px); letter-spacing: -.08em; }
   .experimental--dark .experimental__hero-copy { max-width: 100%; }
-  .experimental--dark .experimental__benefits { font-size: 17px; gap: 10px; }
+  .experimental--dark .experimental__benefits { font-size: 11.9px; gap: 10px; }
   .experimental__hero-stamp { right: 20px; bottom: 16%; }
   .experimental__hero-stamp strong { font-size: 88px; }
   .experimental__hero-machines { right: 20px; bottom: 8%; width: 54vw; height: 32%; }
@@ -296,7 +299,7 @@ function categoryTitle(title: string) {
   .experimental__footer { flex-wrap: wrap; }
 }
 @media (max-width: 600px) {
-  .experimental--dark .experimental__benefits { font-size: clamp(13px, 4.2vw, 17px); }
+  .experimental--dark .experimental__benefits { font-size: clamp(9.1px, 2.94vw, 11.9px); }
   .experimental--dark.is-active .experimental__hero-machines { right: 0; bottom: 0; width: 75vw; height: 80%; opacity: .2; }
 }
 @media (prefers-reduced-motion: reduce) {

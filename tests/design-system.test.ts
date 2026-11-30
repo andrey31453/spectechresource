@@ -82,7 +82,8 @@ describe("shared design system", () => {
     const brand = read("app/components/SiteBrand.vue");
     expect(brand).toContain("brandLogoSource(route.query.utm_content)");
     expect(brand).toContain(':src="logoSource"');
-    expect(brand).not.toContain("<SiteLogo");
+    expect(brand).toContain("<SiteLogo");
+    expect(brand).toContain('v-if="logoSource"');
   });
   it("declares existing favicon assets globally", () => {
     const config = read("nuxt.config.ts");
