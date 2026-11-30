@@ -175,7 +175,7 @@ function resetForm() {
   <form
     :id="`lead-${place}`"
     ref="formEl"
-    class="relative scroll-mt-24 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6"
+    class="relative scroll-mt-24 rounded-card border border-light bg-surface p-5 shadow-card sm:p-6"
     novalidate
     @submit.prevent="submit"
   >
@@ -215,7 +215,7 @@ function resetForm() {
               name="name"
               autocomplete="name"
               placeholder="Как к вам обращаться"
-              :class="[fieldClass, errors.name ? 'border-red-500' : 'border-line']"
+              :class="[fieldClass, errors.name ? 'border-red-500' : 'border-light']"
               :aria-invalid="Boolean(errors.name)"
               :aria-describedby="errors.name ? `lead-${place}-name-error` : undefined"
               @input="clearError('name')"
@@ -240,7 +240,7 @@ function resetForm() {
               autocomplete="tel"
               inputmode="tel"
               placeholder="+7 (999) 123-45-67"
-              :class="[fieldClass, errors.phone ? 'border-red-500' : 'border-line']"
+              :class="[fieldClass, errors.phone ? 'border-red-500' : 'border-light']"
               :aria-invalid="Boolean(errors.phone)"
               :aria-describedby="errors.phone ? `lead-${place}-phone-error` : undefined"
               @input="clearError('phone')"
@@ -264,7 +264,7 @@ function resetForm() {
             name="email"
             autocomplete="email"
             placeholder="name@example.ru"
-            :class="[fieldClass, errors.email ? 'border-red-500' : 'border-line']"
+            :class="[fieldClass, errors.email ? 'border-red-500' : 'border-light']"
             :aria-invalid="Boolean(errors.email)"
             :aria-describedby="errors.email ? `lead-${place}-email-error` : undefined"
             @input="clearError('email'); clearError('phone')"
@@ -277,7 +277,7 @@ function resetForm() {
             :id="`lead-${place}-equipment`"
             v-model="selectedTypeSlug"
             name="equipmentTypeSlug"
-            :class="[fieldClass, 'border-line']"
+            :class="[fieldClass, 'border-light']"
           >
             <option value="">Не знаю — нужна консультация</option>
             <option v-for="type in equipmentTypes" :key="type.slug" :value="type.slug">
@@ -294,7 +294,7 @@ function resetForm() {
             name="comment"
             rows="2"
             placeholder="Объект, адрес, сроки"
-            :class="[fieldClass, errors.comment ? 'border-red-500' : 'border-line']"
+            :class="[fieldClass, errors.comment ? 'border-red-500' : 'border-light']"
             :aria-invalid="Boolean(errors.comment)"
             :aria-describedby="errors.comment ? `lead-${place}-comment-error` : undefined"
             @input="clearError('comment')"
@@ -315,7 +315,7 @@ function resetForm() {
               v-model="consent"
               type="checkbox"
               name="consent"
-              class="mt-0.5 h-6 w-6 shrink-0 rounded border-line accent-brand"
+              class="mt-0.5 h-6 w-6 shrink-0 rounded border-light accent-brand"
               :aria-invalid="Boolean(errors.consent)"
               :aria-describedby="errors.consent ? `lead-${place}-consent-error` : undefined"
             >

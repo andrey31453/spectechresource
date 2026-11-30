@@ -31,7 +31,7 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
   <ul v-if="items.length" class="grid grid-cols-1 gap-3">
     <li v-for="(item, index) in items" :key="item.question">
       <details
-        class="group rounded-card border border-line bg-surface transition-colors hover:border-brand/40 open:border-brand/50"
+        class="group rounded-card border border-light bg-surface transition-colors hover:border-brand/40 open:border-brand/50"
       >
         <summary
           class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden sm:text-base"
@@ -47,7 +47,7 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
             class="h-4 w-4 shrink-0 text-brand transition-transform group-open:rotate-180"
           />
         </summary>
-        <p class="border-t border-line px-5 py-4 text-sm leading-relaxed text-muted">
+        <p class="border-t border-light px-5 py-4 text-sm leading-relaxed text-muted">
           {{ item.answer }}
         </p>
       </details>

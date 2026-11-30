@@ -70,7 +70,7 @@ function disableLeavingPage(element: Element) {
         @before-leave="disableLeavingPage"
       >
         <div :key="`${pageSize}-${pagination.index}-${itemKeys}`" data-carousel-page class="grid! min-w-0 grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 [grid-area:1/1]" role="group" :aria-label="label">
-          <article v-for="item in pagination.models" :key="itemKey(item)" class="flex min-w-0 overflow-hidden rounded-card border" :class="dark ? 'border-line2 bg-panel bg-[radial-gradient(ellipse_at_top_right,rgba(255,144,30,.06),transparent_65%)] text-snow' : 'border-line bg-white text-ink'" :data-type-slug="href ? itemKey(item) : undefined">
+          <article v-for="item in pagination.models" :key="itemKey(item)" class="flex min-w-0 overflow-hidden rounded-card border" :class="dark ? 'border-line2 bg-panel bg-[radial-gradient(ellipse_at_top_right,rgba(255,144,30,.06),transparent_65%)] text-snow' : 'border-light bg-white text-ink'" :data-type-slug="href ? itemKey(item) : undefined">
             <component
               :is="href ? NuxtLink : 'button'"
               :to="href?.(item)" :type="href ? undefined : 'button'"

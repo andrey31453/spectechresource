@@ -18,7 +18,7 @@ watch(() => props.catalog, () => { selectedSlug.value = ""; });
 <template>
   <div data-lead-page :data-equipment-type-slug="selectedType?.slug" :data-equipment-label="selectedType?.name">
     <div class="mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]" data-catalog>
-      <aside class="min-w-0 rounded-card border border-line bg-white p-3 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain" aria-label="Виды техники">
+      <aside class="min-w-0 rounded-card border border-light bg-white p-3 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain" aria-label="Виды техники">
         <h2 class="m-0! px-3 py-3 text-lg! font-bold">Виды техники</h2>
         <div class="flex flex-col gap-1" role="group" aria-label="Фильтр каталога">
           <button type="button" :aria-pressed="selectedSlug === ''" aria-controls="catalog-results" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-field border-0 px-3 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none" :class="selectedSlug === '' ? 'bg-ink text-white' : 'bg-transparent text-ink hover:bg-cement'" @click="selectedSlug = ''">Вся техника <span>{{ models.length }}</span></button>

@@ -111,7 +111,7 @@ describe("consolidated homepage content", () => {
   });
 
   it("keeps the primary catalog and removes redundant sections", () => {
-    for (const id of ["podbor", "modeli", "tehnika", "garantii", "dokumenty", "geografiya"]) {
+    for (const id of ["podbor", "modeli", "garantii", "dokumenty", "geografiya"]) {
       expect(home.split(`id="${id}"`)).toHaveLength(2);
     }
     for (const id of ["ceny", "populyarnoe", "pochemu-my", "zadacha", "dopusk", "raschet", "usloviya"]) {
@@ -119,6 +119,25 @@ describe("consolidated homepage content", () => {
     }
     expect(read("app/components/SiteHeader.vue")).toContain('to="/stoimost"');
     expect(read("app/components/SiteHeader.vue")).not.toContain('/#ceny');
+  });
+
+  it("places the photo catalog after the banner and directions before the remaining content", () => {
+    expect(home).toContain('section="hero" embedded');
+    const categories = home.indexOf('section="categories" embedded');
+    expect(categories).toBeGreaterThan(home.indexOf('id="podbor"'));
+    expect(categories).toBeLessThan(home.indexOf('id="modeli"'));
+    const banner = home.indexOf("<HomeExperimentalLanding");
+    const catalog = home.indexOf("<HomeParkCatalog");
+    const directions = home.indexOf('id="uslugi"');
+    expect(catalog).toBeGreaterThan(banner);
+    expect(directions).toBeGreaterThan(catalog);
+    expect(home.indexOf('id="podbor"')).toBeGreaterThan(directions);
+    const park = read("app/components/HomeParkCatalog.vue");
+    expect(park.split('id="tehnika"')).toHaveLength(2);
+    expect(park).toContain("md:grid-cols-2 lg:grid-cols-3");
+    expect(park).toContain("Вся техника");
+    expect(park).toContain(':data-equipment-type-slug="type.slug"');
+    expect(park).toContain("Фото уточняется");
   });
 
   it("places one tender card after document tabs, not inside their loop", () => {

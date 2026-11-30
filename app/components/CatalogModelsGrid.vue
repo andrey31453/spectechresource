@@ -8,7 +8,7 @@ withDefaults(defineProps<{ models: HomeModelDto[]; wide?: boolean; equipmentType
 
 <template>
   <div v-if="models.length" class="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2" :class="wide ? 'lg:grid-cols-3 xl:grid-cols-4' : 'xl:grid-cols-3'" data-catalog-models>
-    <article v-for="model in models" :key="model.id" class="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-white text-ink" :data-type-slug="model.typeSlug">
+    <article v-for="model in models" :key="model.id" class="flex min-w-0 flex-col overflow-hidden rounded-card border border-light bg-white text-ink" :data-type-slug="model.typeSlug">
       <CatalogPhotoCarousel :photos="model.photos" :title="`${model.brand} ${model.model}`" :href="modelPath(model.typeSlug, model.slug)" />
       <NuxtLink :to="modelPath(model.typeSlug, model.slug)" class="group flex flex-1 flex-col text-ink! no-underline! focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink">
         <div class="flex flex-1 flex-col p-5">

@@ -4,7 +4,7 @@ import type { HomeDto } from "~/types/catalog";
 import { initLanding } from "~/utils/landing";
 import { telHref } from "~/utils/phone";
 import { pluralRu } from "~/utils/plural";
-import { formatPriceFrom, formatPriceShort } from "~/utils/price";
+import { formatPriceShort } from "~/utils/price";
 import { servicePath, typePath } from "~/utils/routes";
 import { useAsyncData, useHead } from "nuxt/app";
 
@@ -332,7 +332,29 @@ onBeforeUnmount(() => {
   <div>
     <SiteHeader v-if="site" :site="site" :categories="headerTypes" :services="services" fixed :active="heroActive" />
     <main id="main">
-      <HomeExperimentalLanding variant="dark" embedded @activate="heroActive = true" />
+      <HomeExperimentalLanding variant="dark" section="hero" embedded @activate="heroActive = true" />
+
+      <HomeParkCatalog :categories="categories" :models="models" :price-disclaimer="priceDisclaimer" />
+
+      <section id="uslugi" class="scroll-mt-24 bg-black py-12 text-white md:py-16" aria-labelledby="directions-title">
+        <div class="shell">
+          <div class="mb-8 grid! gap-5 md:grid-cols-2">
+            <div>
+              <p class="mb-3 text-xs font-bold tracking-[0.14em] text-[#ff9e49] uppercase">Направления работ</p>
+              <h2 id="directions-title" class="m-0 text-[clamp(1.8rem,3.5vw,3rem)] leading-[1.12] font-extrabold tracking-[-0.035em] text-white">Сначала задача.<br>Затем нужная машина.</h2>
+            </div>
+            <p class="m-0 max-w-lg self-end text-sm leading-relaxed text-[#c7c7c7]">Выберите направление работ: от разработки грунта до перевозки техники. На странице услуги — задачи и подходящие машины.</p>
+          </div>
+          <div v-if="services.length" class="grid! gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <a v-for="(service, index) in services" :key="service.slug" :href="servicePath(service.slug)" class="group flex min-w-0 flex-col rounded-lg border border-[#424242] bg-[#141414] p-6 text-white! no-underline! transition-colors hover:border-[#ff7a00] hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffae66] motion-reduce:transition-none!" data-direction-card>
+              <span class="flex items-center justify-between text-xs font-bold text-[#ffb16d]">{{ String(index + 1).padStart(2, '0') }}<SiteIcon name="arrow" class="h-5 w-5" /></span>
+              <h3 class="mt-7 mb-3 text-xl font-bold text-white">{{ service.title }}</h3>
+              <p v-if="service.description" class="mt-0 mb-0 text-sm leading-relaxed text-[#d0d0d0]">{{ service.description }}</p>
+            </a>
+          </div>
+          <p v-else class="text-sm leading-relaxed text-[#d0d0d0]">Индивидуальный подбор для строительных, дорожных и коммунальных работ. <a href="#zayavka" class="inline-flex min-h-11 items-center font-semibold text-[#ffb16d]! hover:text-white!">Расскажите о своей задаче →</a></p>
+        </div>
+      </section>
 
       <section id="podbor" class="band feat-band">
         <div class="shell">
@@ -351,6 +373,8 @@ onBeforeUnmount(() => {
           </ul>
         </div>
       </section>
+
+      <HomeExperimentalLanding variant="dark" section="categories" embedded />
 
       <div v-if="categories.length" id="modeli">
         <HomeTypeSections :categories="categories" :models="models" :price-disclaimer="priceDisclaimer" />
@@ -390,135 +414,6 @@ onBeforeUnmount(() => {
               ></a>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!--
-  Блок «Техника в парке»: второй уровень каталога — виды техники с ценой за смену.
-  Вкладки показывают все виды раздела, чтобы стоимость и заказ были видны
-  без перехода в каталог; поведение вкладок — модуль `tabs` из `app/utils/landing.ts`.
--->
-      <section id="tehnika" class="band on-light">
-        <div class="shell">
-          <span class="kicker">Техника в парке</span>
-          <h2 class="h2 mt-4">Полный парк: {{ parkTypeLabel }} с ценой за смену</h2>
-          <p class="lead mt-4 max-w-4xl">
-            Все виды собраны по разделам, чтобы не листать общий прайс:
-            выбирайте класс и смотрите цену «от» за смену 8 часов с машинистом.
-            Если по виду цены нет — считаем под объект и фиксируем в смете.
-          </p>
-          <div class="tabs mt-10" data-tabs>
-            <div
-              class="tabs__list"
-              role="tablist"
-              aria-label="Виды техники по разделам"
-            >
-              <button
-                v-for="category in categories"
-                :id="`park-tab-${category.slug}`"
-                :key="category.slug"
-                type="button"
-                class="tabs__tab"
-                role="tab"
-                :aria-controls="`park-panel-${category.slug}`"
-              >
-                {{ category.title
-                }}<span class="tabs__count">{{ category.types.length }}</span>
-              </button>
-            </div>
-            <div class="tabs__panels">
-              <section
-                v-for="category in categories"
-                :id="`park-panel-${category.slug}`"
-                :key="category.slug"
-                class="tabs__panel"
-                role="tabpanel"
-                :aria-labelledby="`park-tab-${category.slug}`"
-              >
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <article
-                    v-for="type in category.types"
-                    :key="type.slug"
-                    class="panel flex flex-col p-5"
-                  >
-                    <h3 class="h3">
-                      <a class="inline-flex min-h-6 items-center" :href="typePath(type.slug, city.slug)">{{
-                        type.name
-                      }}</a>
-                    </h3>
-                    <p class="panel__meta mt-2 text-sm">
-                      {{ formatPriceFrom(type.priceFrom, type.priceUnit) }}
-                    </p>
-                    <div class="mt-auto flex flex-wrap gap-2 pt-5">
-                      <a
-                        class="btn btn--sm btn--ghost"
-                        :href="typePath(type.slug, city.slug)"
-                        >Подробнее</a
-                      >
-                      <a class="btn btn--sm btn--ink" href="#zayavka" :data-equipment-type-slug="type.slug" :data-equipment-label="type.name"
-                        >Заказать</a
-                      >
-                    </div>
-                  </article>
-                </div>
-                <p
-                  class="note mt-6 border-l-2 px-4 py-3 text-sm border-ink/40 bg-ink/5"
-                >
-                  {{ priceDisclaimer }}
-                </p>
-              </section>
-            </div>
-          </div>
-          <div class="mt-10 flex flex-wrap items-center gap-3">
-            <a class="btn btn--primary" href="#zayavka"
-              >Подобрать технику под задачу<svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg
-            ></a>
-            <a class="btn btn--ghost" href="/katalog"
-              >Весь каталог<svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg
-            ></a>
-          </div>
-        </div>
-      </section>
-
-      <section id="uslugi" class="scroll-mt-24 bg-black py-12 text-white md:py-16" aria-labelledby="directions-title">
-        <div class="shell">
-          <div class="mb-8 grid! gap-5 md:grid-cols-2">
-            <div>
-              <p class="mb-3 text-xs font-bold tracking-[0.14em] text-[#ff9e49] uppercase">Направления работ</p>
-              <h2 id="directions-title" class="m-0 text-[clamp(1.8rem,3.5vw,3rem)] leading-[1.12] font-extrabold tracking-[-0.035em] text-white">Сначала задача.<br>Затем нужная машина.</h2>
-            </div>
-            <p class="m-0 max-w-lg self-end text-sm leading-relaxed text-[#c7c7c7]">Выберите направление работ: от разработки грунта до перевозки техники. На странице услуги — задачи и подходящие машины.</p>
-          </div>
-          <div v-if="services.length" class="grid! gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <a v-for="(service, index) in services" :key="service.slug" :href="servicePath(service.slug)" class="group flex min-w-0 flex-col rounded-lg border border-[#424242] bg-[#141414] p-6 text-white! no-underline! transition-colors hover:border-[#ff7a00] hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffae66] motion-reduce:transition-none!" data-direction-card>
-              <span class="flex items-center justify-between text-xs font-bold text-[#ffb16d]">{{ String(index + 1).padStart(2, '0') }}<SiteIcon name="arrow" class="h-5 w-5" /></span>
-              <h3 class="mt-7 mb-3 text-xl font-bold text-white">{{ service.title }}</h3>
-              <p v-if="service.description" class="mt-0 mb-0 text-sm leading-relaxed text-[#d0d0d0]">{{ service.description }}</p>
-            </a>
-          </div>
-          <p v-else class="text-sm leading-relaxed text-[#d0d0d0]">Индивидуальный подбор для строительных, дорожных и коммунальных работ. <a href="#zayavka" class="inline-flex min-h-11 items-center font-semibold text-[#ffb16d]! hover:text-white!">Расскажите о своей задаче →</a></p>
         </div>
       </section>
 

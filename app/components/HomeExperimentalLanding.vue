@@ -5,7 +5,7 @@ import { telHref } from "~/utils/phone";
 
 type ExperimentalVariant = "light" | "dark" | "editorial";
 
-const props = defineProps<{ variant: ExperimentalVariant; embedded?: boolean }>();
+const props = defineProps<{ variant: ExperimentalVariant; embedded?: boolean; section?: "hero" | "categories" }>();
 const emit = defineEmits<{ activate: [] }>();
 
 const { data: site } = await useSite();
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
 
 <template>
   <component :is="embedded ? 'div' : 'main'" ref="hero" class="experimental" :class="[`experimental--${variant}`, { 'is-active': active, 'min-h-0!': embedded }]" @click.once="onClick">
-    <div class="experimental__backdrop" aria-hidden="true" />
+    <div v-if="section !== 'categories'" class="experimental__backdrop" aria-hidden="true" />
 
     <header v-if="!embedded" class="experimental__header">
       <a href="/" class="experimental__brand" aria-label="На главную">
@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
       <a href="/#zayavka" class="experimental__header-cta">Подобрать технику <span>↗</span></a>
     </header>
 
-    <section class="experimental__hero" :class="{ 'min-h-dvh!': embedded && !active }" aria-labelledby="experimental-title">
+    <section v-if="section !== 'categories'" class="experimental__hero" :class="{ 'min-h-dvh!': embedded && !active }" aria-labelledby="experimental-title">
       <div class="experimental__hero-copy">
         <p class="experimental__eyebrow">Спецтехника для задач, которые нельзя отложить</p>
         <h1 id="experimental-title">Аренда<br><em>спецтехники</em></h1>
@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
       <div class="experimental__hero-lines" aria-hidden="true" />
     </section>
 
-    <section id="categories" class="experimental__categories" :aria-labelledby="variant !== 'dark' ? 'categories-title' : undefined" :aria-label="variant === 'dark' ? 'Направления техники' : undefined">
+    <section v-if="section !== 'hero'" id="categories" class="experimental__categories" :aria-labelledby="variant !== 'dark' ? 'categories-title' : undefined" :aria-label="variant === 'dark' ? 'Направления техники' : undefined">
       <div v-if="variant !== 'dark'" class="experimental__section-head">
         <div>
           <p class="experimental__eyebrow">Каталог / 01—04</p>
