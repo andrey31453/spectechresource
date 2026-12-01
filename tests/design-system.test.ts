@@ -4,6 +4,23 @@ import { describe, expect, it } from "vitest";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("shared design system", () => {
+  it("keeps the mockup catalog composition with rounded cards and real category filters", () => {
+    const catalog = read("app/components/HomeParkCatalog.vue");
+    expect(catalog).toContain("overflow-hidden rounded-lg");
+    expect(catalog).toContain("bg-[#E3E4E8]");
+    expect(catalog).toContain("object-contain");
+    expect(catalog).not.toContain("object-cover");
+    expect(catalog).not.toContain("Полный парк:");
+    expect(catalog).toContain("sections.length + 1");
+    expect(catalog).not.toContain("PRICE_UNIT_LABEL");
+    expect(catalog).toContain("normal-case! tracking-normal!");
+    expect(catalog).toContain("replaceAll('0', 'O')");
+    expect(catalog).toContain(':aria-label="card.priceFrom ?');
+    expect(catalog).toContain(':data-category-slug="card.slug"');
+    expect(catalog).toContain('role="group"');
+    expect(catalog).toContain(':aria-pressed="selected === section.slug"');
+    expect(catalog).not.toContain("flex-wrap");
+  });
   it("uses a subtle footer link background and stationary border-based button hover", () => {
     const footer = read("app/components/SiteFooter.vue");
     expect(footer).toContain("[&_a:hover]:bg-flame/10");
@@ -60,7 +77,7 @@ describe("shared design system", () => {
     expect(header).toContain("text-coal");
     expect(header).toContain("h-[clamp(72px,11.2vw,215px)]");
     expect(header).toContain("Москва");
-    expect(header).toMatch(/<SiteIcon name="pin"[^>]*\/>Москва/);
+    expect(header).toMatch(/<SiteIcon name="mockup-pin"[^>]*\/>Москва/);
     expect(header).toContain('to="/#o-kompanii"');
     expect(header).toContain("Запросить расчет");
     expect(header).toContain('href="#zayavka"');
@@ -73,7 +90,10 @@ describe("shared design system", () => {
     expect(home).toMatch(/<SiteHeader[^>]*\/>/);
     expect(home).not.toMatch(/<SiteHeader[^>]*fixed/);
     const banner = read("app/components/BannerGallery.vue");
-    expect(banner).toContain("h-[clamp(400px,22.29vw,428px)]");
+    expect(banner).toContain("h-[min(22.3005vw,428.17px)]");
+    expect(banner).toContain("object-center");
+    expect(banner).toContain("[&_h2]:tracking-normal");
+    expect(banner).toContain("lg:max-w-[min(19.375vw,372px)]");
     expect(banner).not.toContain("pt-[96px]");
   });
   it("uses the same fixed 50/25/25 columns for every price table", () => {
@@ -115,7 +135,29 @@ describe("shared design system", () => {
     expect(inline).toContain("useId()");
     expect(inline).toContain('/id="(glyph-[^"]+)"/g');
     expect(inline).toContain('/href="#(glyph-[^"]+)"/g');
-    expect(inline).toContain("height: clamp(40px, 3.65vw, 70px)");
+    expect(inline).toContain("height: clamp(52px, 7.468875vw, 143.4024px)");
+  });
+  it("keeps the complete original vector logo and the mockup header coordinates", () => {
+    const logo = read("app/assets/brand/logo-str.svg");
+    expect(logo).toContain('viewBox="104.2363 32.0712 226.7637 143.4025"');
+    expect(logo).not.toMatch(/<image\b/);
+    expect(logo).toContain('fill="currentColor"');
+    const header = read("app/components/SiteHeader.vue");
+    expect(header).toContain("xl:top-[min(1.6704vw,32.071px)]");
+    expect(header).toContain("xl:left-[min(79.5057vw,1526.51px)]");
+    expect(header).toContain("xl:top-[min(5.9896vw,115px)]");
+  });
+  it("keeps the corrected header details and single-line banner action", () => {
+    const header = read("app/components/SiteHeader.vue");
+    expect(header).toContain('name="mockup-pin"');
+    expect(header).toContain('<span class="opacity-50">Мы онлайн</span>');
+    expect(header).toContain("mt-[min(0.36vw,6.91px)]");
+    expect(header).toContain("text-[clamp(17px,1.72vw,33px)]");
+    expect(header).toMatch(/font-normal whitespace-nowrap[^\n]+Запросить расчет/);
+    expect(header).not.toMatch(/Каталог\s*<SiteIcon/);
+    const banner = read("app/components/BannerGallery.vue");
+    expect(banner).toContain("[&>div>button]:whitespace-nowrap");
+    expect(banner).toContain("absolute inset-0 opacity-80");
   });
   it("declares existing favicon assets globally", () => {
     const config = read("nuxt.config.ts");

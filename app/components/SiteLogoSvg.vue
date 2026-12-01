@@ -33,13 +33,13 @@ const svg = computed(() =>
 }
 
 /*
- * Высота как в макете; ширина берётся из пропорций viewBox (225.49 × 70), поэтому
+ * Полный знак из макета: техника и надпись, 226.764 × 143.402 px при ширине 1920.
  * логотип не растягивается. `max-width: 100%` разрешает сжатие в узкой шапке, а
  * `preserveAspectRatio` (по умолчанию `xMidYMid meet`) при этом не искажает глифы.
  */
 .brand-logo :deep(svg) {
   display: block;
-  height: clamp(40px, 3.65vw, 70px);
+  height: clamp(52px, 7.468875vw, 143.4024px);
   width: auto;
   max-width: 100%;
 }
