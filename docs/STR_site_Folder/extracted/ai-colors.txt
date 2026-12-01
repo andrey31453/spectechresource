@@ -1,0 +1,18 @@
+# STR_site.ai — palette extracted from PDF content streams (RGB, sRGB IEC61966-2.1)
+# method: python zlib-inflate of page content + Form XObjects, parsed "scn"/"rg"/"g" operators
+# color space used by art: /CS0 (ICCBased); art is RGB, no spot colors, no CMYK (per STR_site Report.txt)
+#
+# hex       count   role / notes
+#FFDC00  x10   primary brand yellow (buttons / accents)
+#FFDD00  x3    yellow variant (anti-aliased / second fill)
+#0AE254  x2    green accent
+#000000  x20   black (text + outlines)
+#333333  x3    dark gray text
+#4D4D4D  x1    gray
+#808080  x1    gray
+#E3E4E8  x6    light gray (borders / dividers)
+#F3F4F8  x1    page background
+#FFFFFF  x2    white
+#
+# NOTE: the strings "#15B07E" and "#9135eC" found by raw `strings` are COINCIDENTAL
+# binary byte sequences, NOT real artwork colors. Real palette is the list above.

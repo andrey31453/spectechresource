@@ -1,0 +1,201 @@
+Package Report
+
+-----------------------------------------------------------------------------
+Document:
+Name: STR_site.ai
+Color Mode: RGB color
+Color Profile: sRGB IEC61966-2.1
+Ruler Units: pixels
+Artboard Dimensions: 1920 px x 3707 px
+Show Images in Outline Mode: OFF
+Highlight Substituted Fonts: OFF
+Highlight Substituted Glyphs: OFF
+Preserve Text Editability
+Simulate Colored Paper: OFF
+
+-----------------------------------------------------------------------------
+Spot Color Objects:
+
+-----------------------------------------------------------------------------
+Missing Fonts:NONE
+
+-----------------------------------------------------------------------------
+Protected Fonts that were not packaged:NONE
+
+-----------------------------------------------------------------------------
+Fonts:
+Golos Text VF Medium (OTF)
+Golos Text VF Bold (OTF)
+TT Lakes Neue Expanded Black Italic (TrueType)
+
+-----------------------------------------------------------------------------
+Embedded Fonts:
+NONE
+
+-----------------------------------------------------------------------------
+Missing Links:
+NONE
+
+-----------------------------------------------------------------------------
+Linked Images:
+
+//evgeniag//0495a1ec-8bfc-4021-abc1-246338d32986.png
+Type: RGB
+Bits per Pixel: 24
+Channels: 3
+Size: 5972K, 3029 by 673 pixels
+Dimensions: 1927,091 by 428,172 points 
+Resolution: 113,17 by 113,17 pixels per inch
+
+
+//evgeniag//Samosval_KAMAZ-65201_8h4-restajling.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 3506K, 1100 by 816 pixels
+Dimensions: 330,957 by 245,51 points 
+Resolution: 239,306 by 239,306 pixels per inch
+
+
+//evgeniag//i (4).webp
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 3984K, 1250 by 816 pixels
+Dimensions: 423,907 by 276,726 points 
+Resolution: 212,311 by 212,311 pixels per inch
+
+
+//evgeniag//frontal.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 5195K, 1330 by 1000 pixels
+Dimensions: 408,31 by 307 points 
+Resolution: 234,528 by 234,528 pixels per inch
+
+
+//evgeniag//ab2cf240-8a59-46d9-86fb-86a3cf1009a8.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6145K, 1672 by 941 pixels
+Dimensions: 417,999 by 235,249 points 
+Resolution: 288,001 by 288,001 pixels per inch
+
+
+//evgeniag//geadtvszkjthuhld8bjkit4hhewasjmr.webp
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 4098K, 1366 by 768 pixels
+Dimensions: 459 by 258,061 points 
+Resolution: 214,275 by 214,275 pixels per inch
+
+
+//evgeniag//excavator-isolated-on-a-transparent-background-free-png.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 9600K, 1920 by 1280 pixels
+Dimensions: 515,121 by 343,414 points 
+Resolution: 268,364 by 268,364 pixels per inch
+
+
+//evgeniag//01M1GPE9ZCYCPRP1WQ5B3FXQEQ.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6144K, 1536 by 1024 pixels
+Dimensions: 428,304 by 285,536 points 
+Resolution: 258,209 by 258,209 pixels per inch
+
+
+//evgeniag//db581605-58ab-4f6f-863d-dd336e67bc7c.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6142K, 1448 by 1086 pixels
+Dimensions: 440,031 by 330,023 points 
+Resolution: 236,929 by 236,929 pixels per inch
+
+
+//evgeniag//2a4bdd5d-1500-4b3b-8ee9-18285b172104.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6146K, 1774 by 887 pixels
+Dimensions: 511 by 255,5 points 
+Resolution: 249,957 by 249,957 pixels per inch
+
+
+//evgeniag//5e75d8c2-635f-45d3-94a3-475059a81ff2.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6145K, 1127 by 1396 pixels
+Dimensions: 238,508 by 295,437 points 
+Resolution: 340,215 by 340,215 pixels per inch
+
+
+//evgeniag//f330d0be-91fc-4719-b848-8651dfea587b.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6144K, 1536 by 1024 pixels
+Dimensions: 446,603 by 297,736 points 
+Resolution: 247,629 by 247,629 pixels per inch
+
+
+//evgeniag//fccc0690-3494-485e-860b-036dc471af1e.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6142K, 1700 by 925 pixels
+Dimensions: 433,602 by 235,931 points 
+Resolution: 282,286 by 282,286 pixels per inch
+
+
+//evgeniag//422c82a5-b9ad-4ac6-be8f-90466db1b44d.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6144K, 1536 by 1024 pixels
+Dimensions: 420,15 by 280,1 points 
+Resolution: 263,22 by 263,221 pixels per inch
+
+
+//evgeniag//e0bee0a7-c9ff-4013-9c72-a227830343c4.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6144K, 1620 by 971 pixels
+Dimensions: 423,85 by 254,048 points 
+Resolution: 275,192 by 275,192 pixels per inch
+
+
+//evgeniag//619a988a-9e59-467f-a49d-e3b9390245ae.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6144K, 1536 by 1024 pixels
+Dimensions: 480 by 320 points 
+Resolution: 230,4 by 230,4 pixels per inch
+
+
+//evgeniag//36eb5465-4a1a-4ce0-b3d6-1672d61ad500.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6142K, 1448 by 1086 pixels
+Dimensions: 366,667 by 275 points 
+Resolution: 284,335 by 284,335 pixels per inch
+
+
+//evgeniag//78d6e51e-9519-44c9-bf41-b35c79341dc7.png
+Type: Transparent RGB
+Bits per Pixel: 32
+Channels: 4
+Size: 6146K, 1774 by 887 pixels
+Dimensions: 472,558 by 244,606 points 
+Resolution: 270,291 by 261,089 pixels per inch

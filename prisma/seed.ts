@@ -1477,21 +1477,49 @@ async function main() {
     });
   }
 
-  // 10. Итог
-  const [categoryCount, childCategoryCount, productCount, faqCount, pageCount, servicePageCount, categoryWithPhoto] =
-    await Promise.all([
-      prisma.category.count(),
-      prisma.category.count({ where: { parentId: { not: null } } }),
-      prisma.product.count(),
-      prisma.faqItem.count(),
-      prisma.page.count(),
-      prisma.page.count({ where: { showOnHome: true } }),
-      prisma.category.count({ where: { NOT: { gallery: { isEmpty: true } } } }),
-    ]);
+  // 10. Баннер главной (по макету): прежние баннеры удаляются, остаётся один.
+  await prisma.banner.deleteMany({});
+  await prisma.banner.create({
+    data: {
+      title: "Уборка и вывоз снега в Москве",
+      content: [
+        "## Уборка и вывоз снега **в Москве**",
+        "",
+        "для дворов, парковок и промышленных площадок",
+        "",
+        "[lead-button:Рассчитать уборку снега]",
+      ].join("\n"),
+      image: "/landing/images/hero/sneg-uborka.webp",
+      sortOrder: 10,
+      isPublished: true,
+      onHome: true,
+    },
+  });
+
+  // 11. Итог
+  const [
+    categoryCount,
+    childCategoryCount,
+    productCount,
+    faqCount,
+    pageCount,
+    servicePageCount,
+    categoryWithPhoto,
+    bannerCount,
+  ] = await Promise.all([
+    prisma.category.count(),
+    prisma.category.count({ where: { parentId: { not: null } } }),
+    prisma.product.count(),
+    prisma.faqItem.count(),
+    prisma.page.count(),
+    prisma.page.count({ where: { showOnHome: true } }),
+    prisma.category.count({ where: { NOT: { gallery: { isEmpty: true } } } }),
+    prisma.banner.count(),
+  ]);
 
   console.log(
     `+ товаров: ${productCount}, FAQ: ${faqCount}, страниц: ${pageCount} (услуг ${servicePageCount}), ` +
-      `категорий с фото: ${categoryWithPhoto}\n` +
+      `категорий с фото: ${categoryWithPhoto}, баннеров: ${bannerCount}\n` +
       `Итого в БД: категорий ${categoryCount}, подкатегорий ${childCategoryCount}`,
   );
 }

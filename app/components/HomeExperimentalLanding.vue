@@ -39,6 +39,9 @@ const fallbackSite: SiteDto = {
 };
 
 const siteInfo = computed(() => site.value ?? fallbackSite);
+
+/** Тёмный баннер главной (`section="hero"`) — своя разметка первого экрана по макету STR_site. */
+const isDarkHero = computed(() => props.variant === "dark" && props.section === "hero");
 const categories = computed(() => home.value?.categories.slice(0, 4) ?? []);
 const fallbackImages = [
   "/landing/images/tech/hero.webp",
@@ -80,7 +83,26 @@ function categoryTitle(title: string) {
         <a href="/#zayavka" class="experimental__header-cta">Подобрать технику <span>↗</span></a>
     </header>
 
-    <section v-if="section !== 'categories'" class="experimental__hero" aria-labelledby="experimental-title">
+    <section v-if="isDarkHero" class="experimental__hero" aria-labelledby="experimental-title">
+      <div class="relative z-1 mx-auto w-full max-w-site px-5 md:px-8">
+        <div class="experimental__hero-copy">
+          <h1 id="experimental-title">Уборка и вывоз снега<br><em>в Москве</em></h1>
+          <p class="experimental__lead">для дворов, парковок и промышленных площадок</p>
+          <div class="experimental__hero-cta">
+            <SiteButton href="#zayavka" variant="primary" tone="light" with-arrow>
+              Рассчитать уборку снега
+            </SiteButton>
+          </div>
+        </div>
+      </div>
+      <div class="experimental__hero-machines" aria-hidden="true">
+        <div class="experimental__hero-machine experimental__hero-machine--snow">
+          <img src="/landing/images/tech/hero.webp" alt="">
+        </div>
+      </div>
+    </section>
+
+    <section v-else-if="section !== 'categories'" class="experimental__hero" aria-labelledby="experimental-title">
       <div class="relative z-1 mx-auto w-full max-w-site px-5 md:px-8">
       <div class="experimental__hero-copy">
         <p class="experimental__eyebrow">Спецтехника для задач, которые нельзя отложить</p>
@@ -160,7 +182,7 @@ function categoryTitle(title: string) {
   --exp-bg: #eeeae2;
   --exp-ink: #151817;
   --exp-muted: #68706d;
-  --exp-accent: #e87832;
+  --exp-accent: #7a6200;
   min-height: 100svh;
   overflow: hidden;
   background: var(--exp-bg);
@@ -189,6 +211,7 @@ function categoryTitle(title: string) {
 .experimental h1 { margin: 0; font-size: clamp(44.8px, 8.4vw, 133px); font-weight: 800; letter-spacing: -.09em; line-height: .78; text-transform: uppercase; }
 .experimental h1 em { color: var(--exp-accent); font-style: normal; }
 .experimental__lead { max-width: 370px; margin: 34px 0 0; color: var(--exp-muted); font-size: clamp(16px, 1.5vw, 22px); line-height: 1.35; }
+.experimental__hero-cta { margin-top: 30px; }
 .experimental__hero-stamp { position: absolute; right: clamp(20px, 8vw, 120px); bottom: 12%; display: grid; gap: 8px; color: var(--exp-muted); font-size: 9px; letter-spacing: .12em; text-align: right; }
 .experimental__hero-stamp strong { color: var(--exp-accent); font-size: clamp(40px, 6.5vw, 90px); letter-spacing: -.1em; line-height: .75; }
 .experimental__hero-machines { position: absolute; right: clamp(20px, 8vw, 120px); bottom: 10%; display: flex; width: min(48vw, 680px); height: 44%; gap: 8px; transform: translateY(20px); opacity: .9;  }
@@ -200,8 +223,9 @@ function categoryTitle(title: string) {
 .experimental__hero-machine span { position: absolute; right: 8px; bottom: 8px; left: 8px; color: white; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-shadow: 0 1px 5px #000; text-transform: uppercase; }
 .is-active .experimental__hero-machines { transform: translateY(0); opacity: .16; }
 .experimental--dark.is-active .experimental__hero-machines { right: 2vw; bottom: 6%; width: 58vw; height: 72%; opacity: .65; }
-.experimental--dark.is-active .experimental__hero-machine:not(.experimental__hero-machine--aks) { opacity: 0;  }
-.experimental--dark.is-active .experimental__hero-machine--aks { opacity: 1; }
+.experimental--dark.is-active .experimental__hero-machine:not(.experimental__hero-machine--aks):not(.experimental__hero-machine--snow) { opacity: 0;  }
+.experimental--dark.is-active .experimental__hero-machine--aks,
+.experimental--dark.is-active .experimental__hero-machine--snow { opacity: 1; }
 .experimental__hero-lines { position: absolute; right: 0; bottom: 0; width: 44%; height: 75%; opacity: .4; background: repeating-linear-gradient(135deg, transparent 0 42px, currentColor 43px 44px); mask-image: linear-gradient(to left, black, transparent); }
 .experimental__categories { position: relative; max-width: 1440px; margin: 0 auto; padding: 70px clamp(20px, 4vw, 64px) 110px; }
 .experimental__section-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 30px; }
@@ -264,7 +288,7 @@ function categoryTitle(title: string) {
 .experimental__footer a { color: inherit; text-decoration: none; }
 
 .experimental--dark { --exp-bg: var(--color-ink); --exp-ink: var(--color-snow); --exp-muted: var(--color-mist); --exp-accent: var(--color-flame); }
-.experimental--dark .experimental__hero { background: radial-gradient(circle at 75% 42%, #39433d 0, transparent 31%), var(--exp-bg); }
+.experimental--dark .experimental__hero { background: var(--exp-bg); }
 .experimental--dark .experimental__hero-machine img { filter: grayscale(.55) contrast(1.3); }
 .experimental--dark .experimental__categories, .experimental--dark .experimental__footer { background: #0b0e10; }
 .experimental--dark .experimental__card { border: 1px solid rgb(255 255 255 / 14%); }

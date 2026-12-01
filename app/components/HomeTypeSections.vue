@@ -27,7 +27,7 @@ const sections = computed(() => homeCategorySections(props.categories));
               <h3 class="m-0! text-xl! leading-snug! font-bold text-ink! [overflow-wrap:anywhere] group-hover:underline">{{ card.title }}</h3>
               <p class="mt-3! mb-0! text-sm text-muted!">{{ card.productsCount }} {{ pluralRu(card.productsCount, ['товар', 'товара', 'товаров']) }}</p>
               <p v-if="card.description" class="mt-3! mb-0! line-clamp-3 text-sm leading-relaxed text-ink! [overflow-wrap:anywhere]">{{ card.description }}</p>
-              <p class="mt-auto! mb-0! pt-5 text-lg font-bold text-ink!">{{ formatPriceFrom(card.priceFrom, card.priceUnit) }}</p>
+              <p class="mt-auto! mb-0! pt-5 text-lg font-black italic text-ink! [font-family:var(--font-logo)]">{{ formatPriceFrom(card.priceFrom, card.priceUnit) }}</p>
             </div>
           </template>
         </EquipmentCarousel>

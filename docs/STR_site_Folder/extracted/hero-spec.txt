@@ -1,0 +1,218 @@
+# STR_site.ai — HERO spec: fonts per element + gradient + layout
+# Source: docs/STR_site_Folder/STR_site.ai   (PDF 1.6, MediaBox [0 0 1920 3707], RGB / sRGB ICC)
+# Method: programmatic TEXT/BINARY only — no image ever passed to a model.
+#   1) python3 + zlib: inflate page content (obj 15) and Form XObjects; tokenizer + PDF operator
+#      interpreter (q/Q/cm, BT/ET, Tf/Tm/Td/TD/T*, Tj/TJ, cs/scn/rg/g, Do). Script:
+#      extracted/hero_spec_parse.py
+#   2) Resources /Font resolved to BaseFont; CID->Unicode via each font's /ToUnicode CMap.
+#   3) Font weight resolved by outline-matching the EMBEDDED subsets against the ORIGINAL
+#      variable font Fonts/golos-text_vf.ttf instantiated at each named instance (fontTools,
+#      temp venv outside the repo). Result: exact, zero-distance matches.
+#   4) Form XObjects, shading dicts and ExtGStates read from their object dictionaries.
+# Coordinate note: PDF user space is bottom-origin; device/top-origin y_top = 3707 - y_pdf.
+# 1 PDF unit = 1 px at 1920 width.
+
+================================================================================
+0. RESOURCES /Font  ->  BaseFont  (page object 14, /Resources /Font)
+================================================================================
+  /C2_0 -> obj 5  Type0 / Identity-H  BaseFont QAZYXM+GolosTextVF   == Golos Text VF  wght 500 (Medium)  [MATCH]
+  /C2_1 -> obj 7  Type0 / Identity-H  BaseFont QAZYXM+GolosTextVF   == Golos Text VF  wght 700 (Bold)    [MATCH]
+  /C2_2 -> obj 8  Type0 / Identity-H  BaseFont QAZYXM+TTLakesNeueExp-BlackIt  == TT Lakes Neue Expanded Black Italic
+  /TT0  -> obj 6  TrueType / WinAnsi  BaseFont QAZYXM+GolosTextVF   == Golos Text VF  wght 700 (Bold)    [MATCH]
+
+  FontDescriptor FontWeight is 400 for BOTH Golos subsets (Illustrator kept the VF default),
+  so weight was NOT taken from the descriptor. It was proven by geometry:
+    - Fonts/golos-text_vf.ttf  = single axis wght 400..900; named instances
+      Regular 400 / Medium 500 / DemiBold 600 / Bold 700 / Black 900.
+    - For C2_0, 24/24 tested glyphs match wght=500 with distance 0.00 (Medium).
+    - For C2_1, 26/26 tested glyphs match wght=700 with distance <=0.98 (Bold).
+    - TT0 (WinAnsi), 8/8 digits+parens match wght=700 (Bold).
+  TTLakes subset: BaseFont / FontFamily "TT Lakes Neue Expanded Black Italic",
+  FontWeight 900, ItalicAngle -13, OS/2 usWeightClass 900 -> the provided
+  Fonts/TTLakesNeueExp-BlackIt.ttf matches the subset's glyphs.
+
+  IMPORTANT: every text run uses "1 Tf" (Tf size = 1); the real size is the TEXT MATRIX
+  scale (Tm a/d). Below "size" = effective px = Tm scale, which IS the CSS font-size at 1920px.
+
+================================================================================
+1. FONT PER ELEMENT  (resource | BaseFont | size | fill | position)
+================================================================================
+HEADER (light band, y_top 0..215)
+  logo  «СПЕЦТЕХ»   /C2_2  TT Lakes Neue Exp Black Italic  26.86px  #333333  x143.00  baseline y_top 148.83
+        «РЕСУРС»    /C2_2  TT Lakes Neue Exp Black Italic  26.86px  #333333  x103.33  baseline y_top 175.47
+  nav   «Москва»    /C2_0  Golos Text Medium (500)        31.25px  #333333  x453.20  baseline y_top 152.49
+        «Каталог»   /C2_0  Golos Text Medium (500)        31.25px  #333333  x636.20  baseline y_top 152.49
+        «О компании»/C2_0  Golos Text Medium (500)        31.25px  #333333  x826.24  baseline y_top 152.49
+  phone «8 (495) 199 80 80» /TT0 Golos Text Bold (700)    44.49px  #333333  x1117.20 baseline y_top 155.60
+  «Мы онлайн»       /C2_0  Golos Text Medium (500)        22.49px  #333333  x1141.20 baseline y_top 189.78  (form Fm17/obj33)
+  btn   «Запросить расчет» /C2_0 Golos Text Medium (500)  26.39px  #333333  x1552.71 baseline y_top 147.06  (on #FFDC00 btn)
+
+HERO (dark photo band, y_top 215..643)
+  H1 L1 «УБОРКА И ВЫВОЗ СНЕГА» /C2_1 Golos Text Bold (700) 63.41px #FFFFFF x105.20 baseline y_top 328.46
+  H1 L2 «В МОСКВЕ»             /C2_1 Golos Text Bold (700) 52.59px #FFDD00 x105.20 baseline y_top 382.11
+  lead  «для дворов, парковок» /C2_0 Golos Text Medium (500) 31.25px #FFFFFF x108.25 baseline y_top 446.49
+        «и промышленных площадок» /C2_0 Golos Text Medium (500) 31.25px #FFFFFF x108.25 baseline y_top 483.99
+  btn   «Рассчитать уборку снега» /C2_0 Golos Text Medium (500) 26.39px #333333 x136.20 baseline y_top 550.06
+                                                                        (on #FFDC00 btn)
+
+CATALOG
+  title «Каталог спецтехники» /C2_0 Golos Text Medium (500) 58.66px #000000 x105.23 baseline y_top 738.99
+  tabs  «Вся техника» / «Уборка снега» / «Коммунальная» / «Строительная» / «Перевозки» / «Подъемная»
+        /C2_0 Golos Text Medium (500)  31.05px  #333333  x141.47 / 422.21 / 698.28 / 992.90 / 1305.06 / 1590.14
+                                                          baseline y_top 819.75 (all)
+  card names (e.g. «Самосвал», «Фронтальный погрузчик», «Мини погрузчик`)
+        /C2_1 Golos Text Bold (700)  30.00px  #333333  x135.86 (col1) / 711.50..712.85 (col2) / 1282.49 (col3)
+                                                        baseline y_top ~1224.6..1225.7 (per row)
+  price PLACEHOLDER «от ___ руб.»   /C2_0 Golos Text Medium (500) 25.00px #333333  (form Fm/obj34..)
+  price SAMPLE      «от 15 OOO ₽»   /C2_2 TT Lakes Neue Exp Black Italic 30.35px #4D4D4D  x135.86 baseline y_top 1277.46
+  «Заказать» (card btn label)       /C2_2 TT Lakes Neue Exp Black Italic 22.19px #333333  x461.00/1040.88/1611.91
+                                                        baseline y_top 1273.54 (row1)
+
+CTA
+  «НУЖНА» / «ДРУГАЯ ТЕХНИКА?»  /C2_1 Golos Text Bold (700) 36.72px #333333 x1362.47 baseline y_top 3287.21 / 3331.26
+  «Подберем под вашу задачу»   /C2_0 Golos Text Medium (500) 30.00px #333333 x1365.51 baseline y_top 3382.53
+
+VERDICT
+  * TT Lakes Neue Expanded Black Italic (/C2_2): LOGO «СПЕЦТЕХ/РЕСУРС», card «Заказать» buttons,
+    and the sample price «от 15 OOO ₽» (incl. the ₽ sign, CID 722).
+  * Golos Text VF (/C2_0,/C2_1,/TT0) uses everything else:
+      - /C2_0 = Golos Text **Medium (500)**: nav, «Мы онлайн», H1 lead, catalog title, tabs,
+        header & hero button labels, «Подберем под вашу задачу», price placeholder.
+      - /C2_1 = Golos Text **Bold (700)**: H1 both lines, equipment card names, CTA «НУЖНА ДРУГАЯ ТЕХНИКА?».
+      - /TT0  = Golos Text **Bold (700)** (WinAnsi): the phone number only.
+
+================================================================================
+2. HERO GRADIENT — Form XObject Fm16 (obj 32), Multiply shading
+================================================================================
+INVOCATION (page content obj 15):
+    q 0 3707 1920 -3707 re W n q 0 g /GS1 gs 0 TL/Fm16 Do Q Q
+  /GS1 = ExtGState obj 21: /BM /Multiply, /ca 1.0, /CA 1.0  -> the overlay group is composited
+      onto the photo with BLEND MODE = MULTIPLY.
+
+Fm16 (obj 32): BBox [-4 3492 1500 3064] (x[-4..1500], y_pdf[3064..3492] => y_top[215..643]),
+      Matrix [1 0 0 1 0 0], Group obj90 (S/Transparency).
+  content:  q 1500 3492 -1504 -428 re W n        % clip  x[-4..1500]  y_top[215..643]
+                   q 0 g /GS0 gs
+                     1504 0 0 -1504 -4 3278 cm
+                     BX /Sh0 sh EX Q Q
+  /GS0 = obj 91: /BM /Normal, /SMask 148 (luminosity soft mask).
+
+SHADING /Sh0 = obj 92:
+  ShadingType 2  (AXIAL / linear)
+  ColorSpace  obj 18 = ICCBased RGB (sRGB IEC61966-2.1)
+  Coords  [0 0 1 0]  Domain [0 1]  Extend [true true]
+  Function  obj 146 (Type 3 stitching) -> obj 147 (Type 2 exponential, N = 1, i.e. LINEAR)
+  Stops:  C0 = (0.235294, 0.219608, 0.207843) = #3C3835  (dark)
+          C1 = (0.847059, 0.854902, 0.862745) = #D8DADC  (light)
+
+  AXIS in page coordinates (through cm 1504 0 0 -1504 -4 3278):
+    P0 = (0,0) -> (x=-4,   y_pdf=3278)  -> (x=-4,   y_top=429)   color #3C3835
+    P1 = (1,0) -> (x=1500, y_pdf=3278)  -> (x=1500, y_top=429)   color #D8DADC
+  => horizontal axis (left -> right), level y_top 429, spanning x -4..1500.
+  Extend both sides -> beyond the axis the end colors continue, but the CLIP stops the overlay
+     at x=1500: for x>1500 the photo is unmodified.
+
+LUMINOSITY SOFT MASK (alpha): /GS0 SMask obj 148 -> Mask /S /Luminosity, group obj 150 (DeviceGray),
+  form obj 149 whose content is identical to the shading (same cm 1504 0 0 -1504 -4 3278)
+  with shading obj 151 (DeviceGray, Coords[0 0 1 0]) and function 153 (C0=[1.0] white -> C1=[0.0] black).
+  => the overlay's ALPHA ramps 1 -> 0 from x=-4 (left) to x=1500. Net effect: strongest darkening
+     at the LEFT (where H1/lead sit), fading to nothing at x=1500, then no overlay.
+
+EQUIVALENT CSS (at 1920px) — faithful (color ramp dark->light AND alpha ramp 1->0):
+    .hero__photo { position: relative; }
+    .hero__shade {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(
+          90deg,                         /* to right; axis is horizontal left->right */
+          rgba(60,56,53,1)     0%,       /* #3C3835 at x=0      */
+          rgba(216,218,220,0)  78.125%,  /* #D8DADC, alpha 0, at x=1500  (1500/1920 = 78.125%) */
+          rgba(216,218,220,0)  100%);    /* stays transparent to the right edge */
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+  Simplified opaque variant (same visual intent, no alpha fade):
+    .hero__shade { position:absolute; left:0; top:0; height:100%; width:78.125%;
+                   background-image:linear-gradient(90deg,#3C3835 0%,#D8DADC 100%);
+                   mix-blend-mode:multiply; pointer-events:none; }
+
+CSS ANGLE: 90deg  (equivalently `to right`).
+CSS STOPS: #3C3835 @ 0.00%  ->  #D8DADC @ 78.125%  (then transparent thereafter; overlay exists
+           only over x[0..1500]).
+OPACITY: none on the element; the 1->0 fade is the luminosity soft mask, expressed as the alpha
+         channel of the gradient stops above.
+
+================================================================================
+3. HERO LAYOUT METRICS (page px @ 1920 wide)
+================================================================================
+PHOTO / BAND
+  image Im0 (obj 60) = 3029x673 px RGB; placed with cm `1927.0909963 0 0 428.1717532 -4 3063.8277585`
+    rect: x[-4 .. 1923.09],  y_pdf[3063.83 .. 3492.00]  ->  y_top[215.00 .. 643.17]
+    => FULL-BLEED (4 px overflow each side); visible x[0..1920]; band height = 428.17 px.
+  gradient overlay clip: x[-4 .. 1500], y_top[215 .. 643]; axis y_top 429.
+
+TEXT BLOCK (left, x≈105)
+  H1 line 1 «УБОРКА И ВЫВОЗ СНЕГА»
+      Tm = `63.4093 0 0 63.4093 105.1958 3378.5376`  ->  x = 105.20 ; baseline y_top = 328.46
+      font-size 63.41 px (Golos Bold 700) ; color #FFFFFF ; ink top ≈ 267.9 (baseline - 0.955em)
+  H1 line 2 «В МОСКВЕ»
+      Tm = `52.5921 0 0 52.5921 105.1963 3324.8906`  ->  x = 105.20 ; baseline y_top = 382.11
+      font-size 52.59 px (Golos Bold 700) ; color #FFDD00
+      H1 line gap (baseline-to-baseline) = 53.65 px  (= 0.846 * line-1 size)
+  LEAD «для дворов, парковок» / «и промышленных площадок»
+      L1 Tm = `31.2511 0 0 31.2511 108.2524 3260.5078` -> x = 108.25 ; baseline y_top = 446.49
+      L2 via `0 -1.2 Td` (= -37.50 px)                  -> x = 108.25 ; baseline y_top = 483.99
+      font-size 31.25 px (Golos Medium 500) ; color #FFFFFF ; line-height = 1.20 (37.50/31.25)
+  HERO BUTTON  «Рассчитать уборку снега»  (rounded rect)
+      path `q 1 0 0 1 482 3164 cm  0 0 m 0 -11 -9 -20 -20 -20 c -352 -20 l -363 -20 -372 -11
+            -372 0 c -372 5 l -372 16 -363 25 -352 25 c -20 25 l -9 25 0 16 0 5 c h f`
+        translated by (482, 3164); shape local x[-372..0] y[-20..25]
+        rect: x[110 .. 482],  y_pdf[3144 .. 3189]  ->  y_top[518 .. 563]
+        => width = 372 px, height = 45 px
+      fill #FFDC00  (`1 0.863 0 scn`)
+      corner radius = 20 px  (quarter-arc control offsets: dx/dy = 20 at each corner)
+      label Tm = `26.389 0 0 26.389 136.1963 3156.9355`  ->  font-size 26.39 px (Golos Medium 500),
+        color #333333 ; left padding = 136.20-110 = 26.20 px ; baseline y_top = 550.06
+        (label sits centered: box center y_top 540.5 vs cap-center ≈ 540.7)
+
+LEFT CONTENT MARGIN / TOP OFFSETS
+  H1 x = 105.20 ; lead x = 108.25 ; button left x = 110.0  (mockup's ~105 px grid gutter)
+  band top y_top = 215.0 ; H1 baseline y_top = 328.46 (= band top + 113.5 px)
+
+HEADER BUTTON („Запросить расчет“, same construct, for completeness)
+  path translated (1807.5088, 3567), shape x[-281..0] y[-20..25]
+    rect x[1526.51 .. 1807.51], y_top[115 .. 160]  => 281 x 45 px, radius 20, fill #FFDC00
+  label Tm `26.389 0 0 26.389 1552.7051 3559.9355` -> 26.39 px Golos Medium #333333, x=1552.71,
+    left padding 26.20, baseline y_top 147.06
+
+SCALING: divide every value by 1920 for a viewport-relative layout (e.g. 0.0625rem per 1.2px),
+  or use a 1920px design frame with fractional scaling.
+
+================================================================================
+4. CORNER RADIUS / LETTER-SPACING / UPPERCASE
+================================================================================
+  Button corner radius: 20 px — same for the hero button, header button and card «Заказать»
+    buttons (each rounded path: `0 -11 -9 -20 -20 -20 c` etc.; control offset = 20 units).
+    Card «Заказать» button box: 183.548 x 52.945 px, radius 20 (label 22.19 px).
+    Catalog tab pill: 263.548 x 52.945 px, radius 20.
+  Letter-spacing: NO explicit tracking. Page content uses no `Tc`, `Tz` or `Tw` operator
+    (0 occurrences; tab/form text even writes `0 Tc 0 Tw 0 Ts 100 Tz` explicitly = 100% scale).
+    Inter-glyph spacing is purely the font's advances plus manual TJ kerning numbers
+    (e.g. H1 L1 TJ = `[<...>-15 <...>5 <...>85 <...>]`, values in 1/1000 em). So CSS
+    `letter-spacing: 0` / `normal`, `font-stretch: 100%`.
+  UPPERCASE: the source text is ALREADY uppercase for the logo («СПЕЦТЕХ», «РЕСУРС»),
+    H1 («УБОРКА И ВЫВОЗ СНЕГА», «В МОСКВЕ») and the CTA («НУЖНА ДРУГАЯ ТЕХНИКА?»).
+    No case-transform operator exists in PDF; reproduce as literal uppercase text
+    (text-transform:uppercase is optional/equivalent for these strings).
+
+================================================================================
+5. QUICK REPRODUCE (1920px)
+================================================================================
+  Header height 215px, bg #F3F4F8.
+  Hero: photo full-bleed y 215..643 (h 428.17), image object-fit cover, object-position center.
+        overlay: linear-gradient(90deg, rgba(60,56,53,1) 0%, rgba(216,218,220,0) 78.125%);
+                 mix-blend-mode: multiply.
+  H1: font Golos Text 700, L1 63.41px #FFFFFF, L2 52.59px #FFDD00, x=105.2,
+      baselines y_top 328.46 / 382.11.
+  Lead: Golos Text 500, 31.25px #FFFFFF, line-height 1.2, x=108.25, baselines y_top 446.49 / 483.99.
+  Hero btn: x110 y518 w372 h45 r20 #FFDC00; label Golos Text 500 26.39px #333333, baseline y_top 550.06.
+  Fonts needed: Golos Text VF (wght 500/700) and TT Lakes Neue Expanded Black Italic (logo/prices/Заказать).

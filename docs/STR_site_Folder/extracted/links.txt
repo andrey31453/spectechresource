@@ -1,0 +1,20 @@
+# Raster links inventory (metadata only)
+# file | type | dimensions | channels
+01M1GPE9ZCYCPRP1WQ5B3FXQEQ.png                                 | PNG | 1536 1024 | RGBA
+0495a1ec-8bfc-4021-abc1-246338d32986.png                       | PNG | 3029 673 | RGB
+2a4bdd5d-1500-4b3b-8ee9-18285b172104.png                       | PNG | 1774 887 | RGBA
+36eb5465-4a1a-4ce0-b3d6-1672d61ad500.png                       | PNG | 1448 1086 | RGBA
+422c82a5-b9ad-4ac6-be8f-90466db1b44d.png                       | PNG | 1536 1024 | RGBA
+5e75d8c2-635f-45d3-94a3-475059a81ff2.png                       | PNG | 1127 1396 | RGBA
+619a988a-9e59-467f-a49d-e3b9390245ae.png                       | PNG | 1536 1024 | RGBA
+78d6e51e-9519-44c9-bf41-b35c79341dc7.png                       | PNG | 1774 887 | RGBA
+Samosval_KAMAZ-65201_8h4-restajling.png                        | PNG | 1100 816 | RGBA
+ab2cf240-8a59-46d9-86fb-86a3cf1009a8.png                       | PNG | 1672 941 | RGBA
+db581605-58ab-4f6f-863d-dd336e67bc7c.png                       | PNG | 1448 1086 | RGBA
+e0bee0a7-c9ff-4013-9c72-a227830343c4.png                       | PNG | 1620 971 | RGBA
+excavator-isolated-on-a-transparent-background-free-png.png    | PNG | 1920 1280 | RGBA
+f330d0be-91fc-4719-b848-8651dfea587b.png                       | PNG | 1536 1024 | RGBA
+fccc0690-3494-485e-860b-036dc471af1e.png                       | PNG | 1700 925 | RGBA
+frontal.png                                                    | PNG | 1330 1000 | colormap
+geadtvszkjthuhld8bjkit4hhewasjmr.webp                          | RIFF | 1366 768 | Web/P
+i (4).webp                                                     | RIFF | 1250 816 | Web/P

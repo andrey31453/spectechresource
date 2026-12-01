@@ -125,7 +125,7 @@ footer {
   --stars-giant-speed:72s;
   --stars-giant-opacity:.92;
   --stars-giant-tint:var(--color-snow);
-  --stars-glow:#ff7a2f17;}
+  --stars-glow:#ffdc0017;}
 footer{background-image:radial-gradient(120% 86% at 74% -12%,var(--stars-glow),transparent 60%)}
 .stars-bg{z-index:-1;pointer-events:none;position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
 .stars,.stars:after{width:var(--stars-size);height:var(--stars-size);box-shadow:var(--stars-field);background:0 0;border-radius:50%;position:absolute;left:0}

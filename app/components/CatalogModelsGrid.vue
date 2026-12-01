@@ -13,9 +13,9 @@ withDefaults(defineProps<{ products: ProductCardDto[]; wide?: boolean; categoryS
         <div class="flex flex-1 flex-col p-5">
           <h3 class="mt-0! mb-0! text-xl! leading-snug! font-bold [overflow-wrap:anywhere]">{{ product.brand }} {{ product.model }}</h3>
           <div class="mt-auto pt-5">
-            <p class="m-0! text-lg font-bold text-ink!">
-              <template v-if="product.pricePerShift"><span class="mr-1 text-sm font-semibold text-muted">от</span>{{ formatMoney(product.pricePerShift) }} <span class="font-normal text-muted">₽ / смена</span></template>
-              <template v-else-if="product.pricePerHour"><span class="mr-1 text-sm font-semibold text-muted">от</span>{{ formatMoney(product.pricePerHour) }} <span class="font-normal text-muted">₽ / час</span></template>
+            <p class="m-0! text-lg font-black italic text-ink! [font-family:var(--font-logo)]">
+              <template v-if="product.pricePerShift"><span class="mr-1 text-sm text-muted">от</span>{{ formatMoney(product.pricePerShift) }} <span class="text-muted">₽ / смена</span></template>
+              <template v-else-if="product.pricePerHour"><span class="mr-1 text-sm text-muted">от</span>{{ formatMoney(product.pricePerHour) }} <span class="text-muted">₽ / час</span></template>
               <template v-else>Цена по запросу</template>
             </p>
             <p v-if="product.pricePerShift && product.pricePerHour" class="mt-1! mb-0! text-sm text-muted!">{{ formatMoney(product.pricePerHour) }} ₽ / час</p>

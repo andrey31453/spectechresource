@@ -327,7 +327,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div>
-    <SiteHeader v-if="site" :site="site" :categories="headerTypes" :services="services" fixed />
+    <SiteHeader v-if="site" :site="site" :categories="headerTypes" :services="services" />
     <main id="main">
       <PageBanner scope="home">
         <HomeExperimentalLanding variant="dark" section="hero" embedded />
@@ -339,19 +339,19 @@ onBeforeUnmount(() => {
         <div class="shell">
           <div class="mb-8 grid! gap-5 md:grid-cols-2">
             <div>
-              <p class="mb-3 text-xs font-bold tracking-[0.14em] text-[#ff9e49] uppercase">Направления работ</p>
+              <p class="mb-3 text-xs font-bold tracking-[0.14em] text-[#ffdc00] uppercase">Направления работ</p>
               <h2 id="directions-title" class="m-0 text-[clamp(1.8rem,3.5vw,3rem)] leading-[1.12] font-extrabold tracking-[-0.035em] text-white">Сначала задача.<br>Затем нужная машина.</h2>
             </div>
             <p class="m-0 max-w-lg self-end text-sm leading-relaxed text-[#c7c7c7]">Выберите направление работ: от разработки грунта до перевозки техники. На странице услуги — задачи и подходящие машины.</p>
           </div>
           <div v-if="services.length" class="grid! gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <a v-for="(service, index) in services" :key="service.slug" :href="service.href" class="group flex min-w-0 flex-col rounded-lg border border-[#424242] bg-[#141414] p-6 text-white! no-underline! transition-colors hover:border-[#ff7a00] hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffae66] motion-reduce:transition-none!" data-direction-card>
-              <span class="flex items-center justify-between text-xs font-bold text-[#ffb16d]">{{ String(index + 1).padStart(2, '0') }}<SiteIcon name="arrow" class="h-5 w-5" /></span>
+            <a v-for="(service, index) in services" :key="service.slug" :href="service.href" class="group flex min-w-0 flex-col rounded-lg border border-[#424242] bg-[#141414] p-6 text-white! no-underline! transition-colors hover:border-[#ffdc00] hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffe45c] motion-reduce:transition-none!" data-direction-card>
+              <span class="flex items-center justify-between text-xs font-bold text-[#ffdc00]">{{ String(index + 1).padStart(2, '0') }}<SiteIcon name="arrow" class="h-5 w-5" /></span>
               <h3 class="mt-7 mb-3 text-xl font-bold text-white">{{ service.title }}</h3>
               <p v-if="service.description" class="mt-0 mb-0 text-sm leading-relaxed text-[#d0d0d0]">{{ service.description }}</p>
             </a>
           </div>
-          <p v-else class="text-sm leading-relaxed text-[#d0d0d0]">Индивидуальный подбор для строительных, дорожных и коммунальных работ. <a href="#zayavka" class="inline-flex min-h-11 items-center font-semibold text-[#ffb16d]! hover:text-white!">Расскажите о своей задаче →</a></p>
+          <p v-else class="text-sm leading-relaxed text-[#d0d0d0]">Индивидуальный подбор для строительных, дорожных и коммунальных работ. <a href="#zayavka" class="inline-flex min-h-11 items-center font-semibold text-[#ffdc00]! hover:text-white!">Расскажите о своей задаче →</a></p>
         </div>
       </section>
 
@@ -905,16 +905,16 @@ onBeforeUnmount(() => {
               </section>
             </div>
           </div>
-          <aside id="tendery" aria-labelledby="tender-title" class="mt-10 grid gap-6 rounded-2xl bg-[#fff0df] p-6 text-[#20272d] sm:p-9 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          <aside id="tendery" aria-labelledby="tender-title" class="mt-10 grid gap-6 rounded-2xl bg-[#fff9e0] p-6 text-[#20272d] sm:p-9 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div>
-              <SiteIcon name="docs" class="mb-4 h-9 w-9 text-[#9c4100]" />
+              <SiteIcon name="docs" class="mb-4 h-9 w-9 text-[#7a6200]" />
               <h3 id="tender-title" class="m-0 text-2xl font-extrabold leading-tight tracking-tight text-[#20272d]">Участвуем в тендерах и закупках</h3>
               <p class="mt-4 mb-0 max-w-2xl text-sm leading-relaxed text-[#4e555b]">44-ФЗ, 223-ФЗ и коммерческие закупки. Подготовим предложение по форме заказчика, сведения о технике и подтверждение опыта под требования вашей закупки.</p>
             </div>
             <div class="rounded-xl border border-[#dfe4ea] bg-white p-6">
               <p class="m-0 text-base font-bold text-[#20272d]">Обсудим вашу закупку</p>
               <p class="mt-3 mb-5 text-sm leading-relaxed text-[#4e555b]">Укажите номер закупки и срок подачи в комментарии к заявке.</p>
-              <a href="#zayavka" data-tender-cta class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-transparent bg-[#ff901e] px-5 py-3 text-sm font-bold text-[#171b1f]! no-underline! transition-colors hover:border-[#171b1f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9c4100] motion-reduce:transition-none">Обсудить тендер</a>
+              <a href="#zayavka" data-tender-cta class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-transparent bg-[#ffdc00] px-5 py-3 text-sm font-bold text-[#171b1f]! no-underline! transition-colors hover:border-[#171b1f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a6200] motion-reduce:transition-none">Обсудить тендер</a>
             </div>
           </aside>
         </div>

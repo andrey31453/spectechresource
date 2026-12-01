@@ -26,9 +26,18 @@ describe("shared design system", () => {
     const home = read("app/pages/index.vue");
     expect(home).not.toContain('href: "/landing/warm-amber.css"');
     expect(home).not.toContain('key: "landing-font"');
-    expect(read("nuxt.config.ts")).toContain('key: "site-font"');
+    const config = read("nuxt.config.ts");
+    expect(config).not.toContain("googleapis.com");
+    expect(config).not.toContain("fonts.gstatic.com");
+    expect(config).not.toContain("Inter");
     const tokens = read("app/assets/css/tailwind.css");
-    expect(tokens).toContain('--color-flame: #ff901e;');
+    expect(tokens).toMatch(/@font-face\s*\{[^}]*font-family: "Golos Text VF";/);
+    expect(tokens).toContain('src: url("/fonts/golos-text-vf.ttf") format("truetype");');
+    expect(tokens).not.toContain("truetype-variations");
+    expect(tokens).toContain('src: url("/fonts/tt-lakes-neue-exp-black-it.ttf") format("truetype");');
+    expect(tokens).toContain('--font-sans: "Golos Text VF"');
+    expect(tokens).toContain('--color-flame: #ffdc00;');
+    expect(tokens).toContain('--color-accent: #ffdc00;');
     expect(tokens).toContain('--color-sand: #f7f3ed;');
   });
   it("owns the complete footer and its star styles independently of the homepage", () => {
@@ -45,11 +54,27 @@ describe("shared design system", () => {
     expect(footer).not.toContain('stars?:');
     expect(read("public/landing/style.css")).not.toContain('--stars-far-field');
   });
-  it("centers desktop navigation independently of side content and removes redundant menu entries", () => {
+  it("keeps the light mockup header with a static city, catalog dropdown and company link", () => {
     const header = read("app/components/SiteHeader.vue");
-    expect(header).toContain("lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]");
-    expect(header).toContain("justify-self-center");
+    expect(header).toContain("bg-canvas");
+    expect(header).toContain("text-coal");
+    expect(header).toContain("h-[clamp(72px,11.2vw,215px)]");
+    expect(header).toContain("Москва");
+    expect(header).toMatch(/<SiteIcon name="pin"[^>]*\/>Москва/);
+    expect(header).toContain('to="/#o-kompanii"');
+    expect(header).toContain("Запросить расчет");
+    expect(header).toContain('href="#zayavka"');
+    expect(header).toContain('to="/stoimost"');
     expect(header).not.toContain("Все услуги");
+    expect(header).not.toContain("bg-night");
+  });
+  it("stacks the static homepage header above the 428px banner instead of overlapping", () => {
+    const home = read("app/pages/index.vue");
+    expect(home).toMatch(/<SiteHeader[^>]*\/>/);
+    expect(home).not.toMatch(/<SiteHeader[^>]*fixed/);
+    const banner = read("app/components/BannerGallery.vue");
+    expect(banner).toContain("h-[clamp(400px,22.29vw,428px)]");
+    expect(banner).not.toContain("pt-[96px]");
   });
   it("uses the same fixed 50/25/25 columns for every price table", () => {
     const prices = read("app/pages/stoimost.vue");
@@ -76,12 +101,21 @@ describe("shared design system", () => {
     expect(admin).toContain("<SiteLogo");
     expect(admin).not.toContain("M0 35.5");
   });
-  it("uses the selected logo with an explicit preview marker in the public brand", () => {
+  it("renders the public brand inline so it inherits currentColor and keeps image variants behind the query marker", () => {
     const brand = read("app/components/SiteBrand.vue");
     expect(brand).toContain("brandLogoSource(route.query.utm_content)");
-    expect(brand).toContain(':src="logoSource"');
-    expect(brand).toContain("<SiteLogo");
+    expect(brand).toContain("<SiteLogoSvg");
     expect(brand).toContain('v-if="logoSource"');
+    expect(brand).not.toContain("brand-vector");
+    expect(brand).not.toContain("mask-image");
+
+    const inline = read("app/components/SiteLogoSvg.vue");
+    expect(inline).toContain('from "~/assets/brand/logo-str.svg?raw"');
+    expect(inline).toContain('v-html="svg"');
+    expect(inline).toContain("useId()");
+    expect(inline).toContain('/id="(glyph-[^"]+)"/g');
+    expect(inline).toContain('/href="#(glyph-[^"]+)"/g');
+    expect(inline).toContain("height: clamp(40px, 3.65vw, 70px)");
   });
   it("declares existing favicon assets globally", () => {
     const config = read("nuxt.config.ts");
