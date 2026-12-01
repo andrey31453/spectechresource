@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
 
   const lead = await prisma.lead.findUnique({
     where: { id },
-    include: { equipmentType: { select: { name: true } } },
+    include: { category: { select: { title: true } } },
   });
 
   if (!lead) throwNotFound("Заявка не найдена");
@@ -44,7 +44,7 @@ export default defineEventHandler(async (event) => {
 
   const updated = await prisma.lead.findUniqueOrThrow({
     where: { id },
-    include: { equipmentType: { select: { name: true } } },
+    include: { category: { select: { title: true } } },
   });
 
   // Ошибка CRM — ожидаемое состояние, а не сбой API: заявка осталась в БД, попытка записана.

@@ -1,5 +1,5 @@
-// Схема БД v1 — слайс db-core (миграция 20261115162119_init применена).
-// Спека: docs/specs/db-core.md
+// Схема БД v2 — перестройка структуры данных (категории → товары → страницы).
+// Спека: docs/specs/data-restructure.md
 // Prisma 7: url базы живёт в prisma7.config.ts, не в datasource.
 
 generator client {
@@ -23,8 +23,8 @@ enum PriceUnit {
 /// К чему привязан вопрос FAQ.
 enum FaqScope {
   GLOBAL
-  TYPE
-  SERVICE
+  CATEGORY
+  PAGE
 }
 
 /// Статус доставки заявки в CRM.
@@ -36,38 +36,27 @@ enum LeadStatus {
 
 // ───────────────────────────── Каталог ─────────────────────────────
 
-/// Раздел каталога: «Землеройная техника», «Погрузочная» и т.д. (8 шт.)
+/// Категория каталога. Самовложенная: корневые разделы («Земляные работы») и их
+/// подкатегории — бывшие виды техники. Публично живёт под префиксом `/catalog`.
 model Category {
   id             String   @id @default(cuid())
-  slug           String   @unique // "zemleroynaya-tehnika"
-  title          String // «Землеройная техника»
+  parentId       String?
+  parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children       Category[] @relation("CategoryTree")
+
+  slug           String   @unique // "zemlyanye-raboty", "gusenichnogo-ekskavatora"
+  title          String // «Земляные работы» / «Гусеничные экскаваторы»
+  nameGenitive   String? // «гусеничного экскаватора» — для H1 и слага подкатегории
   h1             String?
   shortDesc      String?
-  description    String?
+  description    String? // markdown раздела
+  descriptionTop String? // markdown перед таблицей моделей
+  worksPerformed String? // markdown «какие работы выполняет»
+
   colorTheme     String   @default("WHITE")
   image          String?
-  seoTitle       String?
-  seoDescription String?
-  seoText        String?
-  sortOrder      Int      @default(0)
-  isPublished    Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  gallery        String[] @default([])
 
-  types EquipmentType[]
-
-  @@index([sortOrder])
-  @@map("categories")
-}
-
-/// Вид техники = посадочная страница (/arenda-{slug}-v-{город}/), 39 шт.
-model EquipmentType {
-  id                   String    @id @default(cuid())
-  categoryId           String
-  category             Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  slug                 String    @unique // "gusenichnogo-ekskavatora"
-  name                 String // «Гусеничные экскаваторы»
-  nameGenitive         String // «гусеничного экскаватора» — для H1 и слага
   priceFrom            Decimal?  @db.Decimal(12, 2) // null = «цена по запросу»
   priceUnit            PriceUnit @default(SHIFT)
   minOrder             String? // «минимум 4 часа»
@@ -75,113 +64,140 @@ model EquipmentType {
   deliveryPrice        Decimal?  @db.Decimal(12, 2) // если доставка считается отдельно
   crewAvailable        Boolean   @default(true) // с экипажем
   withoutCrewAvailable Boolean   @default(false) // без экипажа
-  descriptionTop       String? // Markdown перед моделями; seoText — после моделей.
-  worksPerformed       String? // «какие работы выполняет»
-  gallery              String[]  @default([])
-  seoTitle             String?
-  seoDescription       String?
-  seoText              String?
-  sortOrder            Int       @default(0)
-  isPublished          Boolean   @default(true)
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
 
-  models      EquipmentModel[]
-  faq         FaqItem[]
-  relatedFrom RelatedType[]    @relation("RelatedSource")
-  relatedTo   RelatedType[]    @relation("RelatedTarget")
-  leads       Lead[]
-  services    Service[]
-
-  @@index([categoryId, sortOrder])
-  @@index([isPublished])
-  @@map("equipment_types")
-}
-
-/// Конкретная модель в таблице на посадочной: JCB 3CX, Hitachi ZX200 и т.д.
-model EquipmentModel {
-  id            String        @id @default(cuid())
-  slug          String
-  typeId        String?
-  type          EquipmentType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
-  brand         String // «JCB»
-  model         String // «3CX»
-  shortDesc     String?
-  pricePerShift Decimal?      @db.Decimal(12, 2)
-  pricePerHour  Decimal?      @db.Decimal(12, 2)
-  photos        String[]      @default([])
-  isPublished   Boolean       @default(false)
-  sortOrder     Int           @default(0)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-
-  specs EquipmentSpec[]
-  leads Lead[]
-
-  @@unique([typeId, brand, model])
-  @@unique([typeId, slug])
-  @@index([typeId, sortOrder])
-  @@map("equipment_models")
-}
-
-/// Строка характеристик модели: «Масса, т» → «7,2».
-model EquipmentSpec {
-  id        String         @id @default(cuid())
-  modelId   String
-  equipment EquipmentModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
-  name      String
-  value     String
-  sortOrder Int            @default(0)
-
-  @@index([modelId, sortOrder])
-  @@map("equipment_specs")
-}
-
-/// Ручная перелинковка «Похожая техника» (порядок задаёт редактор).
-model RelatedType {
-  sourceId  String
-  targetId  String
-  sortOrder Int           @default(0)
-  source    EquipmentType @relation("RelatedSource", fields: [sourceId], references: [id], onDelete: Cascade)
-  target    EquipmentType @relation("RelatedTarget", fields: [targetId], references: [id], onDelete: Cascade)
-
-  @@id([sourceId, targetId])
-  @@index([sourceId, sortOrder])
-  @@map("related_types")
-}
-
-/// Дополнительная услуга: доставка, работа с экипажем и т.п. (P1, 5 шт.)
-model Service {
-  id             String   @id @default(cuid())
-  slug           String   @unique
-  title          String
-  description    String?
-  descriptionTop String?
-  descriptionBottom String?
-  image          String?
   seoTitle       String?
   seoDescription String?
   seoText        String?
-  sortOrder      Int      @default(0)
-  isPublished    Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
 
-  faq FaqItem[]
-  equipmentTypes EquipmentType[]
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products    Product[]
+  faq         FaqItem[]
+  relatedFrom RelatedCategory[] @relation("RelatedCategorySource")
+  relatedTo   RelatedCategory[] @relation("RelatedCategoryTarget")
+  banners     Banner[]
+  pages       Page[]
+  leads       Lead[]
+
+  @@index([parentId, sortOrder])
+  @@index([sortOrder])
+  @@index([isPublished])
+  @@map("categories")
+}
+
+/// Товар (бывшая модель техники): конкретная машина внутри категории.
+/// Неопубликованный товар может быть без категории; опубликованный обязан её иметь.
+model Product {
+  id         String    @id @default(cuid())
+  slug       String
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  brand         String // «JCB»
+  model         String // «3CX»
+  shortDesc     String?
+  pricePerShift Decimal? @db.Decimal(12, 2)
+  pricePerHour  Decimal? @db.Decimal(12, 2)
+  photos        String[] @default([])
+  isPublished   Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  specs ProductSpec[]
+  leads Lead[]
+
+  @@unique([categoryId, brand, model])
+  @@unique([categoryId, slug])
+  @@index([categoryId, sortOrder])
+  @@index([isPublished])
+  @@map("products")
+}
+
+/// Строка характеристик товара: «Масса, т» → «7,2».
+model ProductSpec {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  value     String
+  sortOrder Int     @default(0)
+
+  @@index([productId, sortOrder])
+  @@map("product_specs")
+}
+
+/// Ручная перелинковка «Похожие категории» (порядок задаёт редактор).
+model RelatedCategory {
+  sourceId  String
+  targetId  String
+  sortOrder Int      @default(0)
+  source    Category @relation("RelatedCategorySource", fields: [sourceId], references: [id], onDelete: Cascade)
+  target    Category @relation("RelatedCategoryTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@id([sourceId, targetId])
+  @@index([sourceId, sortOrder])
+  @@map("related_categories")
+}
+
+/// Страница сайта (бывшие статические страницы и услуги). Живёт в корне `/{slug}`.
+model Page {
+  id            String   @id @default(cuid())
+  slug          String   @unique // "politika-obrabotki-personalnyh-dannyh", "zemlyanye-raboty"
+  title         String
+  description   String? // короткое описание
+  image         String?
+  content       String? // markdown основного текста
+  contentBottom String? // markdown нижнего блока
+  seoTitle      String?
+  seoDescription String?
+  seoText       String?
+  showOnHome    Boolean  @default(false) // показывать в блоке «Услуги» на главной
+  sortOrder     Int      @default(0)
+  isPublished   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  faq        FaqItem[]
+  categories Category[]
+  banners    Banner[]
 
   @@index([sortOrder])
-  @@map("services")
+  @@map("pages")
+}
+
+/// Редактируемый слайд единого баннера сайта.
+model Banner {
+  id          String   @id @default(cuid())
+  title       String
+  content     String
+  image       String
+  markerText  String?
+  markerImage String?
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  onHome      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  categories Category[]
+  pages      Page[]
+
+  @@index([onHome, isPublished, sortOrder])
+  @@map("banners")
 }
 
 /// Вопрос-ответ. Отдаётся в JSON-LD FAQPage.
 model FaqItem {
   id              String         @id @default(cuid())
-  scope           FaqScope       @default(TYPE)
-  equipmentTypeId String?
-  equipmentType   EquipmentType? @relation(fields: [equipmentTypeId], references: [id], onDelete: Cascade)
-  serviceId       String?
-  service         Service?       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  scope           FaqScope       @default(CATEGORY)
+  categoryId      String?
+  category        Category?      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  pageId          String?
+  page            Page?          @relation(fields: [pageId], references: [id], onDelete: Cascade)
   question        String
   answer          String
   sortOrder       Int            @default(0)
@@ -190,8 +206,8 @@ model FaqItem {
   updatedAt       DateTime       @updatedAt
 
   @@index([scope, sortOrder])
-  @@index([equipmentTypeId, sortOrder])
-  @@index([serviceId, sortOrder])
+  @@index([categoryId, sortOrder])
+  @@index([pageId, sortOrder])
   @@map("faq_items")
 }
 
@@ -280,26 +296,11 @@ model SiteSettings {
   @@map("site_settings")
 }
 
-/// Статические страницы: политика ПДн, согласие, «О компании».
-model Page {
-  id             String   @id @default(cuid())
-  slug           String   @unique // "politika-konfidencialnosti"
-  title          String
-  content        String // markdown из редактора
-  seoTitle       String?
-  seoDescription String?
-  isPublished    Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  @@map("pages")
-}
-
 /// Постоянные редиректы (смена ЧПУ, склейка дублей).
 model Redirect {
   id         String   @id @default(cuid())
-  from       String   @unique // "/arenda-ekskavatora-v-moskva/"
-  to         String // "/arenda-gusenichnogo-ekskavatora-v-moskva"
+  from       String   @unique // "/katalog/ekskavatory"
+  to         String // "/catalog/ekskavatory"
   statusCode Int      @default(301)
   createdAt  DateTime @default(now())
 
@@ -367,10 +368,10 @@ model Lead {
   utmContent  String?
   utmTerm     String?
 
-  equipmentTypeId  String?
-  equipmentType    EquipmentType?  @relation(fields: [equipmentTypeId], references: [id], onDelete: SetNull)
-  equipmentModelId String?
-  equipmentModel   EquipmentModel? @relation(fields: [equipmentModelId], references: [id], onDelete: SetNull)
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  productId  String?
+  product    Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   /// Согласие на обработку ПДн: когда и с какой редакцией политики.
   consentAt      DateTime
@@ -396,6 +397,6 @@ model Lead {
 
   @@index([createdAt])
   @@index([status, createdAt])
-  @@index([equipmentTypeId])
+  @@index([categoryId])
   @@map("leads")
 }

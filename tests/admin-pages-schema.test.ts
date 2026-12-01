@@ -66,9 +66,11 @@ describe("схема страницы", () => {
     expect(fields(PageCreateSchema, { ...validPage, slug: "arenda-ekskavatora" })).toContain("slug");
   });
 
-  it("требует непустой текст страницы", () => {
-    expect(fields(PageCreateSchema, { ...validPage, content: "   " })).toContain("content");
-    expect(fields(PageCreateSchema, { ...validPage, content: null })).toContain("content");
+  it("текст страницы необязателен: пустое значение превращается в null", () => {
+    const blank = v.safeParse(PageCreateSchema, { ...validPage, content: "   " });
+    expect(blank.success && blank.output.content).toBeNull();
+    const empty = v.safeParse(PageCreateSchema, { ...validPage, content: null });
+    expect(empty.success && empty.output.content).toBeNull();
   });
 
   it("ограничивает текст страницы 100 000 символами", () => {

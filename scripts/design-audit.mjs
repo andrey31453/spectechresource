@@ -156,16 +156,6 @@ const MEASURE = `(() => {
   const visible = (rect, style) =>
     rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
 
-  const variants = ["a", "b", "c", "d"].map((key) => {
-    const root = document.querySelector("#modeli-variant-" + key);
-    const rect = root ? root.getBoundingClientRect() : null;
-    return {
-      key,
-      cards: root ? root.querySelectorAll('a[href*="/arenda-"]').length : 0,
-      height: rect ? Math.round(rect.height) : 0,
-    };
-  });
-
   const overflow = [];
   for (const element of all("*")) {
     const rect = element.getBoundingClientRect();
@@ -258,7 +248,6 @@ const MEASURE = `(() => {
       width: document.documentElement.scrollWidth,
       height: document.documentElement.scrollHeight,
     },
-    variants,
     headings,
     overflow,
     images: { total: images.length, broken: broken.length, sample: broken.slice(0, 3).map((image) => image.getAttribute("src")) },
@@ -381,14 +370,10 @@ if (args.json === "true") {
 
   for (const report of reports) {
     const lines = [];
-    const variants = report.variants
-      .map((variant) => `${variant.key.toUpperCase()}: ${variant.cards} карт. / ${variant.height} px`)
-      .join(" · ");
 
     lines.push(
       `${report.width}×${height} · документ ${report.document.width}×${Math.round(report.document.height)} px${scope === "body" ? "" : ` · область ${scope}`}`,
     );
-    lines.push(`  версии блока: ${variants}`);
 
     if (report.document.width > report.width + 1) {
       problems += 1;

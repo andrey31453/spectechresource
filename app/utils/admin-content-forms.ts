@@ -11,7 +11,7 @@ import type {
  *
  * В форме всё строки (так работает `<input>`), сервер ждёт `null` вместо пустой строки.
  * FAQ дополнительно чистит привязку, которая не соответствует выбранной области:
- * общий вопрос не хранит ни вида, ни услуги.
+ * общий вопрос не хранит ни категории, ни страницы.
  */
 
 const text = (value: string | null): string => value ?? "";
@@ -25,8 +25,8 @@ const emptyToNull = (value: string): string | null => {
 
 export interface FaqForm {
   scope: FaqScopeName;
-  equipmentTypeId: string;
-  serviceId: string;
+  categoryId: string;
+  pageId: string;
   question: string;
   answer: string;
   sortOrder: number;
@@ -36,8 +36,8 @@ export interface FaqForm {
 export function emptyFaqForm(): FaqForm {
   return {
     scope: "GLOBAL",
-    equipmentTypeId: "",
-    serviceId: "",
+    categoryId: "",
+    pageId: "",
     question: "",
     answer: "",
     sortOrder: 10,
@@ -48,8 +48,8 @@ export function emptyFaqForm(): FaqForm {
 export function faqFormFrom(item: AdminFaqDto): FaqForm {
   return {
     scope: item.scope,
-    equipmentTypeId: text(item.equipmentTypeId),
-    serviceId: text(item.serviceId),
+    categoryId: text(item.categoryId),
+    pageId: text(item.pageId),
     question: item.question,
     answer: item.answer,
     sortOrder: item.sortOrder,
@@ -60,8 +60,8 @@ export function faqFormFrom(item: AdminFaqDto): FaqForm {
 export function faqFormBody(form: FaqForm) {
   return {
     scope: form.scope,
-    equipmentTypeId: form.scope === "TYPE" ? emptyToNull(form.equipmentTypeId) : null,
-    serviceId: form.scope === "SERVICE" ? emptyToNull(form.serviceId) : null,
+    categoryId: form.scope === "CATEGORY" ? emptyToNull(form.categoryId) : null,
+    pageId: form.scope === "PAGE" ? emptyToNull(form.pageId) : null,
     question: form.question.trim(),
     answer: form.answer.trim(),
     sortOrder: form.sortOrder,

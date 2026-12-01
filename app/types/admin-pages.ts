@@ -5,12 +5,20 @@ export interface AdminPageListItemDto {
   slug: string;
   title: string;
   isPublished: boolean;
+  showOnHome: boolean;
+  faqCount: number;
   updatedAt: string;
 }
 
 export interface AdminPageDto extends AdminPageListItemDto {
-  content: string;
+  description: string | null;
+  image: string | null;
+  content: string | null;
+  contentBottom: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  seoText: string | null;
+  sortOrder: number;
+  categoryIds: string[];
   createdAt: string;
 }

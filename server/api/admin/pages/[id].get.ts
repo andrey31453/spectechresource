@@ -7,7 +7,13 @@ export default defineEventHandler(async (event) => {
   requireAdmin(event);
   const id = requirePathParam(event);
 
-  const page = await usePrisma().page.findUnique({ where: { id } });
+  const page = await usePrisma().page.findUnique({
+    where: { id },
+    include: {
+      categories: { select: { id: true } },
+      _count: { select: { faq: true } },
+    },
+  });
   if (!page) throwNotFound("Страница не найдена");
 
   return { page: toAdminPage(page) };

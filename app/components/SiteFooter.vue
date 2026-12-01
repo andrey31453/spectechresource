@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import type { HomeDto, SiteDto } from "~/types/catalog";
-import { categoryPath, servicePath } from "~/utils/routes";
+import type { NavDto, SiteDto } from "~/types/catalog";
 
 const props = defineProps<{ site: SiteDto }>();
-const { data: content } = await useFetch<HomeDto>("/api/home", { key: "footer-content" });
+const { data: content } = await useFetch<NavDto>("/api/nav", { key: "site-nav" });
 const categories = computed(() => content.value?.categories ?? []);
 const services = computed(() => content.value?.services ?? []);
-const equipmentTypes = computed(() => categories.value.flatMap(category =>
-  category.types.map(type => ({ slug: type.slug, name: type.name })),
-));
+const categoryOptions = computed(() =>
+  categories.value.flatMap(category => [
+    { slug: category.slug, title: category.title },
+    ...category.children.map(child => ({ slug: child.slug, title: child.title })),
+  ]),
+);
 
 const year = new Date().getFullYear();
 
@@ -46,15 +48,15 @@ const requisites = computed(() =>
         <div data-footer-catalog class="flex min-w-0 flex-col items-start">
           <h2 class="m-0 text-xl font-bold text-snow">Каталог техники</h2>
           <nav aria-label="Каталог в подвале" class="mt-6 flex flex-col items-start gap-2">
-            <NuxtLink v-for="category in categories" :key="category.slug" :to="categoryPath(category.slug)" :class="link">{{ category.title }}</NuxtLink>
-            <NuxtLink to="/katalog" :class="[link, 'mt-2 font-semibold text-snow']">Весь каталог →</NuxtLink>
+            <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="link">{{ category.title }}</NuxtLink>
+            <NuxtLink to="/catalog" :class="[link, 'mt-2 font-semibold text-snow']">Весь каталог →</NuxtLink>
           </nav>
           <nav v-if="services.length" aria-label="Услуги в подвале" class="mt-10 flex w-full flex-col items-start gap-2 pt-6 lg:mt-auto">
-            <NuxtLink v-for="service in services" :key="service.slug" :to="servicePath(service.slug)" :class="link">{{ service.title }}</NuxtLink>
+            <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="link">{{ service.title }}</NuxtLink>
           </nav>
         </div>
         <div data-footer-form class="stars-lead-form min-w-0 [&_form]:p-6! [&_form>div.grid]:mt-7! [&_form>div.grid]:gap-6! [&_form>div.grid>div.grid]:gap-6! [&_form>button]:mt-7! sm:[&_form]:p-8! xl:[&_form]:p-10!">
-          <LeadForm place="callback" :equipment-types="equipmentTypes" :phone="site.phone" heading="Оставьте заявку" lead="Укажите контакты и задачу — уточним наличие, стоимость и сроки подачи." submit-label="Получить расчёт" />
+          <LeadForm place="callback" :categories="categoryOptions" :phone="site.phone" heading="Оставьте заявку" lead="Укажите контакты и задачу — уточним наличие, стоимость и сроки подачи." submit-label="Получить расчёт" />
         </div>
         <div data-footer-contacts class="flex min-w-0 flex-col items-start border-t border-line-dark pt-8 lg:border-t-0 lg:pt-0 lg:pl-8 xl:pl-10">
           <SiteBrand />
@@ -71,8 +73,8 @@ const requisites = computed(() =>
           <p v-if="requisites.length" class="mt-6 mb-0 text-xs leading-relaxed text-mist">{{ requisites.join(' · ') }}</p>
           <div data-footer-bottom class="mt-10 w-full pt-6 lg:mt-auto">
             <nav aria-label="Ссылки в подвале" class="flex flex-wrap gap-x-4 gap-y-2 pt-5">
+              <NuxtLink to="/catalog" :class="link">Каталог</NuxtLink>
               <NuxtLink to="/stoimost" :class="link">Стоимость</NuxtLink>
-              <NuxtLink to="/uslugi" :class="link">Услуги</NuxtLink>
               <NuxtLink to="/kontakty" :class="link">Контакты</NuxtLink>
               <NuxtLink to="/politika-obrabotki-personalnyh-dannyh" :class="link">Политика ПДн</NuxtLink>
               <a href="/photo-credits.html" :class="link">Источники фотографий</a>

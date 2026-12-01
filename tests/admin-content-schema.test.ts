@@ -25,8 +25,8 @@ function fields(schema: v.GenericSchema, input: unknown) {
 
 const validFaq = {
   scope: "GLOBAL" as const,
-  equipmentTypeId: null,
-  serviceId: null,
+  categoryId: null,
+  pageId: null,
   question: "Как заказать технику?",
   answer: "Оставьте заявку на сайте или позвоните — менеджер рассчитает стоимость.",
   sortOrder: 10,
@@ -45,46 +45,44 @@ describe("схема FAQ", () => {
     if (!parsed.success) return;
     expect(parsed.output.question).toBe("Как заказать технику?");
     expect(parsed.output.answer).toBe("Позвоните.");
-    expect(parsed.output.equipmentTypeId).toBeNull();
-    expect(parsed.output.serviceId).toBeNull();
+    expect(parsed.output.categoryId).toBeNull();
+    expect(parsed.output.pageId).toBeNull();
     expect(parsed.output.sortOrder).toBe(10);
     expect(parsed.output.isPublished).toBe(true);
   });
 
-  it("для вида техники требует вид, для услуги — услугу", () => {
-    expect(fields(FaqCreateSchema, { ...validFaq, scope: "TYPE", equipmentTypeId: null })).toContain(
-      "equipmentTypeId",
-    );
-    expect(fields(FaqCreateSchema, { ...validFaq, scope: "SERVICE", serviceId: null })).toContain("serviceId");
+  it("для категории требует категорию, для страницы — страницу", () => {
+    expect(fields(FaqCreateSchema, { ...validFaq, scope: "CATEGORY", categoryId: null })).toContain("categoryId");
+    expect(fields(FaqCreateSchema, { ...validFaq, scope: "PAGE", pageId: null })).toContain("pageId");
 
-    const typeFaq = v.safeParse(FaqCreateSchema, { ...validFaq, scope: "TYPE", equipmentTypeId: "type-1" });
-    expect(typeFaq.success).toBe(true);
-    if (!typeFaq.success) return;
-    expect(typeFaq.output.equipmentTypeId).toBe("type-1");
-    expect(typeFaq.output.serviceId).toBeNull();
+    const categoryFaq = v.safeParse(FaqCreateSchema, { ...validFaq, scope: "CATEGORY", categoryId: "cat-1" });
+    expect(categoryFaq.success).toBe(true);
+    if (!categoryFaq.success) return;
+    expect(categoryFaq.output.categoryId).toBe("cat-1");
+    expect(categoryFaq.output.pageId).toBeNull();
   });
 
   it("не хранит привязку, которая не соответствует области", () => {
     const global = v.safeParse(FaqCreateSchema, {
       ...validFaq,
       scope: "GLOBAL",
-      equipmentTypeId: "type-1",
-      serviceId: "service-1",
+      categoryId: "cat-1",
+      pageId: "page-1",
     });
     expect(global.success).toBe(true);
     if (!global.success) return;
-    expect(global.output.equipmentTypeId).toBeNull();
-    expect(global.output.serviceId).toBeNull();
+    expect(global.output.categoryId).toBeNull();
+    expect(global.output.pageId).toBeNull();
 
-    const type = v.safeParse(FaqCreateSchema, {
+    const category = v.safeParse(FaqCreateSchema, {
       ...validFaq,
-      scope: "TYPE",
-      equipmentTypeId: "type-1",
-      serviceId: "service-1",
+      scope: "CATEGORY",
+      categoryId: "cat-1",
+      pageId: "page-1",
     });
-    expect(type.success).toBe(true);
-    if (!type.success) return;
-    expect(type.output.serviceId).toBeNull();
+    expect(category.success).toBe(true);
+    if (!category.success) return;
+    expect(category.output.pageId).toBeNull();
   });
 
   it("требует вопрос и ответ в границах длины", () => {
@@ -103,34 +101,34 @@ describe("схема FAQ", () => {
   });
 
   it("слияние PATCH с записью сохраняет привязку и чистит лишнюю", () => {
-    const existing = { scope: "TYPE" as const, equipmentTypeId: "type-1", serviceId: null };
+    const existing = { scope: "CATEGORY" as const, categoryId: "cat-1", pageId: null };
 
-    expect(mergeFaqTarget(existing, { sortOrder: 20 })).toEqual(existing);
+    expect(mergeFaqTarget(existing, {})).toEqual(existing);
     expect(mergeFaqTarget(existing, { scope: "GLOBAL" })).toEqual({
       scope: "GLOBAL",
-      equipmentTypeId: null,
-      serviceId: null,
+      categoryId: null,
+      pageId: null,
     });
-    expect(mergeFaqTarget(existing, { scope: "SERVICE", serviceId: "service-1" })).toEqual({
-      scope: "SERVICE",
-      equipmentTypeId: null,
-      serviceId: "service-1",
+    expect(mergeFaqTarget(existing, { scope: "PAGE", pageId: "page-1" })).toEqual({
+      scope: "PAGE",
+      categoryId: null,
+      pageId: "page-1",
     });
   });
 
   it("проверяет привязку по итоговой области", () => {
-    expect(faqTargetIssue({ scope: "GLOBAL", equipmentTypeId: null, serviceId: null })).toBeNull();
-    expect(faqTargetIssue({ scope: "TYPE", equipmentTypeId: "type-1", serviceId: null })).toBeNull();
-    expect(faqTargetIssue({ scope: "TYPE", equipmentTypeId: null, serviceId: null })?.field).toBe(
-      "equipmentTypeId",
+    expect(faqTargetIssue({ scope: "GLOBAL", categoryId: null, pageId: null })).toBeNull();
+    expect(faqTargetIssue({ scope: "CATEGORY", categoryId: "cat-1", pageId: null })).toBeNull();
+    expect(faqTargetIssue({ scope: "CATEGORY", categoryId: null, pageId: null })?.field).toBe(
+      "categoryId",
     );
-    expect(faqTargetIssue({ scope: "SERVICE", equipmentTypeId: null, serviceId: null })?.field).toBe(
-      "serviceId",
+    expect(faqTargetIssue({ scope: "PAGE", categoryId: null, pageId: null })?.field).toBe(
+      "pageId",
     );
   });
 
   it("нормализация не меняет валидную привязку", () => {
-    const target = { scope: "SERVICE" as const, equipmentTypeId: null, serviceId: "service-1" };
+    const target = { scope: "PAGE" as const, categoryId: null, pageId: "page-1" };
 
     expect(normalizeFaqTarget(target)).toEqual(target);
   });

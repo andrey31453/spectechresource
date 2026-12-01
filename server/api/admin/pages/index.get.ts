@@ -7,6 +7,7 @@ export default defineEventHandler(async (event) => {
 
   const pages = await usePrisma().page.findMany({
     orderBy: [{ updatedAt: "desc" }, { title: "asc" }],
+    include: { _count: { select: { faq: true } } },
   });
 
   return { pages: pages.map(toAdminPageListItem) };

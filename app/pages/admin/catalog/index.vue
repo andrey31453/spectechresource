@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FetchError } from "ofetch";
-import type { AdminCategoryDto } from "~/types/admin-catalog";
+import type { AdminCategoryDto, AdminCategoryListItemDto } from "~/types/admin-catalog";
 import {
   categoryFormBody,
   categoryFormFrom,
@@ -11,14 +11,14 @@ import {
 definePageMeta({ layout: "admin" });
 
 useSeoMeta({
-  title: "Каталог · админка",
+  title: "Категории · админка",
   robots: "noindex, nofollow",
 });
 
 const requestFetch = useRequestFetch();
 
 const { data, error, refresh } = await useAsyncData("admin-categories", () =>
-  requestFetch<{ categories: AdminCategoryDto[] }>("/api/admin/catalog/categories"),
+  requestFetch<{ categories: AdminCategoryListItemDto[] }>("/api/admin/catalog/categories"),
 );
 throwIfError(error.value);
 
@@ -27,22 +27,36 @@ const categories = computed(() => data.value?.categories ?? []);
 const form = ref<CategoryForm>(emptyCategoryForm());
 const editingId = ref<string | null>(null);
 const formOpen = ref(false);
+const formLoading = ref(false);
 const notice = ref<string | null>(null);
 const removeError = ref<string | null>(null);
 
 const { fieldErrors, formError, pending, submit } = useAdminForm();
 
+/** Список отдаёт только основные поля — карточку для формы читаем отдельно. */
+async function openEdit(category: AdminCategoryListItemDto) {
+  if (formLoading.value) return;
+
+  formLoading.value = true;
+  notice.value = null;
+  removeError.value = null;
+
+  try {
+    const response = await $fetch<{ category: AdminCategoryDto }>(`/api/admin/catalog/categories/${category.id}`);
+    form.value = categoryFormFrom(response.category);
+    editingId.value = category.id;
+    formOpen.value = true;
+  } catch (err) {
+    const fetchError = err as FetchError<{ message?: string }>;
+    removeError.value = fetchError.data?.message ?? "Не удалось открыть категорию";
+  } finally {
+    formLoading.value = false;
+  }
+}
+
 function openCreate() {
   form.value = emptyCategoryForm();
   editingId.value = null;
-  formOpen.value = true;
-  notice.value = null;
-  removeError.value = null;
-}
-
-function openEdit(category: AdminCategoryDto) {
-  form.value = categoryFormFrom(category);
-  editingId.value = category.id;
   formOpen.value = true;
   notice.value = null;
   removeError.value = null;
@@ -66,25 +80,25 @@ async function save() {
 
   if (!result) return;
 
-  notice.value = isEdit ? "Раздел сохранён" : "Раздел создан";
+  notice.value = isEdit ? "Категория сохранена" : "Категория создана";
   closeForm();
   await refresh();
 }
 
-async function remove(category: AdminCategoryDto) {
+async function remove(category: AdminCategoryListItemDto) {
   if (!import.meta.client) return;
-  if (!window.confirm(`Удалить раздел «${category.title}»? Действие необратимо.`)) return;
+  if (!window.confirm(`Удалить категорию «${category.title}»? Действие необратимо.`)) return;
 
   removeError.value = null;
 
   try {
     await $fetch(`/api/admin/catalog/categories/${category.id}`, { method: "DELETE" });
-    notice.value = "Раздел удалён";
+    notice.value = "Категория удалена";
     if (editingId.value === category.id) closeForm();
     await refresh();
   } catch (err) {
     const fetchError = err as FetchError<{ message?: string }>;
-    removeError.value = fetchError.data?.message ?? "Не удалось удалить раздел";
+    removeError.value = fetchError.data?.message ?? "Не удалось удалить категорию";
   }
 }
 </script>
@@ -98,13 +112,15 @@ async function remove(category: AdminCategoryDto) {
           <span>/</span>
           <span>Каталог</span>
         </div>
-        <h1 class="admin-page__title">Разделы каталога</h1>
+        <h1 class="admin-page__title">Категории каталога</h1>
         <p class="admin-page__lead">
-          Раздел — верхний уровень каталога: <code>/katalog/{код}</code>. Виды техники и модели открываются внутри раздела.
+          Категория — раздел каталога: корневой (<code>/catalog/код</code>) или вложенный в другую.
+          Товары и похожие категории открываются внутри категории.
         </p>
       </div>
       <div class="admin-page__actions">
-        <button type="button" class="button" @click="openCreate">+ Раздел</button>
+        <NuxtLink to="/admin/catalog/products" class="button button--ghost">Все товары</NuxtLink>
+        <button type="button" class="button" @click="openCreate">+ Категория</button>
       </div>
     </div>
 
@@ -113,74 +129,17 @@ async function remove(category: AdminCategoryDto) {
 
     <div v-if="formOpen" class="admin-subcard">
       <div class="admin-subcard__head">
-        <h2 class="admin-subcard__title">{{ editingId ? "Правка раздела" : "Новый раздел" }}</h2>
+        <h2 class="admin-subcard__title">{{ editingId ? "Правка категории" : "Новая категория" }}</h2>
         <button type="button" class="button button--ghost button--small" @click="closeForm">Закрыть</button>
       </div>
 
       <form class="admin-form" novalidate @submit.prevent="save">
-        <div class="admin-form__grid">
-          <AdminField label="Название" :error="fieldErrors.title">
-            <input v-model="form.title" class="field__input" type="text" name="title" autocomplete="off">
-          </AdminField>
-
-          <AdminField
-            label="Код для адреса"
-            :error="fieldErrors.slug"
-            hint="Латиница, цифры и дефис: zemleroynaya-tehnika"
-          >
-            <input v-model="form.slug" class="field__input" type="text" name="slug" autocomplete="off">
-          </AdminField>
-
-          <AdminField label="H1 (заголовок страницы)" :error="fieldErrors.h1">
-            <input v-model="form.h1" class="field__input" type="text" name="h1">
-          </AdminField>
-
-          <AdminField label="Порядок" :error="fieldErrors.sortOrder" hint="Меньше — выше в списке">
-            <input v-model.number="form.sortOrder" class="field__input" type="number" min="0" step="10" name="sortOrder">
-          </AdminField>
-        </div>
-
-        <AdminField label="Короткое описание" :error="fieldErrors.shortDesc">
-          <textarea v-model="form.shortDesc" class="field__input field__textarea" name="shortDesc" />
-        </AdminField>
-
-        <AdminField label="Описание блока на главной" :error="fieldErrors.description">
-          <textarea v-model="form.description" class="field__input field__textarea" name="description" maxlength="2000" rows="5" />
-        </AdminField>
-        <AdminField label="Цветовая тема" :error="fieldErrors.colorTheme">
-          <select v-model="form.colorTheme" class="field__input" name="colorTheme">
-            <option value="WHITE">Светлая</option>
-            <option value="ORANGE">Оранжевая</option>
-            <option value="BLACK">Чёрная</option>
-          </select>
-        </AdminField>
-
-        <AdminImageField
-          v-model="form.image"
-          label="Изображение раздела"
-          :error="fieldErrors.image"
-          hint="Показывается в каталоге и на странице раздела"
+        <AdminCategoryFields
+          v-model="form"
+          :categories="categories"
+          :errors="fieldErrors"
+          :exclude-id="editingId ?? undefined"
         />
-
-        <label class="field field--check">
-          <input v-model="form.isPublished" type="checkbox" name="isPublished">
-          <span class="field__label">Опубликован на сайте</span>
-        </label>
-
-        <details>
-          <summary class="field__hint">SEO-поля и текст раздела</summary>
-          <div class="admin-form__grid">
-            <AdminField label="SEO-заголовок" :error="fieldErrors.seoTitle">
-              <input v-model="form.seoTitle" class="field__input" type="text" name="seoTitle">
-            </AdminField>
-            <AdminField label="SEO-описание" :error="fieldErrors.seoDescription">
-              <input v-model="form.seoDescription" class="field__input" type="text" name="seoDescription">
-            </AdminField>
-          </div>
-          <AdminField label="SEO-текст (markdown)" :error="fieldErrors.seoText">
-            <textarea v-model="form.seoText" class="field__input field__textarea" name="seoText" rows="6" />
-          </AdminField>
-        </details>
 
         <p v-if="formError" class="admin-form__error" role="alert">{{ formError }}</p>
 
@@ -197,9 +156,11 @@ async function remove(category: AdminCategoryDto) {
       <table class="table">
         <thead>
           <tr>
-            <th>Раздел</th>
+            <th>Категория</th>
             <th>Код</th>
-            <th>Видов</th>
+            <th>Родитель</th>
+            <th>Подкатегорий</th>
+            <th>Товаров</th>
             <th>Порядок</th>
             <th>Публикация</th>
             <th>Действия</th>
@@ -209,22 +170,32 @@ async function remove(category: AdminCategoryDto) {
           <tr v-for="category in categories" :key="category.id">
             <td>
               <strong>{{ category.title }}</strong>
-              <div v-if="category.h1" class="muted">{{ category.h1 }}</div>
+              <div v-if="category.nameGenitive" class="muted">{{ category.nameGenitive }}</div>
             </td>
             <td><code>{{ category.slug }}</code></td>
-            <td>{{ category.typesCount }}</td>
+            <td>
+              <span v-if="category.parentTitle">{{ category.parentTitle }}</span>
+              <span v-else class="muted">корневая</span>
+            </td>
+            <td>{{ category.childrenCount }}</td>
+            <td>{{ category.productsCount }}</td>
             <td>{{ category.sortOrder }}</td>
             <td>
               <span :class="['admin-badge', category.isPublished ? 'admin-badge--on' : 'admin-badge--off']">
-                {{ category.isPublished ? "опубликован" : "черновик" }}
+                {{ category.isPublished ? "опубликована" : "черновик" }}
               </span>
             </td>
             <td>
               <div class="table__actions">
                 <NuxtLink :to="`/admin/catalog/${category.id}`" class="button button--ghost button--small">
-                  Виды
+                  Открыть
                 </NuxtLink>
-                <button type="button" class="button button--ghost button--small" @click="openEdit(category)">
+                <button
+                  type="button"
+                  class="button button--ghost button--small"
+                  :disabled="formLoading"
+                  @click="openEdit(category)"
+                >
                   Изменить
                 </button>
                 <button
@@ -238,7 +209,7 @@ async function remove(category: AdminCategoryDto) {
             </td>
           </tr>
           <tr v-if="categories.length === 0">
-            <td colspan="6" class="muted">Разделов пока нет — создайте первый.</td>
+            <td colspan="8" class="muted">Категорий пока нет — создайте первую.</td>
           </tr>
         </tbody>
       </table>

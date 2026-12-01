@@ -1,53 +1,21 @@
-/** Главная: разделы каталога, модели с ценой, услуги, блоки доверия, шаги работы, общий FAQ. */
+import { toCategoryCard, toFaq, toProductCard } from "../utils/dto";
+import { buildCategoryIndex, loadPublishedCategories } from "../utils/catalog-tree";
+
+/** Главная: корневые категории с подкатегориями, товары, страницы «Услуги», блоки доверия, FAQ. */
 export default defineEventHandler(async () => {
   const prisma = usePrisma();
 
-  const [categories, models, services, advantages, steps, stats, faq] = await Promise.all([
-    prisma.category.findMany({
-      where: { isPublished: true },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-      include: {
-        types: {
-          where: { isPublished: true },
-          orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-        },
-      },
+  const categories = await loadPublishedCategories(prisma);
+  const index = buildCategoryIndex(categories);
+
+  const [products, services, advantages, steps, stats, faq, counts] = await Promise.all([
+    prisma.product.findMany({
+      where: { isPublished: true, category: { isPublished: true } },
+      orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }, { brand: "asc" }],
+      include: { specs: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }, category: { select: { slug: true, title: true } } },
     }),
-    prisma.equipmentModel.findMany({
-      where: {
-        isPublished: true,
-        type: { isPublished: true, category: { isPublished: true } },
-      },
-      orderBy: [
-        { type: { category: { sortOrder: "asc" } } },
-        { type: { sortOrder: "asc" } },
-        { sortOrder: "asc" },
-        { brand: "asc" },
-      ],
-      select: {
-        id: true,
-        slug: true,
-        brand: true,
-        model: true,
-        shortDesc: true,
-        pricePerShift: true,
-        pricePerHour: true,
-        photos: true,
-        specs: {
-          orderBy: { sortOrder: "asc" },
-          select: { name: true, value: true },
-        },
-        type: {
-          select: {
-            slug: true,
-            name: true,
-            category: { select: { slug: true } },
-          },
-        },
-      },
-    }),
-    prisma.service.findMany({
-      where: { isPublished: true },
+    prisma.page.findMany({
+      where: { isPublished: true, showOnHome: true },
       orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
       select: { slug: true, title: true, description: true, image: true },
     }),
@@ -59,20 +27,36 @@ export default defineEventHandler(async () => {
       orderBy: { sortOrder: "asc" },
       select: { question: true, answer: true },
     }),
+    prisma.category.groupBy({ by: ["parentId"], where: { isPublished: true }, _count: { _all: true } }),
   ]);
 
+  const childCount = new Map(counts.map((row) => [row.parentId, row._count._all]));
+
+  const roots = categories.filter((category) => category.parentId === null);
+
   return {
-    categories: categories.map((category) => ({
-      description: category.description,
-      colorTheme: category.colorTheme,
-      slug: category.slug,
-      title: category.title,
-      shortDesc: category.shortDesc,
-      image: category.image,
-      types: category.types.map((type) => ({ ...toTypeCard(type), description: type.descriptionTop?.trim() || type.worksPerformed })),
+    categories: roots.map((root) => ({
+      ...toCategoryCard({ ...root, _count: { children: childCount.get(root.id) ?? 0, products: 0 } }, index.pathOf(root)),
+      children: categories
+        .filter((child) => child.parentId === root.id)
+        .map((child) =>
+          toCategoryCard(
+            { ...child, description: child.descriptionTop?.trim() || child.worksPerformed, _count: { children: 0, products: 0 } },
+            index.pathOf(child),
+          ),
+        ),
     })),
-    models: models.filter((model) => model.type !== null).map((model) => toHomeModel({ ...model, type: model.type! })),
-    services,
+    products: products.map((product) => {
+      const category = product.categoryId ? index.byId.get(product.categoryId) : undefined;
+      return toProductCard(product, category ? index.pathOf(category) : []);
+    }),
+    services: services.map((service) => ({
+      slug: service.slug,
+      title: service.title,
+      description: service.description,
+      image: service.image,
+      href: `/${service.slug}`,
+    })),
     advantages: advantages.map((item) => ({ title: item.title, text: item.text, icon: item.icon })),
     steps: steps.map((item) => ({ title: item.title, text: item.text })),
     stats: stats.map((item) => ({ value: item.value, unit: item.unit, label: item.label })),

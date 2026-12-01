@@ -3,6 +3,7 @@ import { requireAdmin } from "../../../utils/admin-guard";
 import { readValidBody, requirePathParam, throwConflict, throwNotFound } from "../../../utils/admin-request";
 import { savePageSlugRedirect } from "../../../utils/page-slugs";
 import { toAdminPage } from "../../../utils/pages-admin";
+import { pageCategoriesRelation, validatePageCategories } from "../../../utils/page-equipment";
 import { isUniqueViolation } from "../../../utils/leads";
 
 /**
@@ -18,8 +19,18 @@ export default defineEventHandler(async (event) => {
   const existing = await prisma.page.findUnique({ where: { id }, select: { slug: true } });
   if (!existing) throwNotFound("Страница не найдена");
 
+  const { categoryIds, ...fields } = input;
+  await validatePageCategories(prisma, categoryIds);
+
   try {
-    const page = await prisma.page.update({ where: { id }, data: input });
+    const page = await prisma.page.update({
+      where: { id },
+      data: { ...fields, categories: pageCategoriesRelation(categoryIds) },
+      include: {
+        categories: { select: { id: true } },
+        _count: { select: { faq: true } },
+      },
+    });
 
     if (input.slug) {
       await savePageSlugRedirect(prisma, existing.slug, page.slug);

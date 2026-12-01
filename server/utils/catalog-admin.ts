@@ -4,106 +4,30 @@ import { money, type Decimalish, type PriceUnit } from "./dto";
  * DTO админ-каталога: Prisma-строки → плоский JSON для форм и таблиц.
  * Decimal отдаём строкой (как в публичном API), числа не округляем повторно,
  * даты — ISO, служебные поля (`createdAt`) наружу не отдаём.
+ *
+ * Категория — самовложенная: список показывает родителя и счётчики детей и товаров,
+ * карточка — поля, товары с характеристиками и «похожие категории».
  */
 
-export interface AdminCategoryDto {
-  description: string | null;
-  colorTheme: string;
+export interface AdminCategoryRefDto {
   id: string;
   slug: string;
   title: string;
-  h1: string | null;
-  shortDesc: string | null;
-  image: string | null;
-  seoTitle: string | null;
-  seoDescription: string | null;
-  seoText: string | null;
-  sortOrder: number;
-  isPublished: boolean;
-  typesCount: number;
-  updatedAt: string;
 }
 
-export function toAdminCategory(category: {
-  description: string | null;
-  colorTheme: string;
+export function toAdminCategoryRef(category: {
   id: string;
   slug: string;
   title: string;
-  h1: string | null;
-  shortDesc: string | null;
-  image: string | null;
-  seoTitle: string | null;
-  seoDescription: string | null;
-  seoText: string | null;
-  sortOrder: number;
-  isPublished: boolean;
-  updatedAt: Date;
-  _count: { types: number };
-}): AdminCategoryDto {
-  return {
-    description: category.description,
-    colorTheme: category.colorTheme,
-    id: category.id,
-    slug: category.slug,
-    title: category.title,
-    h1: category.h1,
-    shortDesc: category.shortDesc,
-    image: category.image,
-    seoTitle: category.seoTitle,
-    seoDescription: category.seoDescription,
-    seoText: category.seoText,
-    sortOrder: category.sortOrder,
-    isPublished: category.isPublished,
-    typesCount: category._count.types,
-    updatedAt: category.updatedAt.toISOString(),
-  };
+}): AdminCategoryRefDto {
+  return { id: category.id, slug: category.slug, title: category.title };
 }
 
-export interface AdminTypeListItemDto {
+export interface AdminProductDto {
   id: string;
-  categoryId: string;
   slug: string;
-  name: string;
-  nameGenitive: string;
-  priceFrom: string | null;
-  priceUnit: PriceUnit;
-  sortOrder: number;
-  isPublished: boolean;
-  modelsCount: number;
-}
-
-export function toAdminTypeListItem(type: {
-  id: string;
-  categoryId: string;
-  slug: string;
-  name: string;
-  nameGenitive: string;
-  priceFrom: Decimalish | null;
-  priceUnit: PriceUnit;
-  sortOrder: number;
-  isPublished: boolean;
-  _count: { models: number };
-}): AdminTypeListItemDto {
-  return {
-    id: type.id,
-    categoryId: type.categoryId,
-    slug: type.slug,
-    name: type.name,
-    nameGenitive: type.nameGenitive,
-    priceFrom: money(type.priceFrom),
-    priceUnit: type.priceUnit,
-    sortOrder: type.sortOrder,
-    isPublished: type.isPublished,
-    modelsCount: type._count.models,
-  };
-}
-
-export interface AdminModelDto {
-  slug: string;
-  id: string;
-  typeId: string | null;
-  type: { id: string; name: string; slug: string; category: { id: string; title: string } } | null;
+  categoryId: string | null;
+  category: { id: string; title: string; slug: string } | null;
   brand: string;
   model: string;
   shortDesc: string | null;
@@ -115,11 +39,11 @@ export interface AdminModelDto {
   specs: Array<{ name: string; value: string }>;
 }
 
-export function toAdminModel(model: {
-  slug: string;
+export function toAdminProduct(product: {
   id: string;
-  typeId: string | null;
-  type: { id: string; name: string; slug: string; category: { id: string; title: string } } | null;
+  slug: string;
+  categoryId: string | null;
+  category: { id: string; title: string; slug: string } | null;
   brand: string;
   model: string;
   shortDesc: string | null;
@@ -129,48 +53,107 @@ export function toAdminModel(model: {
   isPublished: boolean;
   sortOrder: number;
   specs: Array<{ name: string; value: string }>;
-}): AdminModelDto {
+}): AdminProductDto {
   return {
-    slug: model.slug,
-    id: model.id,
-    typeId: model.typeId,
-    type: model.type,
-    brand: model.brand,
-    model: model.model,
-    shortDesc: model.shortDesc,
-    pricePerShift: money(model.pricePerShift),
-    pricePerHour: money(model.pricePerHour),
-    photos: model.photos,
-    isPublished: model.isPublished,
-    sortOrder: model.sortOrder,
-    specs: model.specs.map((spec) => ({ name: spec.name, value: spec.value })),
+    id: product.id,
+    slug: product.slug,
+    categoryId: product.categoryId,
+    category: product.category,
+    brand: product.brand,
+    model: product.model,
+    shortDesc: product.shortDesc,
+    pricePerShift: money(product.pricePerShift),
+    pricePerHour: money(product.pricePerHour),
+    photos: product.photos,
+    isPublished: product.isPublished,
+    sortOrder: product.sortOrder,
+    specs: product.specs.map((spec) => ({ name: spec.name, value: spec.value })),
   };
 }
 
-export interface AdminTypeDto extends Omit<AdminTypeListItemDto, "modelsCount"> {
+export interface AdminCategoryListItemDto {
+  id: string;
+  parentId: string | null;
+  parentTitle: string | null;
+  slug: string;
+  title: string;
+  nameGenitive: string | null;
+  priceFrom: string | null;
+  priceUnit: PriceUnit;
+  sortOrder: number;
+  isPublished: boolean;
+  childrenCount: number;
+  productsCount: number;
+  updatedAt: string;
+}
+
+export function toAdminCategoryListItem(category: {
+  id: string;
+  parentId: string | null;
+  parent?: { title: string } | null;
+  slug: string;
+  title: string;
+  nameGenitive: string | null;
+  priceFrom: Decimalish | null;
+  priceUnit: PriceUnit;
+  sortOrder: number;
+  isPublished: boolean;
+  updatedAt: Date;
+  _count?: { children: number; products: number };
+}): AdminCategoryListItemDto {
+  return {
+    id: category.id,
+    parentId: category.parentId,
+    parentTitle: category.parent?.title ?? null,
+    slug: category.slug,
+    title: category.title,
+    nameGenitive: category.nameGenitive,
+    priceFrom: money(category.priceFrom),
+    priceUnit: category.priceUnit,
+    sortOrder: category.sortOrder,
+    isPublished: category.isPublished,
+    childrenCount: category._count?.children ?? 0,
+    productsCount: category._count?.products ?? 0,
+    updatedAt: category.updatedAt.toISOString(),
+  };
+}
+
+export interface AdminCategoryDto extends AdminCategoryListItemDto {
+  h1: string | null;
+  shortDesc: string | null;
+  description: string | null;
+  descriptionTop: string | null;
+  worksPerformed: string | null;
+  colorTheme: string;
+  image: string | null;
+  gallery: string[];
   minOrder: string | null;
   deliveryTerms: string | null;
   deliveryPrice: string | null;
   crewAvailable: boolean;
   withoutCrewAvailable: boolean;
-  descriptionTop: string | null;
-  worksPerformed: string | null;
-  gallery: string[];
   seoTitle: string | null;
   seoDescription: string | null;
   seoText: string | null;
-  category: { id: string; slug: string; title: string };
-  models: AdminModelDto[];
-  related: Array<{ id: string; slug: string; name: string }>;
-  updatedAt: string;
+  products: AdminProductDto[];
+  related: AdminCategoryRefDto[];
 }
 
-export function toAdminType(type: {
+export function toAdminCategory(category: {
   id: string;
-  categoryId: string;
+  parentId: string | null;
+  parent?: { title: string } | null;
   slug: string;
-  name: string;
-  nameGenitive: string;
+  title: string;
+  nameGenitive: string | null;
+  h1: string | null;
+  shortDesc: string | null;
+  description: string | null;
+  descriptionTop: string | null;
+  worksPerformed: string | null;
+  colorTheme: string;
+  image: string | null;
+  gallery: string[];
   priceFrom: Decimalish | null;
   priceUnit: PriceUnit;
   minOrder: string | null;
@@ -178,47 +161,35 @@ export function toAdminType(type: {
   deliveryPrice: Decimalish | null;
   crewAvailable: boolean;
   withoutCrewAvailable: boolean;
-  descriptionTop: string | null;
-  worksPerformed: string | null;
-  gallery: string[];
   seoTitle: string | null;
   seoDescription: string | null;
   seoText: string | null;
   sortOrder: number;
   isPublished: boolean;
   updatedAt: Date;
-  category: { id: string; slug: string; title: string };
-  models: Array<Parameters<typeof toAdminModel>[0]>;
-  relatedFrom: Array<{ target: { id: string; slug: string; name: string } }>;
-}): AdminTypeDto {
+  _count?: { children: number; products: number };
+  products: Array<Parameters<typeof toAdminProduct>[0]>;
+  relatedFrom: Array<{ target: { id: string; slug: string; title: string } }>;
+}): AdminCategoryDto {
   return {
-    id: type.id,
-    categoryId: type.categoryId,
-    slug: type.slug,
-    name: type.name,
-    nameGenitive: type.nameGenitive,
-    priceFrom: money(type.priceFrom),
-    priceUnit: type.priceUnit,
-    minOrder: type.minOrder,
-    deliveryTerms: type.deliveryTerms,
-    deliveryPrice: money(type.deliveryPrice),
-    crewAvailable: type.crewAvailable,
-    withoutCrewAvailable: type.withoutCrewAvailable,
-    descriptionTop: type.descriptionTop,
-    worksPerformed: type.worksPerformed,
-    gallery: type.gallery,
-    seoTitle: type.seoTitle,
-    seoDescription: type.seoDescription,
-    seoText: type.seoText,
-    sortOrder: type.sortOrder,
-    isPublished: type.isPublished,
-    category: type.category,
-    models: type.models.map(toAdminModel),
-    related: type.relatedFrom.map((link) => ({
-      id: link.target.id,
-      slug: link.target.slug,
-      name: link.target.name,
-    })),
-    updatedAt: type.updatedAt.toISOString(),
+    ...toAdminCategoryListItem(category),
+    h1: category.h1,
+    shortDesc: category.shortDesc,
+    description: category.description,
+    descriptionTop: category.descriptionTop,
+    worksPerformed: category.worksPerformed,
+    colorTheme: category.colorTheme,
+    image: category.image,
+    gallery: category.gallery,
+    minOrder: category.minOrder,
+    deliveryTerms: category.deliveryTerms,
+    deliveryPrice: money(category.deliveryPrice),
+    crewAvailable: category.crewAvailable,
+    withoutCrewAvailable: category.withoutCrewAvailable,
+    seoTitle: category.seoTitle,
+    seoDescription: category.seoDescription,
+    seoText: category.seoText,
+    products: category.products.map(toAdminProduct),
+    related: category.relatedFrom.map((link) => toAdminCategoryRef(link.target)),
   };
 }

@@ -13,19 +13,29 @@ const prisma = new PrismaClient({
 try {
   const backupPath = join(await mkdtemp(join(tmpdir(), "spectech-earthworks-")), "before.json");
   await prisma.$transaction(async (tx) => {
-    const service = await tx.service.findUniqueOrThrow({
+    const page = await tx.page.findUniqueOrThrow({
       where: { slug: earthworksSlug }, include: { faq: true },
     });
-    await writeFile(backupPath, JSON.stringify(service, null, 2), { mode: 0o600 });
-    await tx.service.update({ where: { id: service.id }, data: { ...earthworksContent, ...earthworksDescriptions } });
+    await writeFile(backupPath, JSON.stringify(page, null, 2), { mode: 0o600 });
+    await tx.page.update({
+      where: { id: page.id },
+      data: {
+        description: earthworksContent.description,
+        seoTitle: earthworksContent.seoTitle,
+        seoDescription: earthworksContent.seoDescription,
+        seoText: earthworksContent.seoText,
+        content: earthworksDescriptions.descriptionTop,
+        contentBottom: earthworksDescriptions.descriptionBottom,
+      },
+    });
     for (const [index, item] of earthworksFaq.entries()) {
-      if (service.faq.some((existing) => existing.question === item.question)) continue;
+      if (page.faq.some((existing) => existing.question === item.question)) continue;
       await tx.faqItem.create({
-        data: { ...item, scope: "SERVICE", serviceId: service.id, sortOrder: (index + 1) * 10 },
+        data: { ...item, scope: "PAGE", pageId: page.id, sortOrder: (index + 1) * 10 },
       });
     }
   });
-  console.log(`Обновлена только услуга ${earthworksSlug}. Резервная копия: ${backupPath}`);
+  console.log(`Обновлена только страница ${earthworksSlug}. Резервная копия: ${backupPath}`);
 } finally {
   await prisma.$disconnect();
 }

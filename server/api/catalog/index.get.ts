@@ -1,11 +1,27 @@
-/** Плоский каталог видов техники. Группы Category используются только на главной. */
-export default defineEventHandler(async () => {
-  const prisma = usePrisma();
+import { toCategoryCard } from "../../utils/dto";
+import { buildCategoryIndex } from "../../utils/catalog-tree";
 
-  const types = await prisma.equipmentType.findMany({
-    where: { isPublished: true, category: { isPublished: true } },
-    orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }, { name: "asc" }],
+/** Все опубликованные категории с деревом: карточки с числом детей и товаров. */
+export default defineEventHandler(async () => {
+  const categories = await usePrisma().category.findMany({
+    where: { isPublished: true },
+    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+    include: {
+      _count: {
+        select: {
+          children: { where: { isPublished: true } },
+          products: { where: { isPublished: true } },
+        },
+      },
+    },
   });
 
-  return types.map(toTypeCard);
+  const index = buildCategoryIndex(categories);
+
+  return categories.map((category) =>
+    toCategoryCard(
+      { ...category, _count: { children: category._count.children, products: category._count.products } },
+      index.pathOf(category),
+    ),
+  );
 });

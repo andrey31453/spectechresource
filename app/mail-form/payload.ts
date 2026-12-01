@@ -48,8 +48,10 @@ export interface LeadPayloadInput {
   /** Абсолютный адрес страницы: схема требует `http://` или `https://`. */
   pageUrl: string;
   requestId: string;
-  equipmentTypeSlug?: string | null;
-  equipmentModelId?: string | null;
+  /** Категория каталога, к которой относится заявка. */
+  categorySlug?: string | null;
+  /** Товар каталога, к которому относится заявка. */
+  productId?: string | null;
   honeypot?: string;
   pageTitle?: string | null;
   sourceLabel?: string | null;
@@ -80,8 +82,8 @@ export function buildLeadPayload(input: LeadPayloadInput) {
     sourceButton: trimmedOrNull(input.sourceButton, 300),
     referer: trimmedOrNull(input.referer, LIMITS.url),
     ...utmFromQuery(input.query ?? {}),
-    equipmentTypeSlug: trimmedOrNull(input.equipmentTypeSlug, 80),
-    ...(input.equipmentModelId ? { equipmentModelId: input.equipmentModelId } : {}),
+    categorySlug: trimmedOrNull(input.categorySlug, 80),
+    ...(input.productId ? { productId: input.productId } : {}),
     requestId: input.requestId,
     honeypot: input.honeypot ?? "",
   };

@@ -5,7 +5,6 @@ import { initLanding } from "~/utils/landing";
 import { telHref } from "~/utils/phone";
 import { pluralRu } from "~/utils/plural";
 import { formatPriceShort } from "~/utils/price";
-import { servicePath, typePath } from "~/utils/routes";
 import { useAsyncData, useHead } from "nuxt/app";
 
 /**
@@ -32,7 +31,7 @@ const { data: home } = await useAsyncData<HomeDto>(
   {
     default: () => ({
       categories: [],
-      models: [],
+      products: [],
       services: [],
       advantages: [],
       steps: [],
@@ -65,7 +64,6 @@ const priceDisclaimer = computed(
 );
 
 const categories = computed(() => home.value?.categories ?? []);
-const models = computed(() => home.value?.models ?? []);
 const services = computed(() => home.value?.services ?? []);
 const steps = computed(() => home.value?.steps ?? []);
 const stats = computed(() => home.value?.stats ?? []);
@@ -113,9 +111,9 @@ const stepsLabel = computed(() => {
     : "Порядок заказа";
 });
 
-/** Все виды каталога одним списком: цена «от» на первом экране и в блоке техники. */
+/** Все категории каталога одним списком: цена «от» на первом экране и в блоке техники. */
 const allTypes = computed(() =>
-  categories.value.flatMap((category) => category.types),
+  categories.value.flatMap((category) => [category, ...category.children]),
 );
 const parkTypeCount = computed(() => allTypes.value.length);
 const parkTypeLabel = computed(
@@ -148,9 +146,9 @@ const heroQuickPicks = computed(() => {
     return [
       {
         slug,
-        name: type.name,
+        name: type.title,
         price: formatPriceShort(type.priceFrom, type.priceUnit),
-        href: typePath(type.slug, city.value.slug),
+        href: type.href,
       },
     ];
   });
@@ -331,9 +329,11 @@ onBeforeUnmount(() => {
   <div>
     <SiteHeader v-if="site" :site="site" :categories="headerTypes" :services="services" fixed />
     <main id="main">
-      <HomeExperimentalLanding variant="dark" section="hero" embedded />
+      <PageBanner scope="home">
+        <HomeExperimentalLanding variant="dark" section="hero" embedded />
+      </PageBanner>
 
-      <HomeParkCatalog :categories="categories" :models="models" :price-disclaimer="priceDisclaimer" />
+      <HomeParkCatalog :categories="categories" :price-disclaimer="priceDisclaimer" />
 
       <section id="uslugi" class="scroll-mt-24 bg-black py-12 text-white md:py-16" aria-labelledby="directions-title">
         <div class="shell">
@@ -345,7 +345,7 @@ onBeforeUnmount(() => {
             <p class="m-0 max-w-lg self-end text-sm leading-relaxed text-[#c7c7c7]">Выберите направление работ: от разработки грунта до перевозки техники. На странице услуги — задачи и подходящие машины.</p>
           </div>
           <div v-if="services.length" class="grid! gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <a v-for="(service, index) in services" :key="service.slug" :href="servicePath(service.slug)" class="group flex min-w-0 flex-col rounded-lg border border-[#424242] bg-[#141414] p-6 text-white! no-underline! transition-colors hover:border-[#ff7a00] hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffae66] motion-reduce:transition-none!" data-direction-card>
+            <a v-for="(service, index) in services" :key="service.slug" :href="service.href" class="group flex min-w-0 flex-col rounded-lg border border-[#424242] bg-[#141414] p-6 text-white! no-underline! transition-colors hover:border-[#ff7a00] hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffae66] motion-reduce:transition-none!" data-direction-card>
               <span class="flex items-center justify-between text-xs font-bold text-[#ffb16d]">{{ String(index + 1).padStart(2, '0') }}<SiteIcon name="arrow" class="h-5 w-5" /></span>
               <h3 class="mt-7 mb-3 text-xl font-bold text-white">{{ service.title }}</h3>
               <p v-if="service.description" class="mt-0 mb-0 text-sm leading-relaxed text-[#d0d0d0]">{{ service.description }}</p>
@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
       <HomeExperimentalLanding variant="dark" section="categories" embedded />
 
       <div v-if="categories.length" id="modeli">
-        <HomeTypeSections :categories="categories" :models="models" :price-disclaimer="priceDisclaimer" />
+        <HomeTypeSections :categories="categories" :price-disclaimer="priceDisclaimer" />
       </div>
 
       <section id="o-kompanii" class="band on-light">
@@ -435,7 +435,7 @@ onBeforeUnmount(() => {
                   height="1200"
                   loading="lazy"
                   decoding="async"
-                />
+                >
                 <figcaption class="media__credit">
                   Фото из архива компании
                 </figcaption>
@@ -466,7 +466,7 @@ onBeforeUnmount(() => {
                   <li>Аренда на смену, неделю или месяц</li>
                 </ul>
                 <div class="mt-7">
-                  <a class="btn btn--ghost" href="/katalog"
+                  <a class="btn btn--ghost" href="/catalog"
                     >Весь каталог техники<svg
                       class="h-4 w-4"
                       viewBox="0 0 24 24"
@@ -493,7 +493,7 @@ onBeforeUnmount(() => {
                   height="1067"
                   loading="lazy"
                   decoding="async"
-                />
+                >
                 <figcaption class="media__credit">
                   Фото из архива компании
                 </figcaption>
@@ -527,7 +527,7 @@ onBeforeUnmount(() => {
                   <li>Координация подачи нескольких классов техники</li>
                 </ul>
                 <div class="mt-7">
-                  <a class="btn btn--ghost" href="/uslugi"
+                  <a class="btn btn--ghost" href="#uslugi"
                     >Все услуги<svg
                       class="h-4 w-4"
                       viewBox="0 0 24 24"
@@ -594,7 +594,7 @@ onBeforeUnmount(() => {
                       height="800"
                       loading="lazy"
                       decoding="async"
-                    />
+                    >
                     <figcaption class="media__credit">
                       Фото из архива компании
                     </figcaption>

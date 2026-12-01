@@ -81,7 +81,8 @@ async function parseProduct(url: string, section: string, source: typeof sources
 async function main(): Promise<void> {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL || process.env.NUXT_DATABASE_URL }) });
   try {
-    const types = await prisma.equipmentType.findMany({ select: { id: true, name: true, slug: true } });
+    const types: EquipmentTypeForImport[] = (await prisma.category.findMany({ select: { id: true, title: true, slug: true } }))
+      .map((category) => ({ id: category.id, name: category.title, slug: category.slug }));
     const products: ArchivedProduct[] = []; const errors: string[] = [];
     for (const source of sources) {
       const productUrls = new Set(extractUrls(await get(source.sitemap)).filter((url) => source.name === "msg-spectech" ? /\/vidy-tekhniki\/[^/]+\/?$/.test(url) : url.includes("aksgroup.moscow/" )).map((url) => url.replace(/\/$/, "")));

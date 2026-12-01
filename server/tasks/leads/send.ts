@@ -47,7 +47,7 @@ export default defineTask({
       },
       orderBy: { createdAt: "asc" },
       take: BATCH,
-      include: { equipmentType: { select: { name: true } } },
+      include: { category: { select: { title: true } } },
     });
 
     const deliver = createLeadDelivery(prisma, {

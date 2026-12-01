@@ -1,35 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { homeTypeSections } from "~/utils/home-type-cards";
-import type { CategoryCardDto, HomeModelDto } from "~/types/catalog";
+import { homeCategorySections } from "~/utils/home-type-cards";
+import type { CategoryCardDto, HomeCategoryDto } from "~/types/catalog";
 
-const category: CategoryCardDto = {
-  slug: "earth", title: "Земляные работы", shortDesc: "Работы", colorTheme: "BLACK",
-  types: [{ slug: "excavator", name: "Экскаваторы", nameGenitive: "экскаватора", image: null, priceFrom: null, priceUnit: "SHIFT", description: "**Копка**\n\n[котлованов](/work)" }],
-};
-const model = (patch: Partial<HomeModelDto> = {}): HomeModelDto => ({
-  id: "1", slug: "one", categorySlug: "earth", typeSlug: "excavator", typeName: "Экскаваторы", brand: "JCB", model: "130",
-  shortDesc: null, pricePerShift: "10000", pricePerHour: "1500", photo: "/uploads/one.webp", photos: [], specs: [], ...patch,
+const child = (slug: string, title: string): CategoryCardDto => ({
+  id: slug,
+  parentId: "earth",
+  slug,
+  title,
+  nameGenitive: null,
+  priceFrom: null,
+  priceUnit: "SHIFT",
+  image: null,
+  childrenCount: 0,
+  productsCount: 0,
+  href: `/catalog/earth/${slug}`,
 });
 
-describe("homepage type cards", () => {
-  it("counts models only within the category/type and finds a cover and minimum shift price", () => {
-    const original = JSON.stringify(category);
-    const cards = homeTypeSections([category], [model(), model({ id: "2", pricePerShift: "9000" }), model({ categorySlug: "other" }), model({ typeSlug: "other" })])[0]!.cards;
-    expect(cards).toHaveLength(1);
-    expect(cards[0]).toMatchObject({ modelsCount: 2, image: "/uploads/one.webp", priceFrom: "9000", description: "Копка котлованов" });
-    expect(JSON.stringify(category)).toBe(original);
+const category = (patch: Partial<HomeCategoryDto> = {}): HomeCategoryDto => ({
+  id: "earth",
+  parentId: null,
+  slug: "earth",
+  title: "Земляные работы",
+  nameGenitive: null,
+  priceFrom: null,
+  priceUnit: "SHIFT",
+  image: null,
+  description: "Описание раздела",
+  childrenCount: 2,
+  productsCount: 0,
+  href: "/catalog/earth",
+  children: [child("ekskavatory", "Экскаваторы"), child("katki", "Катки")],
+  ...patch,
+});
+
+describe("homepage category sections", () => {
+  it("берёт название и описание непосредственно из категории", () => {
+    const [section] = homeCategorySections([category()]);
+
+    expect(section).toMatchObject({ slug: "earth", title: "Земляные работы", lead: "Описание раздела" });
+    expect(section?.cards.map((card) => card.slug)).toEqual(["ekskavatory", "katki"]);
   });
-  it("preserves empty types and missing prices without inventing content", () => {
-    expect(homeTypeSections([category], [])[0]!.cards[0]).toMatchObject({ modelsCount: 0, image: null, priceFrom: null });
-    expect(homeTypeSections([], [])).toEqual([]);
+
+  it("для категории без детей показывает саму категорию", () => {
+    const [section] = homeCategorySections([category({ children: [] })]);
+
+    expect(section?.cards.map((card) => card.slug)).toEqual(["earth"]);
+    expect(section?.lead).toBe("Описание раздела");
   });
-  it("prioritizes the type price and gallery over model data", () => {
-    const type = { ...category.types[0]!, priceFrom: "5000", image: "/type.webp" };
-    expect(homeTypeSections([{ ...category, types: [type] }], [model()])[0]!.cards[0]).toMatchObject({ priceFrom: "5000", image: "/type.webp" });
-  });
-  it("uses the matching price unit and never substitutes a shift price for per-meter pricing", () => {
-    const withUnit = (priceUnit: "HOUR" | "PER_METER") => homeTypeSections([{ ...category, types: [{ ...category.types[0]!, priceUnit }] }], [model()])[0]!.cards[0];
-    expect(withUnit("HOUR")?.priceFrom).toBe("1500");
-    expect(withUnit("PER_METER")?.priceFrom).toBeNull();
+
+  it("пустой каталог даёт пустой список, пустое описание — пустую подпись", () => {
+    expect(homeCategorySections([])).toEqual([]);
+    expect(homeCategorySections([category({ description: null })])[0]?.lead).toBe("");
   });
 });

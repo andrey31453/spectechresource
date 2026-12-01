@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { AdminCategoryListItemDto } from "~/types/admin-catalog";
 import type { AdminPageDto } from "~/types/admin-pages";
 
 definePageMeta({ layout: "admin" });
@@ -7,6 +8,15 @@ useSeoMeta({
   title: "Новая страница · админка",
   robots: "noindex, nofollow",
 });
+
+const requestFetch = useRequestFetch();
+
+const { data, error } = await useAsyncData("admin-pages-new-categories", () =>
+  requestFetch<{ categories: AdminCategoryListItemDto[] }>("/api/admin/catalog/categories"),
+);
+throwIfError(error.value);
+
+const categories = computed(() => data.value?.categories ?? []);
 
 /** После создания открываем редактор этой же страницы: дальше правки идут в неё, а не в новую. */
 async function onSaved(page: AdminPageDto) {
@@ -34,6 +44,6 @@ async function onSaved(page: AdminPageDto) {
       </div>
     </div>
 
-    <AdminPageForm mode="create" @saved="onSaved" />
+    <AdminPageForm mode="create" :categories="categories" @saved="onSaved" />
   </div>
 </template>

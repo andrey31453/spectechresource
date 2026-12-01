@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ServiceCardDto } from "~/types/catalog";
+import type { NavDto } from "~/types/catalog";
 
 const { data: site } = await useSite();
 
@@ -10,9 +10,10 @@ const fullBleed = computed(() => route.meta.fullBleed === true);
 
 const navCategories = await useCatalogNavigation();
 
-const { data: services } = await useAsyncData<ServiceCardDto[]>(
-  "nav-services", () => $fetch<ServiceCardDto[]>("/api/services"), { deep: false },
+const { data: navContent } = await useAsyncData<NavDto>(
+  "site-nav", () => $fetch<NavDto>("/api/nav"), { deep: false },
 );
+const services = computed(() => navContent.value?.services ?? []);
 
 if (site.value) {
   const {
@@ -42,7 +43,7 @@ if (site.value) {
 
 <template>
   <div class="flex min-h-screen flex-col bg-sand text-ink">
-    <SiteHeader v-if="site" :site="site" :categories="navCategories" :services="services ?? []" />
+    <SiteHeader v-if="site" :site="site" :categories="navCategories" :services="services" />
 
     <main v-if="fullBleed" class="flex-1">
       <slot />

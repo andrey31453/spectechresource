@@ -5,7 +5,7 @@ import { findFaqTargetIssue, toAdminFaq } from "../../../../utils/content-admin"
 
 /**
  * Правка вопроса. Привязку проверяем на итоговом состоянии: `PATCH` может прислать
- * только `scope`, а вид или услуга останутся из сохранённой записи.
+ * только `scope`, а категория или страница останутся из сохранённой записи.
  */
 export default defineEventHandler(async (event) => {
   requireAdmin(event);
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 
   const existing = await prisma.faqItem.findUnique({
     where: { id },
-    select: { scope: true, equipmentTypeId: true, serviceId: true },
+    select: { scope: true, categoryId: true, pageId: true },
   });
   if (!existing) throwNotFound("Вопрос не найден");
 
@@ -29,10 +29,10 @@ export default defineEventHandler(async (event) => {
 
   const item = await prisma.faqItem.update({
     where: { id },
-    data: { ...input, equipmentTypeId: target.equipmentTypeId, serviceId: target.serviceId },
+    data: { ...input, categoryId: target.categoryId, pageId: target.pageId },
     include: {
-      equipmentType: { select: { name: true } },
-      service: { select: { title: true } },
+      category: { select: { title: true } },
+      page: { select: { title: true } },
     },
   });
 

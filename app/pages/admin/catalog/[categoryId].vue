@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import type { FetchError } from "ofetch";
-import { PRICE_UNIT_LABELS } from "#shared/schemas/catalog";
-import type { AdminCategoryDto, AdminTypeDto, AdminTypeListItemDto } from "~/types/admin-catalog";
-import {
-  emptyTypeForm,
-  typeFormBody,
-  typeFormFrom,
-  type TypeForm,
-} from "~/utils/admin-catalog-forms";
+import type { AdminCategoryDto, AdminCategoryListItemDto, AdminProductDto } from "~/types/admin-catalog";
+import { categoryFormBody, categoryFormFrom, type CategoryForm } from "~/utils/admin-catalog-forms";
 
 definePageMeta({ layout: "admin" });
 
 useSeoMeta({
-  title: "Виды техники · админка",
+  title: "Категория · админка",
   robots: "noindex, nofollow",
 });
 
@@ -23,223 +16,328 @@ const requestFetch = useRequestFetch();
 const { data, error, refresh } = await useAsyncData(
   () => `admin-category-${categoryId.value}`,
   async () => {
-    const [categories, types] = await Promise.all([
-      requestFetch<{ categories: AdminCategoryDto[] }>("/api/admin/catalog/categories"),
-      requestFetch<{ types: AdminTypeListItemDto[] }>(
-        `/api/admin/catalog/types?categoryId=${encodeURIComponent(categoryId.value)}`,
-      ),
+    const [category, categories] = await Promise.all([
+      requestFetch<{ category: AdminCategoryDto }>(`/api/admin/catalog/categories/${categoryId.value}`),
+      requestFetch<{ categories: AdminCategoryListItemDto[] }>("/api/admin/catalog/categories"),
     ]);
 
-    return {
-      category: categories.categories.find((item) => item.id === categoryId.value) ?? null,
-      categories: categories.categories,
-      types: types.types,
-    };
+    return { category: category.category, categories: categories.categories };
   },
 );
 throwIfError(error.value);
 
 if (!data.value?.category) {
-  throw createError({ statusCode: 404, message: "Раздел каталога не найден" });
+  throw createError({ statusCode: 404, message: "Категория не найдена" });
 }
 
 const category = computed(() => data.value?.category ?? null);
 const categories = computed(() => data.value?.categories ?? []);
-const types = computed(() => data.value?.types ?? []);
 
-const form = ref<TypeForm>(emptyTypeForm(categoryId.value));
-const editingId = ref<string | null>(null);
-const formOpen = ref(false);
-const formLoading = ref(false);
+/** Подкатегории — категории, у которых родитель текущая. */
+const children = computed(() => categories.value.filter((item) => item.parentId === categoryId.value));
+const products = computed<AdminProductDto[]>(() => category.value?.products ?? []);
+
+// ── Основные поля категории ──
+
+const form = ref<CategoryForm>(categoryFormFrom(data.value.category));
 const notice = ref<string | null>(null);
-const removeError = ref<string | null>(null);
-
 const { fieldErrors, formError, pending, submit } = useAdminForm();
 
-function openCreate() {
-  form.value = emptyTypeForm(categoryId.value);
-  editingId.value = null;
-  formOpen.value = true;
-  notice.value = null;
-  removeError.value = null;
-}
-
-/** В списке только основные поля, поэтому карточку для формы читаем отдельно. */
-async function openEdit(type: AdminTypeListItemDto) {
-  if (formLoading.value) return;
-
-  formLoading.value = true;
-  notice.value = null;
-  removeError.value = null;
-
-  try {
-    const response = await $fetch<{ type: AdminTypeDto }>(`/api/admin/catalog/types/${type.id}`);
-    form.value = typeFormFrom(response.type);
-    editingId.value = type.id;
-    formOpen.value = true;
-  } catch (err) {
-    const fetchError = err as FetchError<{ message?: string }>;
-    removeError.value = fetchError.data?.message ?? "Не удалось открыть вид техники";
-  } finally {
-    formLoading.value = false;
-  }
-}
-
-function closeForm() {
-  formOpen.value = false;
-  editingId.value = null;
-  removeError.value = null;
-}
-
-async function save() {
-  const body = typeFormBody(form.value);
-  const isEdit = Boolean(editingId.value);
+async function saveCategory() {
+  const body = categoryFormBody(form.value);
 
   const result = await submit(() =>
-    isEdit
-      ? $fetch(`/api/admin/catalog/types/${editingId.value}`, { method: "PATCH", body })
-      : $fetch("/api/admin/catalog/types", { method: "POST", body }),
+    $fetch(`/api/admin/catalog/categories/${categoryId.value}`, { method: "PATCH", body }),
   );
 
   if (!result) return;
 
-  notice.value = isEdit ? "Вид техники сохранён" : "Вид техники создан";
-  closeForm();
+  notice.value = "Категория сохранена";
+  await refresh();
+  if (data.value?.category) form.value = categoryFormFrom(data.value.category);
+}
+
+// ── Товары ──
+
+/** Ключи новых (ещё не сохранённых) карточек: после создания карточки убираем. */
+const newProductKeys = ref<number[]>([]);
+const nextProductKey = ref(0);
+
+function addProduct() {
+  nextProductKey.value += 1;
+  newProductKeys.value = [...newProductKeys.value, nextProductKey.value];
+}
+
+async function onProductSaved(mode: "created" | "updated") {
+  if (mode === "created") newProductKeys.value = [];
+  notice.value = mode === "created" ? "Товар добавлен" : "Товар сохранён";
   await refresh();
 }
 
-async function remove(type: AdminTypeListItemDto) {
-  if (!import.meta.client) return;
+async function onProductRemoved() {
+  notice.value = "Товар удалён";
+  await refresh();
+}
 
-  const confirmed = window.confirm(
-    `Удалить вид «${type.name}»? Модели и характеристики удалятся, заявки останутся без привязки.`,
-  );
-  if (!confirmed) return;
+// ── «Похожие категории» ──
 
-  removeError.value = null;
+const relatedIds = ref<string[]>(data.value.category.related.map((item) => item.id));
+const relatedSaving = ref(false);
+const relatedError = ref<string | null>(null);
+
+const relatedCandidates = computed(() => categories.value.filter((item) => item.id !== categoryId.value));
+
+/** Выбранные в порядке вывода: id из связей может уже не быть в списке — не теряем его. */
+const relatedSelected = computed(() => {
+  const known = new Map<string, { id: string; title: string; slug: string }>();
+
+  for (const item of relatedCandidates.value) {
+    known.set(item.id, { id: item.id, title: item.title, slug: item.slug });
+  }
+  for (const item of data.value?.category.related ?? []) {
+    if (!known.has(item.id)) known.set(item.id, { id: item.id, title: item.title, slug: item.slug });
+  }
+
+  return relatedIds.value
+    .map((id) => known.get(id))
+    .filter((item): item is { id: string; title: string; slug: string } => Boolean(item));
+});
+
+function isRelated(id: string) {
+  return relatedIds.value.includes(id);
+}
+
+function toggleRelated(id: string) {
+  relatedIds.value = isRelated(id)
+    ? relatedIds.value.filter((item) => item !== id)
+    : [...relatedIds.value, id];
+}
+
+function moveRelated(id: string, delta: number) {
+  const index = relatedIds.value.indexOf(id);
+  const target = index + delta;
+  if (index === -1 || target < 0 || target >= relatedIds.value.length) return;
+
+  const next = [...relatedIds.value];
+  next.splice(index, 1);
+  next.splice(target, 0, id);
+  relatedIds.value = next;
+}
+
+async function saveRelated() {
+  if (relatedSaving.value) return;
+
+  relatedSaving.value = true;
+  relatedError.value = null;
 
   try {
-    const result = await $fetch<{ deletedModels: number; detachedLeads: number }>(
-      `/api/admin/catalog/types/${type.id}`,
-      { method: "DELETE" },
-    );
-    notice.value = `Вид удалён: моделей — ${result.deletedModels}, заявок без привязки — ${result.detachedLeads}`;
-    if (editingId.value === type.id) closeForm();
+    await $fetch(`/api/admin/catalog/categories/${categoryId.value}/related`, {
+      method: "PUT",
+      body: { relatedIds: relatedIds.value },
+    });
+    notice.value = "Похожие категории сохранены";
     await refresh();
   } catch (err) {
-    const fetchError = err as FetchError<{ message?: string }>;
-    removeError.value = fetchError.data?.message ?? "Не удалось удалить вид техники";
+    const fetchError = err as { data?: { message?: string } };
+    relatedError.value = fetchError.data?.message ?? "Не удалось сохранить похожие категории";
+  } finally {
+    relatedSaving.value = false;
   }
 }
 </script>
 
-
 <template>
-  <div class="admin-page">
-    <div class="admin-page__head">
-      <div>
-        <div class="admin-breadcrumbs">
-          <NuxtLink to="/admin">Админка</NuxtLink>
-          <span>/</span>
-          <NuxtLink to="/admin/catalog">Каталог</NuxtLink>
-          <span>/</span>
-          <span>{{ category?.title }}</span>
+  <div class="admin-catalog">
+    <div class="admin-page">
+      <div class="admin-page__head">
+        <div>
+          <div class="admin-breadcrumbs">
+            <NuxtLink to="/admin">Админка</NuxtLink>
+            <span>/</span>
+            <NuxtLink to="/admin/catalog">Каталог</NuxtLink>
+            <span>/</span>
+            <span>{{ category?.title }}</span>
+          </div>
+          <h1 class="admin-page__title">{{ category?.title }}</h1>
+          <p class="admin-page__lead">
+            Адрес: <code>/catalog/{{ category?.slug }}</code>. Ниже — поля категории, подкатегории, товары и перелинковка.
+          </p>
         </div>
-        <h1 class="admin-page__title">{{ category?.title }}</h1>
-        <p class="admin-page__lead">
-          Виды техники раздела. У каждого вида своя посадочная страница
-          <code>/arenda-{код}</code>.
-        </p>
-      </div>
-      <div class="admin-page__actions">
-        <button type="button" class="button" @click="openCreate">+ Вид техники</button>
-      </div>
-    </div>
-
-    <p v-if="notice" class="admin-notice">{{ notice }}</p>
-    <p v-if="removeError" class="admin-form__error">{{ removeError }}</p>
-
-    <div v-if="formOpen" class="admin-subcard">
-      <div class="admin-subcard__head">
-        <h2 class="admin-subcard__title">{{ editingId ? "Правка вида техники" : "Новый вид техники" }}</h2>
-        <button type="button" class="button button--ghost button--small" @click="closeForm">Закрыть</button>
+        <div class="admin-page__actions">
+          <NuxtLink to="/admin/catalog" class="button button--ghost">К категориям</NuxtLink>
+        </div>
       </div>
 
-      <form class="admin-form" novalidate @submit.prevent="save">
-        <AdminTypeFields v-model="form" :categories="categories" :errors="fieldErrors" />
+      <p v-if="notice" class="admin-notice">{{ notice }}</p>
+
+      <form class="admin-form" novalidate @submit.prevent="saveCategory">
+        <AdminCategoryFields
+          v-model="form"
+          :categories="categories"
+          :errors="fieldErrors"
+          :exclude-id="categoryId"
+        />
 
         <p v-if="formError" class="admin-form__error" role="alert">{{ formError }}</p>
 
         <div class="admin-form__actions">
           <button type="submit" class="button" :disabled="pending">
-            {{ pending ? "Сохраняем…" : "Сохранить" }}
+            {{ pending ? "Сохраняем…" : "Сохранить категорию" }}
           </button>
-          <button type="button" class="button button--ghost" @click="closeForm">Отмена</button>
         </div>
       </form>
     </div>
 
-    <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Вид техники</th>
-            <th>Код</th>
-            <th>Цена от</th>
-            <th>Моделей</th>
-            <th>Порядок</th>
-            <th>Публикация</th>
-            <th>Действия</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="type in types" :key="type.id">
-            <td>
-              <strong>{{ type.name }}</strong>
-              <div class="muted">{{ type.nameGenitive }}</div>
-            </td>
-            <td><code>{{ type.slug }}</code></td>
-            <td>
-              <template v-if="type.priceFrom">
-                от {{ Number(type.priceFrom).toLocaleString("ru-RU") }} ₽ {{ PRICE_UNIT_LABELS[type.priceUnit] }}
-              </template>
-              <span v-else class="muted">по запросу</span>
-            </td>
-            <td>{{ type.modelsCount }}</td>
-            <td>{{ type.sortOrder }}</td>
-            <td>
-              <span :class="['admin-badge', type.isPublished ? 'admin-badge--on' : 'admin-badge--off']">
-                {{ type.isPublished ? "опубликован" : "черновик" }}
-              </span>
-            </td>
-            <td>
-              <div class="table__actions">
-                <NuxtLink :to="`/admin/catalog/types/${type.id}`" class="button button--ghost button--small">
-                  Модели
+    <div class="admin-page">
+      <div class="admin-page__head">
+        <div>
+          <h2 class="admin-page__title">Подкатегории</h2>
+          <p class="admin-page__lead">
+            Вложенные категории. Их адрес строится по дереву: <code>/catalog/{{ category?.slug }}/…</code>.
+          </p>
+        </div>
+        <div class="admin-page__actions">
+          <NuxtLink to="/admin/catalog" class="button button--ghost">Управлять категориями</NuxtLink>
+        </div>
+      </div>
+
+      <div v-if="children.length" class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Категория</th>
+              <th>Код</th>
+              <th>Товаров</th>
+              <th>Публикация</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="child in children" :key="child.id">
+              <td><strong>{{ child.title }}</strong></td>
+              <td><code>{{ child.slug }}</code></td>
+              <td>{{ child.productsCount }}</td>
+              <td>
+                <span :class="['admin-badge', child.isPublished ? 'admin-badge--on' : 'admin-badge--off']">
+                  {{ child.isPublished ? "опубликована" : "черновик" }}
+                </span>
+              </td>
+              <td>
+                <NuxtLink :to="`/admin/catalog/${child.id}`" class="button button--ghost button--small">
+                  Открыть
                 </NuxtLink>
-                <button
-                  type="button"
-                  class="button button--ghost button--small"
-                  :disabled="formLoading"
-                  @click="openEdit(type)"
-                >
-                  Изменить
-                </button>
-                <button
-                  type="button"
-                  class="button button--ghost button--small button--danger"
-                  @click="remove(type)"
-                >
-                  Удалить
-                </button>
-              </div>
-            </td>
-          </tr>
-          <tr v-if="types.length === 0">
-            <td colspan="7" class="muted">В разделе пока нет видов техники.</td>
-          </tr>
-        </tbody>
-      </table>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-else class="admin-form__note">Подкатегорий нет — категория на сайте покажет список своих товаров.</p>
+    </div>
+
+    <div class="admin-page">
+      <div class="admin-page__head">
+        <div>
+          <h2 class="admin-page__title">Товары и характеристики</h2>
+          <p class="admin-page__lead">
+            Отдельные страницы товаров. Характеристики показываются в карточке товара.
+          </p>
+        </div>
+        <div class="admin-page__actions">
+          <button type="button" class="button" @click="addProduct">+ Товар</button>
+        </div>
+      </div>
+
+      <div class="admin-list">
+        <AdminProductCard
+          v-for="product in products"
+          :key="product.id"
+          :product="product"
+          :categories="categories"
+          @saved="onProductSaved"
+          @removed="onProductRemoved"
+        />
+
+        <AdminProductCard
+          v-for="key in newProductKeys"
+          :key="`new-${key}`"
+          :product="null"
+          :categories="categories"
+          :category-id="categoryId"
+          @saved="onProductSaved"
+          @removed="onProductRemoved"
+        />
+
+        <p v-if="products.length === 0 && newProductKeys.length === 0" class="admin-form__note">
+          Товаров пока нет — добавьте первый, чтобы на сайте появилась таблица.
+        </p>
+      </div>
+    </div>
+
+    <div class="admin-page">
+      <div class="admin-page__head">
+        <div>
+          <h2 class="admin-page__title">Похожие категории</h2>
+          <p class="admin-page__lead">
+            Блок «Похожие категории» на странице. Порядок в списке выбранных — порядок вывода на сайте.
+          </p>
+        </div>
+        <div class="admin-page__actions">
+          <button type="button" class="button" :disabled="relatedSaving" @click="saveRelated">
+            {{ relatedSaving ? "Сохраняем…" : "Сохранить перелинковку" }}
+          </button>
+        </div>
+      </div>
+
+      <p v-if="relatedError" class="admin-form__error" role="alert">{{ relatedError }}</p>
+
+      <h3 class="admin-subcard__title">Выбрано: {{ relatedSelected.length }}</h3>
+      <div v-if="relatedSelected.length" class="admin-related">
+        <div v-for="(item, index) in relatedSelected" :key="item.id" class="admin-related__item admin-related__item--active">
+          <span class="admin-related__title">{{ item.title }}</span>
+          <code class="admin-related__slug">{{ item.slug }}</code>
+          <div class="table__actions">
+            <button
+              type="button"
+              class="button button--ghost button--small"
+              title="Выше"
+              :disabled="index === 0"
+              @click="moveRelated(item.id, -1)"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              class="button button--ghost button--small"
+              title="Ниже"
+              :disabled="index === relatedSelected.length - 1"
+              @click="moveRelated(item.id, 1)"
+            >
+              ↓
+            </button>
+            <button type="button" class="button button--ghost button--small" @click="toggleRelated(item.id)">
+              Убрать
+            </button>
+          </div>
+        </div>
+      </div>
+      <p v-else class="admin-form__note">Пока ничего не выбрано — блок на сайте не показывается.</p>
+
+      <h3 class="admin-subcard__title">Добавить из каталога</h3>
+      <div class="admin-related">
+        <label
+          v-for="item in relatedCandidates"
+          :key="item.id"
+          :class="['admin-related__item', { 'admin-related__item--active': isRelated(item.id) }]"
+        >
+          <input type="checkbox" :checked="isRelated(item.id)" @change="toggleRelated(item.id)">
+          <span class="admin-related__title">{{ item.title }}</span>
+          <code class="admin-related__slug">{{ item.slug }}</code>
+          <span
+            :class="['admin-badge', item.isPublished ? 'admin-badge--on' : 'admin-badge--off']"
+          >{{ item.isPublished ? "опубликована" : "черновик" }}</span>
+        </label>
+        <p v-if="relatedCandidates.length === 0" class="admin-form__note">Других категорий в каталоге нет.</p>
+      </div>
     </div>
   </div>
 </template>

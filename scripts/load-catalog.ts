@@ -30,7 +30,7 @@ const data = products.map((product, sortOrder) => {
   let suffix = 1;
   while (slugs.has(JSON.stringify([product.typeId, slug]))) slug = `${base}-${++suffix}`;
   slugs.add(JSON.stringify([product.typeId, slug]));
-  return { slug, typeId: product.typeId, brand: product.brand, model: product.model, shortDesc: product.description, pricePerHour: product.pricePerHour, pricePerShift: product.pricePerShift, photos: product.photos, isPublished: product.isPublished, sortOrder, specs: { create: withoutEquipmentNameSpec(product.specs).map((spec, index) => ({ name: spec.name, value: spec.value, sortOrder: index })) } };
+  return { slug, categoryId: product.typeId, brand: product.brand, model: product.model, shortDesc: product.description, pricePerHour: product.pricePerHour, pricePerShift: product.pricePerShift, photos: product.photos, isPublished: product.isPublished, sortOrder, specs: { create: withoutEquipmentNameSpec(product.specs).map((spec, index) => ({ name: spec.name, value: spec.value, sortOrder: index })) } };
 });
 for (const product of products) {
   if (!Array.isArray(product.photos) || !product.photos.length) throw new Error("Нет фотографий");
@@ -42,20 +42,20 @@ for (const product of products) {
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 try {
   const result = await prisma.$transaction(async (tx) => {
-    await tx.$executeRawUnsafe('LOCK TABLE equipment_models, equipment_specs, leads IN EXCLUSIVE MODE');
-    const types = new Set((await tx.equipmentType.findMany({ select: { id: true } })).map((type) => type.id));
-    if (products.some((product) => product.typeId && !types.has(product.typeId))) throw new Error("В архиве неизвестный вид техники");
+    await tx.$executeRawUnsafe('LOCK TABLE products, product_specs, leads IN EXCLUSIVE MODE');
+    const categories = new Set((await tx.category.findMany({ select: { id: true } })).map((category) => category.id));
+    if (products.some((product) => product.typeId && !categories.has(product.typeId))) throw new Error("В архиве неизвестная категория");
     const deletedLeads = await tx.lead.deleteMany();
-    const deletedModels = await tx.equipmentModel.deleteMany();
-    for (const item of data) await tx.equipmentModel.create({ data: item });
-    const saved = await tx.equipmentModel.findMany({ orderBy: { sortOrder: "asc" }, include: { specs: { orderBy: { sortOrder: "asc" } } } });
+    const deletedProducts = await tx.product.deleteMany();
+    for (const item of data) await tx.product.create({ data: item });
+    const saved = await tx.product.findMany({ orderBy: { sortOrder: "asc" }, include: { specs: { orderBy: { sortOrder: "asc" } } } });
     if (saved.length !== data.length) throw new Error("Не совпало количество товаров");
     for (const [index, row] of saved.entries()) {
       const expected = data[index]!;
-      const actual = { slug: row.slug, typeId: row.typeId, brand: row.brand, model: row.model, shortDesc: row.shortDesc, pricePerHour: row.pricePerHour?.toFixed(2) ?? null, pricePerShift: row.pricePerShift?.toFixed(2) ?? null, photos: row.photos, isPublished: row.isPublished, sortOrder: row.sortOrder, specs: { create: row.specs.map((spec) => ({ name: spec.name, value: spec.value, sortOrder: spec.sortOrder })) } };
+      const actual = { slug: row.slug, categoryId: row.categoryId, brand: row.brand, model: row.model, shortDesc: row.shortDesc, pricePerHour: row.pricePerHour?.toFixed(2) ?? null, pricePerShift: row.pricePerShift?.toFixed(2) ?? null, photos: row.photos, isPublished: row.isPublished, sortOrder: row.sortOrder, specs: { create: row.specs.map((spec) => ({ name: spec.name, value: spec.value, sortOrder: spec.sortOrder })) } };
       if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Не совпали данные карточки ${index}`);
     }
-    return { deletedModels: deletedModels.count, deletedLeads: deletedLeads.count, imported: saved.length, published: saved.filter((row) => row.isPublished).length, specs: await tx.equipmentSpec.count(), verified: true };
+    return { deletedProducts: deletedProducts.count, deletedLeads: deletedLeads.count, imported: saved.length, published: saved.filter((row) => row.isPublished).length, specs: await tx.productSpec.count(), verified: true };
   }, { timeout: 120_000 });
   console.log(JSON.stringify(result, null, 2));
 } finally { await prisma.$disconnect(); }

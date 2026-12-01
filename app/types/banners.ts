@@ -1,0 +1,2 @@
+export type BannerPart = { kind: "html"; html: string } | { kind: "button" | "badge"; label: string };
+export interface BannerSlide { id: string; title: string; image: string; markerText: string | null; markerImage: string | null; parts: BannerPart[]; }

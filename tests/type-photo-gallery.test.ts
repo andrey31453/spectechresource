@@ -5,10 +5,10 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 
 describe("type page photo gallery", () => {
   const gallery = read("app/components/TypePhotoGallery.vue");
-  const page = read("app/components/EquipmentTypeLanding.vue");
+  const page = read("app/components/CategoryLanding.vue");
 
-  it("places models before the compact gallery", () => {
-    expect(page.indexOf("data-model-list")).toBeLessThan(page.indexOf("<TypePhotoGallery"));
+  it("places the product grid before the compact gallery", () => {
+    expect(page.indexOf("<CatalogModelsGrid")).toBeLessThan(page.indexOf("<TypePhotoGallery"));
     expect(page).not.toContain("coverPhoto");
     expect(gallery).toContain("overflow-x-auto");
     expect(gallery).toContain("h-[120px]");

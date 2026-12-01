@@ -6,20 +6,20 @@ import { toFieldErrors, type FieldError } from "./errors";
  * Схемы контентных блоков — одни для админ-форм и админ-API.
  *
  * FAQ один и тот же для трёх мест: `GLOBAL` — главная и запасной вариант для посадочных,
- * `TYPE` — страница вида техники, `SERVICE` — страница услуги. Привязка хранится одной
- * ссылкой: `TYPE` → `equipmentTypeId`, `SERVICE` → `serviceId`, `GLOBAL` — без ссылок.
+ * `CATEGORY` — страница категории, `PAGE` — страница сайта. Привязка хранится одной
+ * ссылкой: `CATEGORY` → `categoryId`, `PAGE` → `pageId`, `GLOBAL` — без ссылок.
  *
  * Преимущества, шаги и цифры — плоские списки с порядком и публикацией.
  */
 
-export const FAQ_SCOPES = ["GLOBAL", "TYPE", "SERVICE"] as const;
+export const FAQ_SCOPES = ["GLOBAL", "CATEGORY", "PAGE"] as const;
 
 export type FaqScopeName = (typeof FAQ_SCOPES)[number];
 
 export const FAQ_SCOPE_LABELS: Record<FaqScopeName, string> = {
-  GLOBAL: "Общий — главная и запасной для посадочных",
-  TYPE: "Вид техники",
-  SERVICE: "Услуга",
+  GLOBAL: "Общий — главная и запасной для страниц",
+  CATEGORY: "Категория",
+  PAGE: "Страница",
 };
 
 const isPublishedField = v.boolean("Публикация — да или нет");
@@ -44,8 +44,8 @@ const iconField = v.optional(
 
 const faqFields = {
   scope: v.picklist(FAQ_SCOPES, "Неизвестная область показа"),
-  equipmentTypeId: optionalText(40, "вид техники"),
-  serviceId: optionalText(40, "услуга"),
+  categoryId: optionalText(40, "категория"),
+  pageId: optionalText(40, "страница"),
   question: requiredText(300, "вопрос"),
   answer: requiredText(3000, "ответ"),
   sortOrder: sortOrderField,
@@ -54,29 +54,29 @@ const faqFields = {
 
 export interface FaqTarget {
   scope: FaqScopeName;
-  equipmentTypeId: string | null;
-  serviceId: string | null;
+  categoryId: string | null;
+  pageId: string | null;
 }
 
-/** Область требует привязки: `TYPE` — вид техники, `SERVICE` — услуга. */
+/** Область требует привязки: `CATEGORY` — категория, `PAGE` — страница. */
 export function faqTargetIssue(target: FaqTarget): FieldError | null {
-  if (target.scope === "TYPE") {
-    return target.equipmentTypeId ? null : { field: "equipmentTypeId", message: "Выберите вид техники" };
+  if (target.scope === "CATEGORY") {
+    return target.categoryId ? null : { field: "categoryId", message: "Выберите категорию" };
   }
 
-  if (target.scope === "SERVICE") {
-    return target.serviceId ? null : { field: "serviceId", message: "Выберите услугу" };
+  if (target.scope === "PAGE") {
+    return target.pageId ? null : { field: "pageId", message: "Выберите страницу" };
   }
 
   return null;
 }
 
-/** Лишние привязки не храним: у общего вопроса — ни вида, ни услуги. */
+/** Лишние привязки не храним: у общего вопроса — ни категории, ни страницы. */
 export function normalizeFaqTarget<T extends FaqTarget>(target: T): T {
   return {
     ...target,
-    equipmentTypeId: target.scope === "TYPE" ? (target.equipmentTypeId ?? null) : null,
-    serviceId: target.scope === "SERVICE" ? (target.serviceId ?? null) : null,
+    categoryId: target.scope === "CATEGORY" ? (target.categoryId ?? null) : null,
+    pageId: target.scope === "PAGE" ? (target.pageId ?? null) : null,
   };
 }
 
@@ -87,8 +87,8 @@ export function normalizeFaqTarget<T extends FaqTarget>(target: T): T {
 export function mergeFaqTarget(existing: FaqTarget, patch: Partial<FaqTarget>): FaqTarget {
   return normalizeFaqTarget({
     scope: patch.scope ?? existing.scope,
-    equipmentTypeId: patch.equipmentTypeId === undefined ? existing.equipmentTypeId : patch.equipmentTypeId,
-    serviceId: patch.serviceId === undefined ? existing.serviceId : patch.serviceId,
+    categoryId: patch.categoryId === undefined ? existing.categoryId : patch.categoryId,
+    pageId: patch.pageId === undefined ? existing.pageId : patch.pageId,
   });
 }
 
@@ -100,12 +100,12 @@ export const FaqCreateSchema = v.pipe(
   }),
   v.transform(normalizeFaqTarget),
   v.forward(
-    v.check((item) => item.scope !== "TYPE" || Boolean(item.equipmentTypeId), "Выберите вид техники"),
-    ["equipmentTypeId"],
+    v.check((item) => item.scope !== "CATEGORY" || Boolean(item.categoryId), "Выберите категорию"),
+    ["categoryId"],
   ),
   v.forward(
-    v.check((item) => item.scope !== "SERVICE" || Boolean(item.serviceId), "Выберите услугу"),
-    ["serviceId"],
+    v.check((item) => item.scope !== "PAGE" || Boolean(item.pageId), "Выберите страницу"),
+    ["pageId"],
   ),
 );
 

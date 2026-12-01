@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
       orderBy: { createdAt: "desc" },
       skip,
       take,
-      include: { equipmentType: { select: { name: true } } },
+      include: { category: { select: { title: true } } },
     }),
     prisma.lead.groupBy({ by: ["status"], where: countsWhere, _count: { _all: true } }),
   ]);

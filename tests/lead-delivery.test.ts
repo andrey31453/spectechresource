@@ -23,7 +23,7 @@ const input = v.parse(LeadSchema, {
   pageTitle: "Каталог",
   referer: "https://yandex.ru/",
   utmSource: "yandex",
-  equipmentTypeSlug: "gusenichnogo-ekskavatora",
+  categorySlug: "gusenichnogo-ekskavatora",
   requestId: "3f0b1c9e-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
 });
 
@@ -40,7 +40,7 @@ const crm: CrmLead = {
   utmCampaign: null,
   utmContent: null,
   utmTerm: null,
-  equipmentTypeName: null,
+  categoryName: null,
   createdAt: new Date("2026-11-15T10:00:00.000Z"),
 };
 
@@ -56,7 +56,7 @@ describe("buildLeadCreateData", () => {
     const data = buildLeadCreateData(
       input,
       { ip: "192.0.2.10", userAgent: "Mozilla/5.0", consentVersion: "2026-11-15", now },
-      { equipmentTypeId: "et1" },
+      { categoryId: "et1" },
     );
 
     expect(data).toMatchObject({
@@ -70,7 +70,7 @@ describe("buildLeadCreateData", () => {
       referer: "https://yandex.ru/",
       utmSource: "yandex",
       utmMedium: null,
-      equipmentTypeId: "et1",
+      categoryId: "et1",
       consentVersion: "2026-11-15",
       ip: "192.0.2.10",
       userAgent: "Mozilla/5.0",
@@ -78,10 +78,10 @@ describe("buildLeadCreateData", () => {
     expect(data.consentAt).toBe(now);
   });
 
-  it("без вида техники и UTM подставляет null, а не undefined", () => {
+  it("без категории и UTM подставляет null, а не undefined", () => {
     const data = buildLeadCreateData(input, { ip: null, userAgent: null, consentVersion: "v1", now });
 
-    expect(data.equipmentTypeId).toBeNull();
+    expect(data.categoryId).toBeNull();
     expect(data.ip).toBeNull();
     expect(data.userAgent).toBeNull();
   });
@@ -93,14 +93,14 @@ describe("buildLeadCreateData", () => {
 });
 
 describe("crmLeadFromRecord", () => {
-  it("берёт название техники из связи и дату создания", () => {
+  it("берёт название категории из связи и дату создания", () => {
     const lead = crmLeadFromRecord({
       ...crm,
       createdAt: now,
-      equipmentType: { name: "Гусеничные экскаваторы" },
+      category: { title: "Гусеничные экскаваторы" },
     });
 
-    expect(lead.equipmentTypeName).toBe("Гусеничные экскаваторы");
+    expect(lead.categoryName).toBe("Гусеничные экскаваторы");
     expect(lead.createdAt).toBe(now);
   });
 });
@@ -112,7 +112,7 @@ describe("toCrmLead", () => {
 
     expect(lead.phone).toBe("+79991234567");
     expect(lead.createdAt).toBe(now);
-    expect(lead.equipmentTypeName).toBe("Гусеничные экскаваторы");
+    expect(lead.categoryName).toBe("Гусеничные экскаваторы");
   });
 });
 

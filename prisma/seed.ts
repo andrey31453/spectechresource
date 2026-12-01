@@ -1,8 +1,8 @@
 /**
  * Сид: справочник каталога + минимальный демо-контент для вёрстки.
  *
- * Данные каталога (8 разделов, 39 видов) взяты из docs/tz-structured.md §6.
- * Идемпотентен: справочники пишутся через upsert по slug (модели — по `(typeId, brand, model)`),
+ * Данные каталога (4 корневые категории, 39 подкатегорий) взяты из docs/tz-structured.md §6.
+ * Идемпотентен: справочники пишутся через upsert по slug (товары — по `(categoryId, brand, model)`),
  * FAQ — по тексту вопроса (демо-ответы обновляются), блоки контента — по `sortOrder`
  * (демо-тексты обновляются, строки с другими `sortOrder` из админки не трогаются).
  *
@@ -574,7 +574,7 @@ const trustStats = [
 ];
 
 const faqSeed: Array<{
-  scope: "GLOBAL" | "TYPE";
+  scope: "GLOBAL" | "CATEGORY";
   typeSlug?: string;
   question: string;
   answer: string;
@@ -650,28 +650,28 @@ const faqSeed: Array<{
     sortOrder: 110,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "gusenichnogo-ekskavatora",
     question: "Какая минимальная смена?",
     answer: "Минимальный заказ — 4 часа, стандартная смена — 8 часов.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "gusenichnogo-ekskavatora",
     question: "Сдаёте ли технику без экипажа?",
     answer: "Гусеничные экскаваторы сдаются только с машинистом — так требует техника безопасности на объекте.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "mini-ekskavatora",
     question: "Поместится ли мини-экскаватор на участок?",
     answer: "Ширина мини-экскаватора — от 1,4 м, он проходит в стандартные ворота и работает на ограниченной площади.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtokrana",
     question: "Как рассчитывается стоимость автокрана?",
     answer: "Стоимость зависит от грузоподъёмности, вылета стрелы и времени работы; доставка считается отдельно.",
@@ -679,182 +679,182 @@ const faqSeed: Array<{
   },
   // Вопросы по популярным видам: 3–6 на посадочную (ТЗ §6, таблица «FAQ по виду техники»).
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "gusenichnogo-ekskavatora",
     question: "Нужен ли въезд для трала?",
     answer: "Да: трал с экскаватором 20 т занимает много места. Нужен подъезд шириной от 3,5 м и площадка для разгрузки.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "kolesnogo-ekskavatora",
     question: "Колёсный экскаватор приедет своим ходом?",
     answer: "Да, в пределах Москвы и ближнего Подмосковья машина приезжает своим ходом — трал не нужен.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "kolesnogo-ekskavatora",
     question: "Можно ли работать колёсным экскаватором на слабом грунте?",
     answer: "На слабых и переувлажнённых грунтах колёсная машина буксует — в этом случае подойдёт гусеничный экскаватор.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "kolesnogo-ekskavatora",
     question: "Какие ковши есть для колёсного экскаватора?",
     answer: "Ковши 0,6–1,0 м³, планировочный ковш и гидромолот. Навесное подбираем под задачу при оформлении заявки.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "mini-ekskavatora",
     question: "Можно ли работать мини-экскаватором в помещении?",
     answer: "Да, при наличии вентиляции и ровного пола. Машина проходит в проём от 1,5 м.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "mini-ekskavatora",
     question: "Сколько стоит доставка мини-экскаватора?",
     answer: "Доставка по Москве — от 3 500 ₽ в зависимости от адреса и времени подачи; по области считаем по километражу.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtokrana",
     question: "Что нужно, чтобы заказать автокран?",
     answer: "Вес и габариты груза, высота подъёма и вылет, адрес объекта. По этим данным подбираем кран и считаем смену.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtokrana",
     question: "Работает ли кран в выходные?",
     answer: "Да, по предварительной заявке. Смена в выходной считается по тому же тарифу, диспетчер подтверждает время подачи.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "samosvala",
     question: "Сколько рейсов делает самосвал за смену?",
     answer: "Зависит от плеча вывоза и объёма кузова: по городу обычно 6–10 рейсов за смену 8 часов.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "samosvala",
     question: "Куда вывозите грунт?",
     answer: "На лицензированный полигон по договору. Талоны и закрывающие документы передаём заказчику.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "samosvala",
     question: "Можно ли заказать самосвал без погрузки?",
     answer: "Да, если грунт уже подготовлен к погрузке. Если нужна погрузка, добавим экскаватор или погрузчик в ту же смену.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "katka",
     question: "Какой каток нужен под асфальт?",
     answer: "Для асфальта берут виброкаток 8–12 т: он даёт нужную плотность без разрушения щебня. Для благоустройства хватает лёгкого катка.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "katka",
     question: "Сколько квадратов уплотняет каток за смену?",
     answer: "Зависит от толщины слоя и площади. Ориентир — до 1 500 м² покрытия за смену при слое 10–15 см.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "katka",
     question: "Можно ли арендовать каток без машиниста?",
     answer: "Нет, каток передаём только с машинистом: нужен допуск и ответственность за работу на объекте.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "mini-pogruzchika",
     question: "Какое навесное оборудование есть для мини-погрузчика?",
     answer: "Ковш, вилы, щётка и гидромолот. Навесное подбираем при заявке, замена на объекте занимает 10–15 минут.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "mini-pogruzchika",
     question: "Можно ли взять мини-погрузчик без экипажа?",
     answer: "Да, при наличии у арендатора обученного оператора и допуска. Ответственность за эксплуатацию — на арендаторе.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "mini-pogruzchika",
     question: "Проедет ли мини-погрузчик в ворота 2 м?",
     answer: "Да, ширина машины 1,4–1,7 м. Для узких проёмов подберём модель покомпактнее.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtovyshki",
     question: "Нужен ли допуск для работы с автовышкой?",
     answer: "Работы в люльке выполняет оператор с допуском к высотным работам. Если своего нет — предоставим машиниста-оператора.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtovyshki",
     question: "Какая высота подъёма нужна для фасада?",
     answer: "Считайте высоту здания плюс 2 м запаса. Для девятиэтажного дома обычно достаточно вышки 22 м.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtovyshki",
     question: "Работает ли автовышка зимой?",
     answer: "Да, при отсутствии обледенения люльки и ветра выше допустимого. Решение принимает оператор на месте.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtobetononasosa",
     question: "Какая марка бетона подходит для бетононасоса?",
     answer: "Подаём бетон от М200 до М400 с осадкой конуса 16–22 см. Марку и подвижность согласуем до подачи машины.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtobetononasosa",
     question: "Сколько бетона подаёт насос за смену?",
     answer: "Ориентир — 80–120 м³ за смену в зависимости от высоты подачи и темпа подвоза смеси.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "avtobetononasosa",
     question: "Нужна ли площадка для бетононасоса?",
     answer: "Да: ровная площадка под опоры и подъезд для автобетоносмесителей. Точные габариты пришлём после выбора модели.",
     sortOrder: 30,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "ilososa",
     question: "Какой объём цистерны нужен для откачки колодца?",
     answer: "Для типового колодца хватает 6 м³, для отстойников и септиков берём 8–12 м³. Объём уточняем по заявке.",
     sortOrder: 10,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "ilososa",
     question: "Куда вывозите откачанные стоки?",
     answer: "На утилизацию по договору с принимающей организацией. Предоставляем документы об утилизации.",
     sortOrder: 20,
   },
   {
-    scope: "TYPE",
+    scope: "CATEGORY",
     typeSlug: "ilososa",
     question: "Можно ли прочистить канализацию без откачки?",
     answer: "Да, гидродинамической промывкой под давлением. Если засор плотный, совмещаем промывку с откачкой.",
@@ -1261,19 +1261,19 @@ async function main() {
       ? `Аренда ${t.nameGenitive} в Москве: от ${formatDemoPrice(detail.priceFrom)} ${unitText.short}, минимальный заказ — ${detail.minOrder}. Доставка по Москве и области, договор с юрлицами.`
       : null;
 
-    const row = await prisma.equipmentType.upsert({
+    const row = await prisma.category.upsert({
       where: { slug: t.slug },
       update: {
-        categoryId,
-        name: t.name,
+        parentId: categoryId,
+        title: t.name,
         nameGenitive: t.nameGenitive,
         priceUnit,
         sortOrder: (index + 1) * 10,
       },
       create: {
-        categoryId,
+        parentId: categoryId,
         slug: t.slug,
-        name: t.name,
+        title: t.name,
         nameGenitive: t.nameGenitive,
         priceUnit,
         sortOrder: (index + 1) * 10,
@@ -1293,7 +1293,7 @@ async function main() {
         (Boolean(detail.seoText) && !row.seoText);
 
       if (needsPatch) {
-        await prisma.equipmentType.update({
+        await prisma.category.update({
           where: { slug: t.slug },
           data: {
             priceFrom: row.priceFrom ?? detail.priceFrom,
@@ -1314,15 +1314,15 @@ async function main() {
 
   // 5. Демо-модели и их характеристики (у характеристик нет натурального ключа — пересобираем)
   for (const m of demoModels) {
-    const typeId = typeIds.get(m.typeSlug);
-    if (!typeId) throw new Error(`Неизвестный вид техники: ${m.typeSlug}`);
+    const categoryId = typeIds.get(m.typeSlug);
+    if (!categoryId) throw new Error(`Неизвестная категория: ${m.typeSlug}`);
 
     const demoPhotos = typeDetails[m.typeSlug]?.photos ?? [];
-    const row = await prisma.equipmentModel.upsert({
-      where: { typeId_brand_model: { typeId, brand: m.brand, model: m.model } },
+    const row = await prisma.product.upsert({
+      where: { categoryId_brand_model: { categoryId, brand: m.brand, model: m.model } },
       update: { sortOrder: m.sortOrder },
       create: {
-        typeId,
+        categoryId,
         slug: modelSlug(m.brand, m.model),
         brand: m.brand,
         model: m.model,
@@ -1335,13 +1335,13 @@ async function main() {
 
     // Фото доклеиваем только пустым моделям: правки админки не перетираем.
     if (!row.photos.length && demoPhotos.length) {
-      await prisma.equipmentModel.update({ where: { id: row.id }, data: { photos: demoPhotos } });
+      await prisma.product.update({ where: { id: row.id }, data: { photos: demoPhotos } });
     }
 
-    await prisma.equipmentSpec.deleteMany({ where: { modelId: row.id } });
-    await prisma.equipmentSpec.createMany({
+    await prisma.productSpec.deleteMany({ where: { productId: row.id } });
+    await prisma.productSpec.createMany({
       data: m.specs.map((s, i) => ({
-        modelId: row.id,
+        productId: row.id,
         name: s.name,
         value: s.value,
         sortOrder: (i + 1) * 10,
@@ -1363,7 +1363,7 @@ async function main() {
   for (const f of faqSeed) {
     const data = {
       scope: f.scope,
-      equipmentTypeId: f.typeSlug ? (typeIds.get(f.typeSlug) ?? null) : null,
+      categoryId: f.typeSlug ? (typeIds.get(f.typeSlug) ?? null) : null,
       question: f.question,
       answer: f.answer,
       sortOrder: f.sortOrder,
@@ -1421,23 +1421,24 @@ async function main() {
     }
   }
 
-  // 8. Услуги
+  // 8. Услуги — теперь это страницы сайта, показываемые в блоке «Услуги» на главной.
   for (const [index, s] of services.entries()) {
-    const row = await prisma.service.upsert({
+    const row = await prisma.page.upsert({
       where: { slug: s.slug },
-      update: { title: s.title, description: s.description, sortOrder: (index + 1) * 10 },
+      update: { title: s.title, description: s.description, showOnHome: true, sortOrder: (index + 1) * 10 },
       create: {
         slug: s.slug,
         title: s.title,
         description: s.description,
         image: s.image,
+        showOnHome: true,
         sortOrder: (index + 1) * 10,
       },
     });
 
     // ДЕМО-фото услуги ставим, только если админ ещё не загрузил своё.
     if (!row.image) {
-      await prisma.service.update({ where: { slug: s.slug }, data: { image: s.image } });
+      await prisma.page.update({ where: { slug: s.slug }, data: { image: s.image } });
     }
   }
 
@@ -1477,21 +1478,21 @@ async function main() {
   }
 
   // 10. Итог
-  const [categoryCount, typeCount, modelCount, faqCount, serviceCount, pageCount, typeWithPhoto] =
+  const [categoryCount, childCategoryCount, productCount, faqCount, pageCount, servicePageCount, categoryWithPhoto] =
     await Promise.all([
       prisma.category.count(),
-      prisma.equipmentType.count(),
-      prisma.equipmentModel.count(),
+      prisma.category.count({ where: { parentId: { not: null } } }),
+      prisma.product.count(),
       prisma.faqItem.count(),
-      prisma.service.count(),
       prisma.page.count(),
-      prisma.equipmentType.count({ where: { NOT: { gallery: { isEmpty: true } } } }),
+      prisma.page.count({ where: { showOnHome: true } }),
+      prisma.category.count({ where: { NOT: { gallery: { isEmpty: true } } } }),
     ]);
 
   console.log(
-    `+ моделей: ${modelCount}, FAQ: ${faqCount}, услуг: ${serviceCount}, страниц: ${pageCount}, ` +
-      `видов с фото: ${typeWithPhoto}\n` +
-      `Итого в БД: разделов ${categoryCount}, видов техники ${typeCount}`,
+    `+ товаров: ${productCount}, FAQ: ${faqCount}, страниц: ${pageCount} (услуг ${servicePageCount}), ` +
+      `категорий с фото: ${categoryWithPhoto}\n` +
+      `Итого в БД: категорий ${categoryCount}, подкатегорий ${childCategoryCount}`,
   );
 }
 

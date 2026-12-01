@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Decimalish } from "~~/server/utils/dto";
-import { money, toCity, toFaq, toHomeModel, toSite, toTypeCard } from "~~/server/utils/dto";
+import { money, toCategoryCard, toCity, toFaq, toProductCard, toSite } from "~~/server/utils/dto";
 
 /** Prisma-`Decimal` в тестах не нужен: контракт `money` — любой объект с `toFixed`. */
 const decimal = (value: string): Decimalish => ({ toFixed: () => value });
@@ -27,58 +27,74 @@ describe("toCity", () => {
   });
 });
 
-describe("toTypeCard", () => {
+describe("toCategoryCard", () => {
+  const path = ["zemlyanye-raboty", "gusenichnogo-ekskavatora"];
+
   it("превращает Decimal в строку и сохраняет единицу цены", () => {
     expect(
-      toTypeCard({
+      toCategoryCard({
+        id: "cat-1",
+        parentId: "root-1",
         slug: "gusenichnogo-ekskavatora",
-        name: "Гусеничные экскаваторы",
+        title: "Гусеничные экскаваторы",
         nameGenitive: "гусеничного экскаватора",
         priceFrom: decimal("26000.00"),
         priceUnit: "SHIFT",
-      }),
+        _count: { children: 0, products: 3 },
+      }, path),
     ).toEqual({
+      id: "cat-1",
+      parentId: "root-1",
       slug: "gusenichnogo-ekskavatora",
-      name: "Гусеничные экскаваторы",
+      title: "Гусеничные экскаваторы",
       nameGenitive: "гусеничного экскаватора",
       priceFrom: "26000.00",
       priceUnit: "SHIFT",
       image: null,
+      description: null,
+      childrenCount: 0,
+      productsCount: 3,
+      href: "/catalog/zemlyanye-raboty/gusenichnogo-ekskavatora",
     });
   });
 
   it("первое фото галереи становится обложкой карточки", () => {
     expect(
-      toTypeCard({
+      toCategoryCard({
+        id: "cat-2",
+        parentId: null,
         slug: "mini-ekskavatora",
-        name: "Мини-экскаваторы",
+        title: "Мини-экскаваторы",
         nameGenitive: "мини-экскаватора",
         priceFrom: null,
         priceUnit: "SHIFT",
         gallery: ["/uploads/type-cover.webp", "/uploads/type-2.webp"],
-      }).image,
+      }, ["mini-ekskavatora"]).image,
     ).toBe("/uploads/type-cover.webp");
   });
 
   it("без цены отдаёт null, а не 0", () => {
     expect(
-      toTypeCard({
+      toCategoryCard({
+        id: "cat-3",
+        parentId: null,
         slug: "transheekopatel",
-        name: "Траншеекопатели",
+        title: "Траншеекопатели",
         nameGenitive: "траншеекопателя",
         priceFrom: null,
         priceUnit: "PER_METER",
-      }).priceFrom,
+      }, ["transheekopatel"]).priceFrom,
     ).toBeNull();
   });
 });
 
-describe("toHomeModel", () => {
-  const model = {
-    id: "m1",
-    slug: "test-model",
-    brand: "Hitachi",
-    model: "ZX200-5G",
+describe("toProductCard", () => {
+  const categoryPath = ["zemlyanye-raboty", "gusenichnogo-ekskavatora"];
+  const product = {
+    id: "p1",
+    slug: "cat-320",
+    brand: "Caterpillar",
+    model: "320",
     shortDesc: "Разработка котлованов",
     pricePerShift: decimal("28000.00"),
     pricePerHour: decimal("4000.00"),
@@ -87,44 +103,44 @@ describe("toHomeModel", () => {
       { name: "Масса, т", value: "20" },
       { name: "Глубина копания, м", value: "6,7" },
     ],
-    type: {
+    category: {
       slug: "gusenichnogo-ekskavatora",
-      name: "Гусеничные экскаваторы",
-      category: { slug: "zemlyanye-raboty" },
+      title: "Гусеничные экскаваторы",
     },
   };
 
   it("отдаёт цены строками, первое фото и характеристики без sortOrder", () => {
-    expect(toHomeModel(model)).toEqual({
-      id: "m1",
-      categorySlug: "zemlyanye-raboty",
-      typeSlug: "gusenichnogo-ekskavatora",
-      typeName: "Гусеничные экскаваторы",
-      slug: "test-model",
-      brand: "Hitachi",
-      model: "ZX200-5G",
+    expect(toProductCard(product, categoryPath)).toEqual({
+      id: "p1",
+      slug: "cat-320",
+      categorySlug: "gusenichnogo-ekskavatora",
+      categoryPath: "zemlyanye-raboty/gusenichnogo-ekskavatora",
+      categoryTitle: "Гусеничные экскаваторы",
+      brand: "Caterpillar",
+      model: "320",
       shortDesc: "Разработка котлованов",
       pricePerShift: "28000.00",
       pricePerHour: "4000.00",
       photo: "/uploads/model-cover.webp",
-      photos: model.photos,
+      photos: product.photos,
       specs: [
         { name: "Масса, т", value: "20" },
         { name: "Глубина копания, м", value: "6,7" },
       ],
+      href: "/catalog/zemlyanye-raboty/gusenichnogo-ekskavatora/cat-320",
     });
   });
 
   it("без фото и без цены за час отдаёт null — карточка рисует заглушку", () => {
-    const dto = toHomeModel({ ...model, photos: [], pricePerHour: null });
+    const dto = toProductCard({ ...product, photos: [], pricePerHour: null }, categoryPath);
 
     expect(dto.photo).toBeNull();
     expect(dto.pricePerHour).toBeNull();
   });
 
   it("не подменяет отсутствующее описание и сохраняет весь список характеристик", () => {
-    const specs = [...model.specs, { name: "Ширина, м", value: "1,7" }];
-    const dto = toHomeModel({ ...model, shortDesc: null, specs });
+    const specs = [...product.specs, { name: "Ширина, м", value: "1,7" }];
+    const dto = toProductCard({ ...product, shortDesc: null, specs }, categoryPath);
     expect(dto.shortDesc).toBeNull();
     expect(dto.specs).toEqual(specs);
   });

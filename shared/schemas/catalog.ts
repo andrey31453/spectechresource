@@ -4,9 +4,11 @@ import { toFieldErrors, type FieldError } from "./errors";
 /**
  * Схемы каталога — одни для админ-форм и админ-API (как `leads.ts` для заявок).
  *
+ * Категория — самовложенная: корневые разделы и подкатегории (бывшие виды техники).
+ * Товар (`Product`) крепится к категории; неопубликованный может быть без неё.
  * Формы шлют строки: цену «26 000,50» сервер приводит к «26000.50» (Decimal),
- * пустое поле — к `null` («цена по запросу»). Необязательные поля без значения
- * остаются `undefined`, чтобы `PATCH` не затирал то, что не меняли.
+ * пустое поле — к `null`. Необязательные поля без значения остаются `undefined`,
+ * чтобы `PATCH` не затирал то, что не меняли.
  */
 
 export const PRICE_UNITS = ["SHIFT", "HOUR", "PER_METER"] as const;
@@ -95,7 +97,6 @@ function moneyField(what: string) {
   );
 }
 
-
 function photosField(what: string) {
   return v.optional(
     v.pipe(
@@ -123,16 +124,41 @@ export const sortOrderField = v.pipe(
 
 const isPublishedField = v.boolean("Публикация — да или нет");
 
-// ───────────────────────────── Разделы каталога ─────────────────────────────
+const nullableIdField = (what: string) =>
+  v.optional(
+    v.pipe(
+      v.nullish(v.string(`${what}: некорректный id`)),
+      v.transform((value) => {
+        const text = typeof value === "string" ? value.trim() : "";
+        return text === "" ? null : text;
+      }),
+      v.check((value) => value === null || value.length <= 40, `${what}: некорректный id`),
+    ),
+    null,
+  );
+
+// ───────────────────────────────── Категории ─────────────────────────────────
 
 const categoryFields = {
-  description: optionalText(2000, "описание блока"),
-  colorTheme: v.optional(v.picklist(["WHITE", "ORANGE", "BLACK"]), "WHITE"),
+  parentId: nullableIdField("Родительская категория"),
   slug: slugField(),
-  title: requiredText(120, "название раздела"),
+  title: requiredText(120, "название"),
+  nameGenitive: optionalText(160, "название в родительном падеже"),
   h1: optionalText(255, "H1"),
   shortDesc: optionalText(300, "короткое описание"),
+  description: optionalText(20000, "описание"),
+  descriptionTop: optionalText(20000, "описание сверху"),
+  worksPerformed: optionalText(20000, "какие работы выполняет"),
+  colorTheme: v.optional(v.picklist(["WHITE", "ORANGE", "BLACK"]), "WHITE"),
   image: optionalText(500, "адрес изображения"),
+  gallery: photosField("Фотографии"),
+  priceFrom: moneyField("Цена от"),
+  priceUnit: v.picklist(PRICE_UNITS, "Неизвестная единица цены"),
+  minOrder: optionalText(120, "минимальный заказ"),
+  deliveryTerms: optionalText(300, "условия доставки"),
+  deliveryPrice: moneyField("Цена доставки"),
+  crewAvailable: v.boolean("С экипажем — да или нет"),
+  withoutCrewAvailable: v.boolean("Без экипажа — да или нет"),
   seoTitle: optionalText(255, "SEO-заголовок"),
   seoDescription: optionalText(300, "SEO-описание"),
   seoText: optionalText(20000, "SEO-текст"),
@@ -142,6 +168,9 @@ const categoryFields = {
 
 export const CategoryCreateSchema = v.object({
   ...categoryFields,
+  priceUnit: v.optional(categoryFields.priceUnit, "SHIFT"),
+  crewAvailable: v.optional(categoryFields.crewAvailable, true),
+  withoutCrewAvailable: v.optional(categoryFields.withoutCrewAvailable, false),
   sortOrder: v.optional(sortOrderField, 10),
   isPublished: v.optional(isPublishedField, true),
 });
@@ -151,47 +180,7 @@ export const CategoryUpdateSchema = v.partial(v.object(categoryFields));
 export type CategoryCreateInput = v.InferOutput<typeof CategoryCreateSchema>;
 export type CategoryUpdateInput = v.InferOutput<typeof CategoryUpdateSchema>;
 
-
-// ────────────────────────────── Виды техники ──────────────────────────────
-
-const typeFields = {
-  categoryId: v.pipe(v.string("Выберите раздел"), v.trim(), v.minLength(1, "Выберите раздел")),
-  slug: slugField(),
-  name: requiredText(120, "название вида"),
-  nameGenitive: requiredText(160, "название в родительном падеже"),
-  priceFrom: moneyField("Цена от"),
-  priceUnit: v.picklist(PRICE_UNITS, "Неизвестная единица цены"),
-  minOrder: optionalText(120, "минимальный заказ"),
-  deliveryTerms: optionalText(300, "условия доставки"),
-  deliveryPrice: moneyField("Цена доставки"),
-  crewAvailable: v.boolean("С экипажем — да или нет"),
-  withoutCrewAvailable: v.boolean("Без экипажа — да или нет"),
-  descriptionTop: optionalText(20000, "описание сверху"),
-  worksPerformed: optionalText(20000, "какие работы выполняет"),
-  gallery: photosField("Фотографии вида"),
-  seoTitle: optionalText(255, "SEO-заголовок"),
-  seoDescription: optionalText(300, "SEO-описание"),
-  seoText: optionalText(20000, "SEO-текст"),
-  sortOrder: sortOrderField,
-  isPublished: isPublishedField,
-};
-
-export const TypeCreateSchema = v.object({
-  ...typeFields,
-  priceUnit: v.optional(typeFields.priceUnit, "SHIFT"),
-  crewAvailable: v.optional(typeFields.crewAvailable, true),
-  withoutCrewAvailable: v.optional(typeFields.withoutCrewAvailable, false),
-  sortOrder: v.optional(sortOrderField, 10),
-  isPublished: v.optional(isPublishedField, true),
-});
-
-export const TypeUpdateSchema = v.partial(v.object(typeFields));
-
-export type TypeCreateInput = v.InferOutput<typeof TypeCreateSchema>;
-export type TypeUpdateInput = v.InferOutput<typeof TypeUpdateSchema>;
-
-
-// ──────────────────────── Модели и характеристики ────────────────────────
+// ──────────────────────────── Товары и характеристики ────────────────────────────
 
 const specFields = {
   name: v.pipe(
@@ -216,43 +205,43 @@ const specsField = v.optional(
   [],
 );
 
-const modelFields = {
-  typeId: v.nullish(v.string("Вид техники: некорректный id")),
+const productFields = {
+  categoryId: nullableIdField("Категория товара"),
   slug: slugField(),
   brand: requiredText(80, "марку"),
   model: requiredText(80, "модель"),
   shortDesc: optionalText(600, "Краткое описание"),
   pricePerShift: moneyField("Цена за смену"),
   pricePerHour: moneyField("Цена за час"),
-  photos: photosField("Фотографии модели"),
+  photos: photosField("Фотографии товара"),
   isPublished: v.boolean("Публикация — да или нет"),
   sortOrder: sortOrderField,
   specs: specsField,
 };
 
-export const ModelCreateSchema = v.object({
-  ...modelFields,
-  slug: v.optional(modelFields.slug),
-  isPublished: v.optional(modelFields.isPublished, false),
+export const ProductCreateSchema = v.object({
+  ...productFields,
+  slug: v.optional(productFields.slug),
+  isPublished: v.optional(productFields.isPublished, false),
   sortOrder: v.optional(sortOrderField, 10),
 });
 
-export const ModelUpdateSchema = v.partial(v.object(modelFields));
+export const ProductUpdateSchema = v.partial(v.object(productFields));
 
-export type ModelCreateInput = v.InferOutput<typeof ModelCreateSchema>;
-export type ModelUpdateInput = v.InferOutput<typeof ModelUpdateSchema>;
+export type ProductCreateInput = v.InferOutput<typeof ProductCreateSchema>;
+export type ProductUpdateInput = v.InferOutput<typeof ProductUpdateSchema>;
 
-// ─────────────────────────── «Похожая техника» ───────────────────────────
+// ─────────────────────────── «Похожие категории» ───────────────────────────
 
-/** Порядок в массиве = порядок вывода на посадочной странице. */
+/** Порядок в массиве = порядок вывода на странице категории. */
 export const RelatedUpdateSchema = v.object({
   relatedIds: v.pipe(
     v.array(
-      v.pipe(v.string("Похожая техника: id вида — строка"), v.trim(), v.minLength(1, "Пустой id вида")),
-      "Похожая техника — список id",
+      v.pipe(v.string("Похожие категории: id — строка"), v.trim(), v.minLength(1, "Пустой id категории")),
+      "Похожие категории — список id",
     ),
-    v.maxLength(30, "Похожая техника — не больше 30 видов"),
-    v.check((ids) => new Set(ids).size === ids.length, "Виды не должны повторяться"),
+    v.maxLength(30, "Похожие категории — не больше 30"),
+    v.check((ids) => new Set(ids).size === ids.length, "Категории не должны повторяться"),
   ),
 });
 

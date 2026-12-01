@@ -170,7 +170,7 @@ function goPage(next: number) {
             </td>
             <td>
               {{ leadPlaceLabel(lead.place) }}
-              <div v-if="lead.equipmentTypeName" class="muted">{{ lead.equipmentTypeName }}</div>
+              <div v-if="lead.categoryName" class="muted">{{ lead.categoryName }}</div>
             </td>
             <td>
               <a :href="lead.pageUrl" target="_blank" rel="noopener">{{ lead.pageTitle || lead.pageUrl }}</a>

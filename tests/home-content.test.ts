@@ -11,13 +11,13 @@ describe("consolidated homepage content", () => {
     expect(home).not.toContain('id="katalog"');
     expect(home).not.toContain("От котлована до свай");
     const cards = read("app/components/HomeTypeSections.vue");
-    expect(cards).toContain("typePath(type.slug)");
-    expect(cards).toContain("type.modelsCount");
-    expect(cards).toContain("type.description");
-    expect(cards).toContain("formatPriceFrom(type.priceFrom, type.priceUnit)");
+    expect(cards).toContain("homeCategorySections(props.categories)");
+    expect(cards).toContain("card.productsCount");
+    expect(cards).toContain("card.description");
+    expect(cards).toContain("formatPriceFrom(card.priceFrom, card.priceUnit)");
     expect(cards).not.toContain("modelPath");
     expect(cards).toContain("<EquipmentCarousel");
-    expect(cards).toContain('<template #content="{ item: type }">');
+    expect(cards).toContain('<template #content="{ item: card }">');
     const carousel = read("app/components/EquipmentCarousel.vue");
     expect(carousel).toContain("'object-cover'");
     expect(carousel).toContain('next > pagination.value.index ? "next" : "previous"');
@@ -58,7 +58,7 @@ describe("consolidated homepage content", () => {
     expect(footer).toContain('stars stars--giant');
     expect(footer.indexOf('data-footer-catalog')).toBeLessThan(footer.indexOf('data-footer-form'));
     expect(footer.indexOf('data-footer-form')).toBeLessThan(footer.indexOf('data-footer-contacts'));
-    expect(footer).toContain('categoryPath(category.slug)');
+    expect(footer).toContain(':to="category.href"');
     expect(footer).toContain('© {{ year }} {{ site.companyName }}.');
     expect(footer).not.toContain('<footer v-else');
   });
@@ -136,7 +136,7 @@ describe("consolidated homepage content", () => {
     expect(park.split('id="tehnika"')).toHaveLength(2);
     expect(park).toContain("md:grid-cols-2 lg:grid-cols-3");
     expect(park).toContain("Вся техника");
-    expect(park).toContain(':data-equipment-type-slug="type.slug"');
+    expect(park).toContain(':data-category-slug="card.slug"');
     expect(park).toContain("Фото уточняется");
   });
 

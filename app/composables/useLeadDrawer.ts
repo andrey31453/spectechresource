@@ -2,9 +2,9 @@ import type { Ref } from "vue";
 import { buildLeadSource, readLeadPageContext, type LeadSourceContext } from "~/utils/lead-source";
 
 export interface LeadDrawerContext extends LeadSourceContext {
-  equipmentTypeSlug?: string;
-  equipmentModelId?: string;
-  equipmentLabel?: string;
+  categorySlug?: string;
+  productId?: string;
+  categoryLabel?: string;
 }
 
 export function useLeadDrawer(): {

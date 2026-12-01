@@ -20,7 +20,7 @@ export const LEAD_CSV_HEADERS = [
   "Форма",
   "Страница",
   "Заголовок страницы",
-  "Техника",
+  "Категория",
   "utm_source",
   "utm_medium",
   "utm_campaign",
@@ -66,7 +66,7 @@ export interface LeadCsvSource {
   referer: string | null;
   ip: string | null;
   userAgent: string | null;
-  equipmentType?: { name: string } | null;
+  category?: { title: string } | null;
 }
 
 /** Одна заявка → строка в порядке `LEAD_CSV_HEADERS`. */
@@ -82,7 +82,7 @@ export function leadToCsvRow(lead: LeadCsvSource): Array<string | number | null>
     lead.place,
     lead.pageUrl,
     lead.pageTitle,
-    lead.equipmentType?.name ?? null,
+    lead.category?.title ?? null,
     lead.utmSource,
     lead.utmMedium,
     lead.utmCampaign,

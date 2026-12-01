@@ -32,7 +32,7 @@ function goHome() {
       </p>
       <p style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap">
         <button type="button" class="button" @click="goHome">На главную</button>
-        <NuxtLink to="/katalog" class="button button--ghost">Каталог техники</NuxtLink>
+        <NuxtLink to="/catalog" class="button button--ghost">Каталог техники</NuxtLink>
       </p>
     </div>
   </div>

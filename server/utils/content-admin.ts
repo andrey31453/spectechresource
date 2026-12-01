@@ -12,10 +12,10 @@ import type { FieldError } from "#shared/schemas/errors";
 export interface AdminFaqDto {
   id: string;
   scope: FaqTarget["scope"];
-  equipmentTypeId: string | null;
-  serviceId: string | null;
-  equipmentTypeTitle: string | null;
-  serviceTitle: string | null;
+  categoryId: string | null;
+  pageId: string | null;
+  categoryTitle: string | null;
+  pageTitle: string | null;
   question: string;
   answer: string;
   sortOrder: number;
@@ -26,23 +26,23 @@ export interface AdminFaqDto {
 export function toAdminFaq(item: {
   id: string;
   scope: FaqTarget["scope"];
-  equipmentTypeId: string | null;
-  serviceId: string | null;
+  categoryId: string | null;
+  pageId: string | null;
   question: string;
   answer: string;
   sortOrder: number;
   isPublished: boolean;
   updatedAt: Date;
-  equipmentType?: { name: string } | null;
-  service?: { title: string } | null;
+  category?: { title: string } | null;
+  page?: { title: string } | null;
 }): AdminFaqDto {
   return {
     id: item.id,
     scope: item.scope,
-    equipmentTypeId: item.equipmentTypeId,
-    serviceId: item.serviceId,
-    equipmentTypeTitle: item.equipmentType?.name ?? null,
-    serviceTitle: item.service?.title ?? null,
+    categoryId: item.categoryId,
+    pageId: item.pageId,
+    categoryTitle: item.category?.title ?? null,
+    pageTitle: item.page?.title ?? null,
     question: item.question,
     answer: item.answer,
     sortOrder: item.sortOrder,
@@ -56,25 +56,55 @@ export function toAdminFaq(item: {
  * Проверяем до записи и отвечаем обычной ошибкой поля.
  */
 export async function findFaqTargetIssue(prisma: PrismaClient, target: FaqTarget): Promise<FieldError | null> {
-  if (target.scope === "TYPE" && target.equipmentTypeId) {
-    const exists = await prisma.equipmentType.findUnique({
-      where: { id: target.equipmentTypeId },
+  if (target.scope === "CATEGORY" && target.categoryId) {
+    const exists = await prisma.category.findUnique({
+      where: { id: target.categoryId },
       select: { id: true },
     });
 
-    if (!exists) return { field: "equipmentTypeId", message: "Такого вида техники нет" };
+    if (!exists) return { field: "categoryId", message: "Такой категории нет" };
   }
 
-  if (target.scope === "SERVICE" && target.serviceId) {
-    const exists = await prisma.service.findUnique({
-      where: { id: target.serviceId },
+  if (target.scope === "PAGE" && target.pageId) {
+    const exists = await prisma.page.findUnique({
+      where: { id: target.pageId },
       select: { id: true },
     });
 
-    if (!exists) return { field: "serviceId", message: "Такой услуги нет" };
+    if (!exists) return { field: "pageId", message: "Такой страницы нет" };
   }
 
   return null;
+}
+
+/** Справочник страниц для выбора привязки FAQ. */
+export interface AdminPageRefDto {
+  id: string;
+  title: string;
+  slug: string;
+}
+
+export function toAdminPageRef(page: { id: string; title: string; slug: string }): AdminPageRefDto {
+  return { id: page.id, title: page.title, slug: page.slug };
+}
+
+/** Справочник категорий для выбора привязки FAQ: подпись включает родителя. */
+export interface AdminCategoryOptionDto {
+  id: string;
+  title: string;
+  parentTitle: string | null;
+}
+
+export function toAdminCategoryOption(category: {
+  id: string;
+  title: string;
+  parent?: { title: string } | null;
+}): AdminCategoryOptionDto {
+  return {
+    id: category.id,
+    title: category.title,
+    parentTitle: category.parent?.title ?? null,
+  };
 }
 
 export interface AdminAdvantageDto {

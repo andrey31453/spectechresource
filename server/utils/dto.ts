@@ -1,6 +1,8 @@
 /**
  * DTO для публичного API: Prisma-модели → плоский JSON.
  * Decimal отдаём строкой (в JSON он и так станет строкой, но так контракт явный).
+ * Путь категории (`path`) — массив слагов от корня до самой категории: из него
+ * собирается вложенный адрес `/catalog/…`.
  */
 
 export type Decimalish = { toFixed(fractionDigits: number): string };
@@ -15,50 +17,72 @@ export function toCity(city: { slug: string; name: string; nameIn: string }) {
   return { slug: city.slug, name: city.name, nameIn: city.nameIn };
 }
 
-export function toTypeCard(type: {
-  slug: string;
-  name: string;
-  nameGenitive: string;
-  priceFrom: Decimalish | null;
-  priceUnit: PriceUnit;
-  gallery?: string[];
-}) {
+export function categoryHref(path: string[]): string {
+  return `/catalog${path.length ? `/${path.join("/")}` : ""}`;
+}
+
+export function toCategoryCard(
+  category: {
+    id: string;
+    parentId: string | null;
+    slug: string;
+    title: string;
+    nameGenitive: string | null;
+    priceFrom: Decimalish | null;
+    priceUnit: PriceUnit;
+    image: string | null;
+    gallery?: string[];
+    description?: string | null;
+    _count?: { children: number; products: number };
+  },
+  path: string[],
+) {
   return {
-    slug: type.slug,
-    name: type.name,
-    nameGenitive: type.nameGenitive,
-    priceFrom: money(type.priceFrom),
-    priceUnit: type.priceUnit,
-    image: type.gallery?.[0] ?? null,
+    id: category.id,
+    parentId: category.parentId,
+    slug: category.slug,
+    title: category.title,
+    nameGenitive: category.nameGenitive,
+    priceFrom: money(category.priceFrom),
+    priceUnit: category.priceUnit,
+    image: category.image ?? category.gallery?.[0] ?? null,
+    description: category.description ?? null,
+    childrenCount: category._count?.children ?? 0,
+    productsCount: category._count?.products ?? 0,
+    href: categoryHref(path),
   };
 }
 
-export function toHomeModel(model: {
-  slug: string;
-  id: string;
-  brand: string;
-  model: string;
-  shortDesc: string | null;
-  pricePerShift: Decimalish | null;
-  pricePerHour: Decimalish | null;
-  photos: string[];
-  specs: Array<{ name: string; value: string }>;
-  type: { slug: string; name: string; category: { slug: string } };
-}) {
+export function toProductCard(
+  product: {
+    id: string;
+    slug: string;
+    brand: string;
+    model: string;
+    shortDesc: string | null;
+    pricePerShift: Decimalish | null;
+    pricePerHour: Decimalish | null;
+    photos: string[];
+    specs: Array<{ name: string; value: string }>;
+    category?: { slug: string; title: string } | null;
+  },
+  categoryPath: string[],
+) {
   return {
-    id: model.id,
-    slug: model.slug,
-    categorySlug: model.type.category.slug,
-    typeSlug: model.type.slug,
-    typeName: model.type.name,
-    brand: model.brand,
-    model: model.model,
-    shortDesc: model.shortDesc,
-    pricePerShift: money(model.pricePerShift),
-    pricePerHour: money(model.pricePerHour),
-    photo: model.photos[0] ?? null,
-    photos: model.photos,
-    specs: model.specs.map((spec) => ({ name: spec.name, value: spec.value })),
+    id: product.id,
+    slug: product.slug,
+    categorySlug: product.category?.slug ?? null,
+    categoryPath: categoryPath.join("/"),
+    categoryTitle: product.category?.title ?? null,
+    brand: product.brand,
+    model: product.model,
+    shortDesc: product.shortDesc,
+    pricePerShift: money(product.pricePerShift),
+    pricePerHour: money(product.pricePerHour),
+    photo: product.photos[0] ?? null,
+    photos: product.photos,
+    specs: product.specs.map((spec) => ({ name: spec.name, value: spec.value })),
+    href: categoryHref([...categoryPath, product.slug]),
   };
 }
 

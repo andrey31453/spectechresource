@@ -76,7 +76,7 @@ async function retry() {
         <h1 class="admin-page__title">Заявка от {{ formatLeadDateTime(lead.createdAt) }}</h1>
         <p class="admin-page__lead">
           {{ lead.name }} · <a :href="`tel:${lead.phone}`">{{ lead.phone }}</a>
-          <template v-if="lead.equipmentTypeName"> · {{ lead.equipmentTypeName }}</template>
+          <template v-if="lead.categoryName"> · {{ lead.categoryName }}</template>
         </p>
       </div>
       <div class="admin-page__actions">
@@ -125,9 +125,9 @@ async function retry() {
           <dt class="lead-card__term">Форма</dt>
           <dd class="lead-card__value">{{ leadPlaceLabel(lead.place) }} <span class="muted">({{ lead.place }})</span></dd>
         </div>
-        <div v-if="lead.equipmentTypeName" class="lead-card__row">
+        <div v-if="lead.categoryName" class="lead-card__row">
           <dt class="lead-card__term">Техника</dt>
-          <dd class="lead-card__value">{{ lead.equipmentTypeName }}</dd>
+          <dd class="lead-card__value">{{ lead.categoryName }}</dd>
         </div>
         <div class="lead-card__row">
           <dt class="lead-card__term">Страница</dt>

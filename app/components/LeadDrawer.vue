@@ -72,12 +72,12 @@ onBeforeUnmount(() => {
           </div>
           <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full border border-cement-line text-2xl leading-none hover:border-ember-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-ink" aria-label="Закрыть форму" @click="close">×</button>
         </div>
-        <p v-if="context.equipmentLabel" class="mb-5 rounded-field bg-flame/15 px-3 py-2 text-sm font-semibold">Техника: {{ context.equipmentLabel }}</p>
+        <p v-if="context.categoryLabel" class="mb-5 rounded-field bg-flame/15 px-3 py-2 text-sm font-semibold">Техника: {{ context.categoryLabel }}</p>
         <LeadForm
-          :key="`${context.equipmentTypeSlug ?? ''}:${context.equipmentModelId ?? ''}`"
-          :place="context.equipmentTypeSlug || context.equipmentModelId ? 'equipment' : 'callback'"
-          :equipment-type-slug="context.equipmentTypeSlug"
-          :equipment-model-id="context.equipmentModelId"
+          :key="`${context.categorySlug ?? ''}:${context.productId ?? ''}`"
+          :place="context.categorySlug || context.productId ? 'equipment' : 'callback'"
+          :category-slug="context.categorySlug"
+          :product-id="context.productId"
           :source="context"
           :phone="phone"
           heading="Оставьте контакты"

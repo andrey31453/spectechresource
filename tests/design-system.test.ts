@@ -34,10 +34,10 @@ describe("shared design system", () => {
   it("owns the complete footer and its star styles independently of the homepage", () => {
     const footer = read("app/components/SiteFooter.vue");
     expect(footer.match(/<footer\b/g)).toHaveLength(1);
-    expect(footer).toContain('useFetch<HomeDto>("/api/home"');
+    expect(footer).toContain('useFetch<NavDto>("/api/nav"');
     expect(footer).toContain('content.value?.categories ?? []');
     expect(footer).toContain('content.value?.services ?? []');
-    expect(footer).toContain('<LeadForm place="callback" :equipment-types="equipmentTypes"');
+    expect(footer).toContain('<LeadForm place="callback" :categories="categoryOptions"');
     expect(footer).toContain('<style scoped>');
     expect(footer).toContain('--stars-far-field:');
     expect(footer).toContain('prefers-reduced-motion: reduce');
@@ -49,7 +49,6 @@ describe("shared design system", () => {
     const header = read("app/components/SiteHeader.vue");
     expect(header).toContain("lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]");
     expect(header).toContain("justify-self-center");
-    expect(header).not.toContain("Весь каталог");
     expect(header).not.toContain("Все услуги");
   });
   it("uses the same fixed 50/25/25 columns for every price table", () => {
@@ -68,15 +67,14 @@ describe("shared design system", () => {
     expect(landing).not.toMatch(/border-radius:[23]px/);
     expect(read("app/pages/stoimost.vue")).toContain("overflow-x-auto rounded-card border");
   });
-  it("keeps the interlocking logo in admin and experimental shells", () => {
+  it("keeps the interlocking logo in the admin shell", () => {
     const logo = read("app/components/SiteLogo.vue");
     expect(logo).toContain("M512 822L818 645");
     expect(logo).toContain("M206 499L308 440");
     expect(logo).toContain("translate(0 1024) scale(1 -1)");
-    for (const path of ["app/layouts/admin.vue", "app/pages/index5.vue", "app/pages/index6.vue"]) {
-      expect(read(path)).toContain("<SiteLogo");
-      expect(read(path)).not.toContain("M0 35.5");
-    }
+    const admin = read("app/layouts/admin.vue");
+    expect(admin).toContain("<SiteLogo");
+    expect(admin).not.toContain("M0 35.5");
   });
   it("uses the selected logo with an explicit preview marker in the public brand", () => {
     const brand = read("app/components/SiteBrand.vue");
@@ -111,16 +109,8 @@ describe("shared design system", () => {
     expect(layout).toMatch(/<SiteHeader[^>]*:categories="navCategories"/);
     const navigation = read("app/composables/useCatalogNavigation.ts");
     expect(navigation).toContain('"/api/catalog"');
-    expect(navigation).toContain("title: type.name");
+    expect(navigation).toContain("parentId === null");
     expect(navigation).not.toContain("/api/home");
-  });
-  it("keeps only the retained experimental routes", () => {
-    for (const index of [2, 3, 4]) {
-      expect(existsSync(new URL(`../app/pages/index${index}.vue`, import.meta.url))).toBe(false);
-    }
-    for (const index of [5, 6]) {
-      expect(read(`app/pages/index${index}.vue`)).toContain("noindex: true");
-    }
   });
   it("does not duplicate Tailwind utilities or global theme in landing CSS", () => {
     const css = read("public/landing/style.css");
@@ -129,17 +119,11 @@ describe("shared design system", () => {
     expect(css).toContain("body.landing-page");
     expect(read("app/assets/css/main.css")).not.toMatch(/body:not\(\.landing-page\) \.grid\s*\{/);
   });
-  it("keeps the desktop catalog filter sticky and scrollable within the viewport", () => {
-    const catalog = read("app/components/CatalogListing.vue");
-    expect(catalog).toContain("lg:sticky lg:top-24");
-    expect(catalog).toContain("lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto");
-  });
-  it("uses a wider shared card grid on type pages without a sidebar", () => {
-    const landing = read("app/components/EquipmentTypeLanding.vue");
-    expect(landing).toContain('<CatalogModelsGrid :models="models" wide :equipment-type-slug="typeSlug" :equipment-label="landing.type.name" />');
+  it("uses a wider shared card grid on category pages without a sidebar", () => {
+    const landing = read("app/components/CategoryLanding.vue");
+    expect(landing).toContain('<CatalogModelsGrid :products="category.products" wide');
     expect(landing).not.toContain("<aside");
     expect(read("app/components/CatalogModelsGrid.vue")).toContain("wide ? 'lg:grid-cols-3 xl:grid-cols-4' : 'xl:grid-cols-3'");
-    expect(read("app/pages/katalog/index.vue")).not.toContain(" wide");
   });
   it("offers contextual help and the shared lead form when models are unavailable", () => {
     const grid = read("app/components/CatalogModelsGrid.vue");
@@ -151,16 +135,7 @@ describe("shared design system", () => {
     expect(grid).toContain('role="status"');
     expect(grid).toContain("Нет техники в списке? Поможем решить вашу задачу");
     expect(grid).toContain("предложим возможные варианты решения");
-    expect(grid).toContain('<SiteButton href="#zayavka" :data-equipment-type-slug="equipmentTypeSlug" :data-equipment-label="equipmentLabel"');
+    expect(grid).toContain('<SiteButton href="#zayavka" :data-category-slug="categorySlug" :data-category-label="categoryLabel"');
     expect(grid).toContain("Обсудить задачу");
-    expect(read("app/components/CatalogListing.vue")).toContain(':equipment-type-slug="selectedType?.slug" :equipment-label="selectedType?.name"');
-  });
-  it("shares model specifications and compact shelf spacing", () => {
-    const shelf = read("app/components/HomeModelsSignatureSections.vue");
-    expect(shelf).toContain("mt-6 min-w-0 scroll-mt-24 md:mt-8");
-    expect(shelf).not.toContain("scroll-mt-24 pt-10");
-    expect(shelf).toContain("<ModelSpecs");
-    expect(read("app/components/EquipmentTypeLanding.vue")).toContain("<CatalogModelsGrid");
-    expect(read("app/components/CatalogModelsGrid.vue")).not.toContain("<ModelSpecs");
   });
 });

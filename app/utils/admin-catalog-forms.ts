@@ -1,11 +1,14 @@
 import type { PriceUnitName } from "#shared/schemas/catalog";
-import type { AdminCategoryDto, AdminModelDto, AdminSpecDto, AdminTypeDto } from "~/types/admin-catalog";
+import type { AdminCategoryDto, AdminProductDto } from "~/types/admin-catalog";
 
 /**
  * Состояние форм каталога ↔ тело админ-API.
  *
  * В форме всё строки (так работает `<input>`), сервер ждёт `null` вместо пустой строки
  * и массив вместо многострочного текста. Преобразования — здесь, чтобы страницы оставались тонкими.
+ *
+ * Категория самовложенная: `parentId` пустой строкой означает корень. Товар крепится к категории;
+ * неопубликованный может быть без неё.
  */
 
 const text = (value: string | null): string => value ?? "";
@@ -27,16 +30,28 @@ const emptyToNull = (value: string): string | null => {
   return trimmed === "" ? null : trimmed;
 };
 
-// ─────────────────────────────── Разделы ───────────────────────────────
+// ────────────────────────────── Категории ──────────────────────────────
 
 export interface CategoryForm {
-  description: string;
-  colorTheme: string;
+  parentId: string;
   slug: string;
   title: string;
+  nameGenitive: string;
   h1: string;
   shortDesc: string;
+  description: string;
+  descriptionTop: string;
+  worksPerformed: string;
+  colorTheme: string;
   image: string;
+  gallery: string[];
+  priceFrom: string;
+  priceUnit: PriceUnitName;
+  minOrder: string;
+  deliveryTerms: string;
+  deliveryPrice: string;
+  crewAvailable: boolean;
+  withoutCrewAvailable: boolean;
   seoTitle: string;
   seoDescription: string;
   seoText: string;
@@ -44,15 +59,27 @@ export interface CategoryForm {
   isPublished: boolean;
 }
 
-export function emptyCategoryForm(): CategoryForm {
+export function emptyCategoryForm(parentId = ""): CategoryForm {
   return {
-    description: "",
-    colorTheme: "WHITE",
+    parentId,
     slug: "",
     title: "",
+    nameGenitive: "",
     h1: "",
     shortDesc: "",
+    description: "",
+    descriptionTop: "",
+    worksPerformed: "",
+    colorTheme: "WHITE",
     image: "",
+    gallery: [],
+    priceFrom: "",
+    priceUnit: "SHIFT",
+    minOrder: "",
+    deliveryTerms: "",
+    deliveryPrice: "",
+    crewAvailable: true,
+    withoutCrewAvailable: false,
     seoTitle: "",
     seoDescription: "",
     seoText: "",
@@ -63,13 +90,25 @@ export function emptyCategoryForm(): CategoryForm {
 
 export function categoryFormFrom(category: AdminCategoryDto): CategoryForm {
   return {
-    description: text(category.description),
-    colorTheme: category.colorTheme,
+    parentId: text(category.parentId),
     slug: category.slug,
     title: category.title,
+    nameGenitive: text(category.nameGenitive),
     h1: text(category.h1),
     shortDesc: text(category.shortDesc),
+    description: text(category.description),
+    descriptionTop: text(category.descriptionTop),
+    worksPerformed: text(category.worksPerformed),
+    colorTheme: category.colorTheme,
     image: text(category.image),
+    gallery: [...category.gallery],
+    priceFrom: priceInput(category.priceFrom),
+    priceUnit: category.priceUnit,
+    minOrder: text(category.minOrder),
+    deliveryTerms: text(category.deliveryTerms),
+    deliveryPrice: priceInput(category.deliveryPrice),
+    crewAvailable: category.crewAvailable,
+    withoutCrewAvailable: category.withoutCrewAvailable,
     seoTitle: text(category.seoTitle),
     seoDescription: text(category.seoDescription),
     seoText: text(category.seoText),
@@ -81,100 +120,18 @@ export function categoryFormFrom(category: AdminCategoryDto): CategoryForm {
 /** Тело запроса: пустые необязательные поля уходят как `null`, числа — числами. */
 export function categoryFormBody(form: CategoryForm) {
   return {
-    description: emptyToNull(form.description),
-    colorTheme: form.colorTheme,
+    parentId: emptyToNull(form.parentId),
     slug: form.slug.trim(),
     title: form.title.trim(),
+    nameGenitive: emptyToNull(form.nameGenitive),
     h1: emptyToNull(form.h1),
     shortDesc: emptyToNull(form.shortDesc),
+    description: emptyToNull(form.description),
+    descriptionTop: emptyToNull(form.descriptionTop),
+    worksPerformed: emptyToNull(form.worksPerformed),
+    colorTheme: form.colorTheme,
     image: emptyToNull(form.image),
-    seoTitle: emptyToNull(form.seoTitle),
-    seoDescription: emptyToNull(form.seoDescription),
-    seoText: emptyToNull(form.seoText),
-    sortOrder: Number(form.sortOrder) || 0,
-    isPublished: form.isPublished,
-  };
-}
-
-
-// ────────────────────────────── Виды техники ──────────────────────────────
-
-export interface TypeForm {
-  categoryId: string;
-  slug: string;
-  name: string;
-  nameGenitive: string;
-  priceFrom: string;
-  priceUnit: PriceUnitName;
-  minOrder: string;
-  deliveryTerms: string;
-  deliveryPrice: string;
-  crewAvailable: boolean;
-  withoutCrewAvailable: boolean;
-  descriptionTop: string;
-  worksPerformed: string;
-  gallery: string[];
-  seoTitle: string;
-  seoDescription: string;
-  seoText: string;
-  sortOrder: number;
-  isPublished: boolean;
-}
-
-export function emptyTypeForm(categoryId = ""): TypeForm {
-  return {
-    categoryId,
-    slug: "",
-    name: "",
-    nameGenitive: "",
-    priceFrom: "",
-    priceUnit: "SHIFT",
-    minOrder: "",
-    deliveryTerms: "",
-    deliveryPrice: "",
-    crewAvailable: true,
-    withoutCrewAvailable: false,
-    descriptionTop: "",
-    worksPerformed: "",
-    gallery: [],
-    seoTitle: "",
-    seoDescription: "",
-    seoText: "",
-    sortOrder: 10,
-    isPublished: true,
-  };
-}
-
-export function typeFormFrom(type: AdminTypeDto): TypeForm {
-  return {
-    categoryId: type.categoryId,
-    slug: type.slug,
-    name: type.name,
-    nameGenitive: type.nameGenitive,
-    priceFrom: priceInput(type.priceFrom),
-    priceUnit: type.priceUnit,
-    minOrder: text(type.minOrder),
-    deliveryTerms: text(type.deliveryTerms),
-    deliveryPrice: priceInput(type.deliveryPrice),
-    crewAvailable: type.crewAvailable,
-    withoutCrewAvailable: type.withoutCrewAvailable,
-    descriptionTop: text(type.descriptionTop),
-    worksPerformed: text(type.worksPerformed),
-    gallery: [...type.gallery],
-    seoTitle: text(type.seoTitle),
-    seoDescription: text(type.seoDescription),
-    seoText: text(type.seoText),
-    sortOrder: type.sortOrder,
-    isPublished: type.isPublished,
-  };
-}
-
-export function typeFormBody(form: TypeForm) {
-  return {
-    categoryId: form.categoryId,
-    slug: form.slug.trim(),
-    name: form.name.trim(),
-    nameGenitive: form.nameGenitive.trim(),
+    gallery: cleanUrls(form.gallery),
     priceFrom: emptyToNull(form.priceFrom),
     priceUnit: form.priceUnit,
     minOrder: emptyToNull(form.minOrder),
@@ -182,9 +139,6 @@ export function typeFormBody(form: TypeForm) {
     deliveryPrice: emptyToNull(form.deliveryPrice),
     crewAvailable: form.crewAvailable,
     withoutCrewAvailable: form.withoutCrewAvailable,
-    descriptionTop: emptyToNull(form.descriptionTop),
-    worksPerformed: emptyToNull(form.worksPerformed),
-    gallery: cleanUrls(form.gallery),
     seoTitle: emptyToNull(form.seoTitle),
     seoDescription: emptyToNull(form.seoDescription),
     seoText: emptyToNull(form.seoText),
@@ -193,11 +147,15 @@ export function typeFormBody(form: TypeForm) {
   };
 }
 
+// ──────────────────────────────── Товары ────────────────────────────────
 
-// ──────────────────────────────── Модели ────────────────────────────────
+export interface ProductSpecForm {
+  name: string;
+  value: string;
+}
 
-export interface ModelForm {
-  typeId: string | null;
+export interface ProductForm {
+  categoryId: string | null;
   slug: string;
   brand: string;
   model: string;
@@ -207,12 +165,12 @@ export interface ModelForm {
   photos: string[];
   isPublished: boolean;
   sortOrder: number;
-  specs: AdminSpecDto[];
+  specs: ProductSpecForm[];
 }
 
-export function emptyModelForm(): ModelForm {
+export function emptyProductForm(categoryId: string | null = null): ProductForm {
   return {
-    typeId: null,
+    categoryId,
     slug: "",
     brand: "",
     model: "",
@@ -226,24 +184,24 @@ export function emptyModelForm(): ModelForm {
   };
 }
 
-export function modelFormFrom(model: AdminModelDto): ModelForm {
+export function productFormFrom(product: AdminProductDto): ProductForm {
   return {
-    typeId: model.typeId,
-    slug: model.slug,
-    brand: model.brand,
-    model: model.model,
-    shortDesc: text(model.shortDesc),
-    pricePerShift: priceInput(model.pricePerShift),
-    pricePerHour: priceInput(model.pricePerHour),
-    photos: [...model.photos],
-    isPublished: model.isPublished,
-    sortOrder: model.sortOrder,
-    specs: model.specs.length ? model.specs.map((spec) => ({ ...spec })) : [{ name: "", value: "" }],
+    categoryId: product.categoryId,
+    slug: product.slug,
+    brand: product.brand,
+    model: product.model,
+    shortDesc: text(product.shortDesc),
+    pricePerShift: priceInput(product.pricePerShift),
+    pricePerHour: priceInput(product.pricePerHour),
+    photos: [...product.photos],
+    isPublished: product.isPublished,
+    sortOrder: product.sortOrder,
+    specs: product.specs.length ? product.specs.map((spec) => ({ ...spec })) : [{ name: "", value: "" }],
   };
 }
 
 /** Пустые строки характеристик отбрасываем: незаполненная строка — «ещё не вписали», а не ошибка. */
-export function modelFormBody(form: ModelForm) {
+export function productFormBody(form: ProductForm) {
   return {
     ...(form.slug.trim() ? { slug: form.slug.trim() } : {}),
     brand: form.brand.trim(),
@@ -253,7 +211,7 @@ export function modelFormBody(form: ModelForm) {
     pricePerHour: emptyToNull(form.pricePerHour),
     photos: cleanUrls(form.photos),
     isPublished: form.isPublished,
-    typeId: form.typeId,
+    categoryId: form.categoryId,
     sortOrder: Number(form.sortOrder) || 0,
     specs: form.specs
       .map((spec) => ({ name: spec.name.trim(), value: spec.value.trim() }))

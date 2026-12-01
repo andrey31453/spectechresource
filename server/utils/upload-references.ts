@@ -10,27 +10,29 @@ import { uploadPathFromUrl, uploadGroupPaths, uploadUrlFromPath } from "#shared/
  */
 
 export interface UploadReferences {
-  categories: Array<{ title: string; image: string | null }>;
-  services: Array<{ title: string; image: string | null }>;
-  types: Array<{ name: string; gallery: string[] }>;
-  models: Array<{ brand: string; model: string; photos: string[] }>;
+  banners?: Array<{ title: string; image: string; markerImage: string | null }>;
+  categories: Array<{ title: string; image: string | null; gallery: string[] }>;
+  products: Array<{ brand: string; model: string; photos: string[] }>;
+  pages: Array<{ title: string; image: string | null }>;
 }
 
 /** Все адреса, на которые ссылается БД. */
 export function referencedUploadUrls(references: UploadReferences): Set<string> {
   const urls = new Set<string>();
+  for (const banner of references.banners ?? []) {
+    urls.add(banner.image.trim());
+    if (banner.markerImage) urls.add(banner.markerImage.trim());
+  }
 
   for (const category of references.categories) {
     if (category.image) urls.add(category.image.trim());
+    for (const url of category.gallery) urls.add(url.trim());
   }
-  for (const service of references.services) {
-    if (service.image) urls.add(service.image.trim());
+  for (const product of references.products) {
+    for (const url of product.photos) urls.add(url.trim());
   }
-  for (const type of references.types) {
-    for (const url of type.gallery) urls.add(url.trim());
-  }
-  for (const model of references.models) {
-    for (const url of model.photos) urls.add(url.trim());
+  for (const page of references.pages) {
+    if (page.image) urls.add(page.image.trim());
   }
 
   urls.delete("");
@@ -41,20 +43,22 @@ export function referencedUploadUrls(references: UploadReferences): Set<string> 
 export function uploadUsages(references: UploadReferences, url: string): string[] {
   const target = url.trim();
   const usages: string[] = [];
+  for (const banner of references.banners ?? []) {
+    if (banner.image.trim() === target || banner.markerImage?.trim() === target) usages.push(`баннер «${banner.title}»`);
+  }
 
   for (const category of references.categories) {
-    if (category.image?.trim() === target) usages.push(`раздел «${category.title}»`);
-  }
-  for (const service of references.services) {
-    if (service.image?.trim() === target) usages.push(`услуга «${service.title}»`);
-  }
-  for (const type of references.types) {
-    if (type.gallery.some((item) => item.trim() === target)) usages.push(`вид техники «${type.name}»`);
-  }
-  for (const model of references.models) {
-    if (model.photos.some((item) => item.trim() === target)) {
-      usages.push(`модель «${model.brand} ${model.model}»`);
+    if (category.image?.trim() === target || category.gallery.some((item) => item.trim() === target)) {
+      usages.push(`категория «${category.title}»`);
     }
+  }
+  for (const product of references.products) {
+    if (product.photos.some((item) => item.trim() === target)) {
+      usages.push(`товар «${product.brand} ${product.model}»`);
+    }
+  }
+  for (const page of references.pages) {
+    if (page.image?.trim() === target) usages.push(`страница «${page.title}»`);
   }
 
   return usages;
@@ -82,17 +86,17 @@ export async function loadUploadReferences(
 ): Promise<UploadReferences> {
   const url = options.imageUrl?.trim();
   const imageWhere = url ? { image: url } : {};
-  const galleryWhere = url ? { gallery: { has: url } } : {};
+  const categoriesWhere = url ? { OR: [{ image: url }, { gallery: { has: url } }] } : {};
   const photosWhere = url ? { photos: { has: url } } : {};
 
-  const [categories, services, types, models] = await Promise.all([
-    prisma.category.findMany({ where: imageWhere, select: { title: true, image: true } }),
-    prisma.service.findMany({ where: imageWhere, select: { title: true, image: true } }),
-    prisma.equipmentType.findMany({ where: galleryWhere, select: { name: true, gallery: true } }),
-    prisma.equipmentModel.findMany({ where: photosWhere, select: { brand: true, model: true, photos: true } }),
+  const [categories, products, pages, banners] = await Promise.all([
+    prisma.category.findMany({ where: categoriesWhere, select: { title: true, image: true, gallery: true } }),
+    prisma.product.findMany({ where: photosWhere, select: { brand: true, model: true, photos: true } }),
+    prisma.page.findMany({ where: imageWhere, select: { title: true, image: true } }),
+    prisma.banner.findMany({ where: url ? { OR: [{ image: url }, { markerImage: url }] } : {}, select: { title: true, image: true, markerImage: true } }),
   ]);
 
-  return { categories, services, types, models };
+  return { categories, products, pages, banners };
 }
 
 /** Где используется файл: пустой массив — «сирота», удалять можно. */
@@ -102,4 +106,3 @@ export async function findUploadUsages(prisma: PrismaClient, url: string): Promi
   const usages = await Promise.all(urls.map(async (item) => uploadUsages(await loadUploadReferences(prisma, { imageUrl: item }), item)));
   return [...new Set(usages.flat())];
 }
-

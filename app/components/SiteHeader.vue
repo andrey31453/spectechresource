@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { SiteDto } from "~/types/catalog";
+import type { CategoryCardDto, ServiceCardDto, SiteDto } from "~/types/catalog";
 
 withDefaults(defineProps<{
   site: SiteDto;
-  categories: Array<{ slug: string; title: string }>;
-  services?: Array<{ slug: string; title: string }>;
+  categories: CategoryCardDto[];
+  services?: ServiceCardDto[];
   fixed?: boolean;
   active?: boolean;
 }>(), { services: () => [], fixed: false, active: true });
@@ -48,8 +48,8 @@ onBeforeUnmount(() => {
   document.removeEventListener("click", closeMenusOutside);
   document.removeEventListener("keydown", closeMenusOnEscape);
 });
-const isActive = (path: string) => path === "/arenda-"
-  ? route.path.startsWith("/arenda-")
+const isActive = (path: string) => path === "/catalog"
+  ? route.path === "/catalog" || route.path.startsWith("/catalog/")
   : route.path === path || (path !== "/" && route.path.startsWith(`${path}/`));
 </script>
 
@@ -64,15 +64,16 @@ const isActive = (path: string) => path === "/arenda-"
       <SiteBrand />
       <nav class="hidden items-center justify-self-center gap-[18px] lg:flex" aria-label="Основное меню">
         <details class="group relative" @click="handleMenuClick">
-          <summary :class="['flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold hover:text-flame2 [&::-webkit-details-marker]:hidden', isActive('/arenda-') || isActive('/katalog') ? 'text-flame2' : 'text-snow']">Каталог техники <SiteIcon name="chevron" class="size-3 transition-transform group-open:rotate-180" /></summary>
+          <summary :class="['flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold hover:text-flame2 [&::-webkit-details-marker]:hidden', isActive('/catalog') ? 'text-flame2' : 'text-snow']">Каталог техники <SiteIcon name="chevron" class="size-3 transition-transform group-open:rotate-180" /></summary>
           <div class="absolute left-0 top-full max-h-[70dvh] w-80 overflow-auto rounded-card border border-line-dark bg-night p-2">
-            <NuxtLink v-for="category in categories" :key="category.slug" :to="typePath(category.slug)" :class="[menuLink, isActive(typePath(category.slug)) ? 'bg-panel text-flame2!' : '']">{{ category.title }}</NuxtLink>
+            <NuxtLink to="/catalog" :class="[menuLink, isActive('/catalog') && route.path === '/catalog' ? 'bg-panel text-flame2!' : '']">Весь каталог</NuxtLink>
+            <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? 'bg-panel text-flame2!' : '']">{{ category.title }}</NuxtLink>
           </div>
         </details>
         <details class="group relative" @click="handleMenuClick">
-          <summary :class="['flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden', isActive('/uslugi') ? 'text-flame2' : 'text-snow']">Услуги <SiteIcon name="chevron" class="size-3 transition-transform group-open:rotate-180" /></summary>
+          <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-snow [&::-webkit-details-marker]:hidden hover:text-flame2">Услуги <SiteIcon name="chevron" class="size-3 transition-transform group-open:rotate-180" /></summary>
           <div class="absolute left-0 top-full max-h-[70dvh] w-72 overflow-auto rounded-card border border-line-dark bg-night p-2">
-            <NuxtLink v-for="service in services" :key="service.slug" :to="servicePath(service.slug)" :class="[menuLink, isActive(servicePath(service.slug)) ? 'bg-panel text-flame2!' : '']">{{ service.title }}</NuxtLink>
+            <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="[menuLink, isActive(service.href) ? 'bg-panel text-flame2!' : '']">{{ service.title }}</NuxtLink>
           </div>
         </details>
         <NuxtLink to="/stoimost" :class="[menuLink, 'px-0!', isActive('/stoimost') ? 'bg-panel text-flame2!' : '']">Стоимость</NuxtLink>
@@ -83,9 +84,9 @@ const isActive = (path: string) => path === "/arenda-"
         <details class="group lg:hidden" @click="handleMenuClick">
           <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-bold [&::-webkit-details-marker]:hidden">Меню <SiteIcon name="chevron" class="size-3 group-open:rotate-180" /></summary>
           <nav class="absolute inset-x-0 top-full max-h-[75dvh] overflow-auto border-y border-line-dark bg-night px-5 py-3" aria-label="Мобильное меню">
-            <NuxtLink to="/katalog" :class="[menuLink, isActive('/katalog') ? 'bg-panel text-flame2!' : '']">Каталог техники</NuxtLink>
-            <NuxtLink v-for="category in categories" :key="category.slug" :to="typePath(category.slug)" :class="[menuLink, isActive(typePath(category.slug)) ? 'bg-panel text-flame2!' : '']">{{ category.title }}</NuxtLink>
-            <NuxtLink to="/uslugi" :class="[menuLink, isActive('/uslugi') ? 'text-flame2' : '']">Услуги</NuxtLink>
+            <NuxtLink to="/catalog" :class="[menuLink, isActive('/catalog') ? 'bg-panel text-flame2!' : '']">Каталог техники</NuxtLink>
+            <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? 'bg-panel text-flame2!' : '']">{{ category.title }}</NuxtLink>
+            <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="[menuLink, isActive(service.href) ? 'bg-panel text-flame2!' : '']">{{ service.title }}</NuxtLink>
             <NuxtLink to="/stoimost" :class="[menuLink, isActive('/stoimost') ? 'text-flame2' : '']">Стоимость</NuxtLink>
             <NuxtLink to="/#smena" :class="menuLink">Условия аренды</NuxtLink>
             <NuxtLink to="/kontakty" :class="[menuLink, isActive('/kontakty') ? 'text-flame2' : '']">Контакты</NuxtLink>

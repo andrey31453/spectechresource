@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { AdminSpecDto } from "~/types/admin-catalog";
+import type { ProductSpecForm } from "~/utils/admin-catalog-forms";
 
-/** Редактор характеристик модели: строки «название → значение», порядок важен для таблицы на сайте. */
-const specs = defineModel<AdminSpecDto[]>({ required: true });
+/** Редактор характеристик товара: строки «название → значение», порядок важен для таблицы на сайте. */
+const specs = defineModel<ProductSpecForm[]>({ required: true });
 
 function addRow() {
   specs.value = [...specs.value, { name: "", value: "" }];

@@ -15,13 +15,13 @@ export interface LeadRequestContext {
 }
 
 export interface LeadRefs {
-  equipmentModelId?: string | null;
-  equipmentTypeId?: string | null;
-  equipmentTypeName?: string | null;
+  categoryId?: string | null;
+  productId?: string | null;
+  categoryName?: string | null;
 }
 
 export interface LeadCreateData {
-  equipmentModelId?: string | null;
+  productId?: string | null;
   requestId: string;
   name: string;
   phone: string;
@@ -38,7 +38,7 @@ export interface LeadCreateData {
   utmCampaign: string | null;
   utmContent: string | null;
   utmTerm: string | null;
-  equipmentTypeId: string | null;
+  categoryId: string | null;
   consentAt: Date;
   consentVersion: string;
   ip: string | null;
@@ -67,8 +67,8 @@ export function buildLeadCreateData(
     utmCampaign: input.utmCampaign,
     utmContent: input.utmContent,
     utmTerm: input.utmTerm,
-    equipmentTypeId: refs.equipmentTypeId ?? null,
-    ...(refs.equipmentModelId ? { equipmentModelId: refs.equipmentModelId } : {}),
+    categoryId: refs.categoryId ?? null,
+    ...(refs.productId ? { productId: refs.productId } : {}),
     consentAt: context.now ?? new Date(),
     consentVersion: context.consentVersion,
     ip: context.ip,
@@ -77,7 +77,7 @@ export function buildLeadCreateData(
 }
 
 /** Запись из БД → данные для CRM. */
-export function toCrmLead(data: LeadCreateData, equipmentTypeName: string | null = null): CrmLead {
+export function toCrmLead(data: LeadCreateData, categoryName: string | null = null): CrmLead {
   return {
     name: data.name,
     phone: data.phone,
@@ -93,7 +93,7 @@ export function toCrmLead(data: LeadCreateData, equipmentTypeName: string | null
     utmCampaign: data.utmCampaign,
     utmContent: data.utmContent,
     utmTerm: data.utmTerm,
-    equipmentTypeName,
+    categoryName,
     createdAt: data.consentAt,
   };
 }
@@ -114,7 +114,7 @@ export interface LeadRecordSource {
   utmContent: string | null;
   utmTerm: string | null;
   createdAt: Date;
-  equipmentType?: { name: string } | null;
+  category?: { title: string } | null;
 }
 
 /** Запись `Lead` из БД → данные для CRM (для задачи досылки). */
@@ -134,7 +134,7 @@ export function crmLeadFromRecord(record: LeadRecordSource): CrmLead {
     utmCampaign: record.utmCampaign,
     utmContent: record.utmContent,
     utmTerm: record.utmTerm,
-    equipmentTypeName: record.equipmentType?.name ?? null,
+    categoryName: record.category?.title ?? null,
     createdAt: record.createdAt,
   };
 }

@@ -45,7 +45,7 @@ const counts = computed<Record<TabKey, number>>(() => ({
       <div>
         <h1 class="admin-page__title">Контент</h1>
         <p class="admin-page__lead">
-          Блоки главной и вопросы для страниц видов и услуг. Публичные страницы читают
+          Блоки главной и вопросы для страниц категорий и обычных страниц. Публичные страницы читают
           PostgreSQL на каждый запрос — сохранение видно на сайте сразу.
         </p>
       </div>
@@ -70,8 +70,8 @@ const counts = computed<Record<TabKey, number>>(() => ({
       <AdminFaqSection
         v-if="tab === 'faq'"
         :items="content.faq"
-        :services="content.services"
-        :types="content.types"
+        :categories="content.categories"
+        :pages="content.pages"
         @saved="refresh"
       />
       <AdminAdvantagesSection

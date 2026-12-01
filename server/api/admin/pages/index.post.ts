@@ -2,22 +2,27 @@ import { PageCreateSchema } from "#shared/schemas/admin-pages";
 import { requireAdmin } from "../../../utils/admin-guard";
 import { readValidBody, throwConflict } from "../../../utils/admin-request";
 import { toAdminPage } from "../../../utils/pages-admin";
+import { validatePageCategories } from "../../../utils/page-equipment";
 import { isUniqueViolation } from "../../../utils/leads";
 
-/** Новая статическая страница: корневой адрес `/{slug}` должен быть свободен. */
+/** Новая страница: корневой адрес `/{slug}` должен быть свободен. */
 export default defineEventHandler(async (event) => {
   requireAdmin(event);
   const input = await readValidBody(event, PageCreateSchema);
+  const prisma = usePrisma();
+  const { categoryIds, ...fields } = input;
+
+  await validatePageCategories(prisma, categoryIds);
 
   try {
-    const page = await usePrisma().page.create({
+    const page = await prisma.page.create({
       data: {
-        slug: input.slug,
-        title: input.title,
-        content: input.content,
-        seoTitle: input.seoTitle ?? null,
-        seoDescription: input.seoDescription ?? null,
-        isPublished: input.isPublished ?? true,
+        ...fields,
+        categories: { connect: (categoryIds ?? []).map((id) => ({ id })) },
+      },
+      include: {
+        categories: { select: { id: true } },
+        _count: { select: { faq: true } },
       },
     });
 

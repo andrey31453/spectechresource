@@ -25,9 +25,8 @@ const row: LeadDetailRow = {
   sentAt: null,
   crmLeadId: null,
   errorText: "HTTP 502",
-  equipmentType: { name: "Гусеничные экскаваторы" },
-  comment: "Нужен экскаватор",
-  referer: "https://yandex.ru/",
+  category: { title: "Гусеничные экскаваторы" },
+  comment: "Нужен экскаватор",  referer: "https://yandex.ru/",
   utmSource: "yandex",
   utmMedium: null,
   utmCampaign: null,
@@ -53,7 +52,7 @@ describe("toAdminLeadListItem", () => {
       place: "equipment",
       pageUrl: "https://spectech.example/katalog",
       pageTitle: "Каталог",
-      equipmentTypeName: "Гусеничные экскаваторы",
+      categoryName: "Гусеничные экскаваторы",
       status: "FAILED",
       attempts: 3,
       createdAt: "2026-11-16T08:05:00.000Z",
@@ -64,11 +63,11 @@ describe("toAdminLeadListItem", () => {
     expect("comment" in item).toBe(false);
   });
 
-  it("без техники и e-mail отдаёт null, а не undefined", () => {
-    const item = toAdminLeadListItem({ ...row, email: null, equipmentType: null } satisfies LeadListRow);
+  it("без категории и e-mail отдаёт null, а не undefined", () => {
+    const item = toAdminLeadListItem({ ...row, email: null, category: null } satisfies LeadListRow);
 
     expect(item.email).toBeNull();
-    expect(item.equipmentTypeName).toBeNull();
+    expect(item.categoryName).toBeNull();
   });
 });
 

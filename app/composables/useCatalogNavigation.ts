@@ -1,15 +1,12 @@
-import type { CatalogTypeDto } from "~/types/catalog";
+import type { CategoryCardDto } from "~/types/catalog";
 
-/** Общий список видов для верхнего меню на главной и внутренних страницах. */
+/** Корневые категории каталога для верхнего меню на главной и внутренних страницах. */
 export async function useCatalogNavigation() {
-  const { data } = await useAsyncData<CatalogTypeDto[]>(
+  const { data } = await useAsyncData<CategoryCardDto[]>(
     "nav-categories",
-    () => $fetch<CatalogTypeDto[]>("/api/catalog"),
+    () => $fetch<CategoryCardDto[]>("/api/catalog"),
     { deep: false },
   );
 
-  return computed(() => (data.value ?? []).map((type) => ({
-    slug: type.slug,
-    title: type.name,
-  })));
+  return computed(() => (data.value ?? []).filter((category) => category.parentId === null));
 }

@@ -15,7 +15,7 @@ const lead: CrmLead = {
   utmCampaign: null,
   utmContent: null,
   utmTerm: null,
-  equipmentTypeName: "Гусеничные экскаваторы",
+  categoryName: "Гусеничные экскаваторы",
   createdAt: new Date("2026-11-15T10:00:00.000Z"),
 };
 
@@ -50,20 +50,20 @@ describe("mapLeadToBitrix", () => {
     expect(params.REGISTER_SONET_EVENT).toBe("Y");
   });
 
-  it("в комментарий попадают страница, форма и техника", () => {
+  it("в комментарий попадают страница, форма и категория", () => {
     const comments = String(mapLeadToBitrix(lead).fields.COMMENTS);
 
     expect(comments).toContain("Нужен экскаватор на 3 дня");
     expect(comments).toContain("Форма: equipment");
     expect(comments).toContain("https://spectech.example/arenda-gusenichnogo-ekskavatora");
-    expect(comments).toContain("Техника: Гусеничные экскаваторы");
+    expect(comments).toContain("Категория: Гусеничные экскаваторы");
   });
 
-  it("без e-mail, техники и UTM не создаёт пустых полей", () => {
+  it("без e-mail, категории и UTM не создаёт пустых полей", () => {
     const { fields } = mapLeadToBitrix({
       ...lead,
       email: null,
-      equipmentTypeName: null,
+      categoryName: null,
       utmSource: null,
       utmMedium: null,
     });

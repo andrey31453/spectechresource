@@ -17,11 +17,11 @@ import {
 
 const faqDto: AdminFaqDto = {
   id: "faq-1",
-  scope: "SERVICE",
-  equipmentTypeId: null,
-  serviceId: "service-1",
-  equipmentTypeTitle: null,
-  serviceTitle: "Вывоз грунта",
+  scope: "PAGE",
+  categoryId: null,
+  pageId: "page-1",
+  categoryTitle: null,
+  pageTitle: "Вывоз грунта",
   question: "Сколько стоит вывоз?",
   answer: "Зависит от объёма.",
   sortOrder: 20,
@@ -60,9 +60,9 @@ describe("форма FAQ", () => {
   it("null-привязки превращаются в пустые строки", () => {
     const form = faqFormFrom(faqDto);
 
-    expect(form.equipmentTypeId).toBe("");
-    expect(form.serviceId).toBe("service-1");
-    expect(form.scope).toBe("SERVICE");
+    expect(form.categoryId).toBe("");
+    expect(form.pageId).toBe("page-1");
+    expect(form.scope).toBe("PAGE");
     expect(form.isPublished).toBe(false);
   });
 
@@ -79,16 +79,16 @@ describe("форма FAQ", () => {
     const global = faqFormBody({
       ...emptyFaqForm(),
       scope: "GLOBAL",
-      equipmentTypeId: "type-1",
-      serviceId: "service-1",
+      categoryId: "cat-1",
+      pageId: "page-1",
       question: "  Вопрос  ",
       answer: "  Ответ  ",
     });
 
     expect(global).toEqual({
       scope: "GLOBAL",
-      equipmentTypeId: null,
-      serviceId: null,
+      categoryId: null,
+      pageId: null,
       question: "Вопрос",
       answer: "Ответ",
       sortOrder: 10,
@@ -96,17 +96,17 @@ describe("форма FAQ", () => {
     });
   });
 
-  it("для вида и услуги отправляет выбранную привязку", () => {
-    const type = faqFormBody({ ...emptyFaqForm(), scope: "TYPE", equipmentTypeId: " type-1 " });
-    expect(type.equipmentTypeId).toBe("type-1");
-    expect(type.serviceId).toBeNull();
+  it("для категории и страницы отправляет выбранную привязку", () => {
+    const category = faqFormBody({ ...emptyFaqForm(), scope: "CATEGORY", categoryId: " cat-1 " });
+    expect(category.categoryId).toBe("cat-1");
+    expect(category.pageId).toBeNull();
 
-    const service = faqFormBody({ ...emptyFaqForm(), scope: "SERVICE", serviceId: "service-1" });
-    expect(service.serviceId).toBe("service-1");
-    expect(service.equipmentTypeId).toBeNull();
+    const page = faqFormBody({ ...emptyFaqForm(), scope: "PAGE", pageId: "page-1" });
+    expect(page.pageId).toBe("page-1");
+    expect(page.categoryId).toBeNull();
 
-    const empty = faqFormBody({ ...emptyFaqForm(), scope: "SERVICE", serviceId: "   " });
-    expect(empty.serviceId).toBeNull();
+    const empty = faqFormBody({ ...emptyFaqForm(), scope: "PAGE", pageId: "   " });
+    expect(empty.pageId).toBeNull();
   });
 });
 

@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
 
   const lead = await usePrisma().lead.findUnique({
     where: { id },
-    include: { equipmentType: { select: { name: true } } },
+    include: { category: { select: { title: true } } },
   });
 
   if (!lead) throwNotFound("Заявка не найдена");

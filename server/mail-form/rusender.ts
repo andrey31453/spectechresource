@@ -26,7 +26,7 @@ export function buildMailPayload(lead: CrmLead, config: Pick<MailConfig, "from" 
     `Телефон: ${lead.phone || "Не указан"}`,
     `Email: ${lead.email || "Не указан"}`,
     `Комментарий: ${lead.comment || "—"}`,
-    `Техника: ${lead.equipmentTypeName || "—"}`,
+    `Категория: ${lead.categoryName || "—"}`,
     `Форма: ${lead.place}`,
     `Источник: ${lead.sourceLabel || "—"}`,
     `Кнопка: ${lead.sourceButton || "—"}`,

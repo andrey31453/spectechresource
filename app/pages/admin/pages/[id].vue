@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { AdminCategoryListItemDto } from "~/types/admin-catalog";
 import type { AdminPageDto } from "~/types/admin-pages";
 
 definePageMeta({ layout: "admin" });
@@ -12,12 +13,18 @@ const route = useRoute();
 const id = String(route.params.id ?? "");
 const requestFetch = useRequestFetch();
 
-const { data, error, refresh } = await useAsyncData(`admin-page-${id}`, () =>
-  requestFetch<{ page: AdminPageDto }>(`/api/admin/pages/${id}`),
-);
+const { data, error, refresh } = await useAsyncData(`admin-page-${id}`, async () => {
+  const [page, categories] = await Promise.all([
+    requestFetch<{ page: AdminPageDto }>(`/api/admin/pages/${id}`),
+    requestFetch<{ categories: AdminCategoryListItemDto[] }>("/api/admin/catalog/categories"),
+  ]);
+
+  return { page: page.page, categories: categories.categories };
+});
 throwIfError(error.value);
 
 const page = computed(() => data.value?.page ?? null);
+const categories = computed(() => data.value?.categories ?? []);
 const notice = ref<string | null>(null);
 
 const dateTime = (iso: string) =>
@@ -58,6 +65,6 @@ async function onRemoved() {
 
     <p v-if="notice" class="admin-notice">{{ notice }}</p>
 
-    <AdminPageForm mode="edit" :page="page" @saved="onSaved" @removed="onRemoved" />
+    <AdminPageForm mode="edit" :page="page" :categories="categories" @saved="onSaved" @removed="onRemoved" />
   </div>
 </template>

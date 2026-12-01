@@ -28,7 +28,7 @@ describe("LeadSchema", () => {
     expect(result.output.email).toBeNull();
     expect(result.output.comment).toBeNull();
     expect(result.output.utmSource).toBeNull();
-    expect(result.output.equipmentTypeSlug).toBeNull();
+    expect(result.output.categorySlug).toBeNull();
   });
 
   it("номер с ведущей 8 приводится к +7", () => {
@@ -105,12 +105,12 @@ describe("LeadSchema", () => {
     expect(issue?.field).toBe("requestId");
   });
 
-  it("код вида техники проверяется, пустой — null", () => {
-    const [issue] = issuesFor({ equipmentTypeSlug: "Гусеничный экскаватор" });
-    expect(issue?.field).toBe("equipmentTypeSlug");
+  it("код категории проверяется, пустой — null", () => {
+    const [issue] = issuesFor({ categorySlug: "Гусеничный экскаватор" });
+    expect(issue?.field).toBe("categorySlug");
 
-    const result = v.safeParse(LeadSchema, { ...valid, equipmentTypeSlug: "" });
-    expect(result.success && result.output.equipmentTypeSlug).toBeNull();
+    const result = v.safeParse(LeadSchema, { ...valid, categorySlug: "" });
+    expect(result.success && result.output.categorySlug).toBeNull();
   });
 
   it("honeypot не мешает валидации: решение о боте принимает обработчик", () => {

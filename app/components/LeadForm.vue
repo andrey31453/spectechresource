@@ -17,11 +17,11 @@ import { readLeadPageContext, type LeadSourceContext } from "~/utils/lead-source
 const props = withDefaults(
   defineProps<{
     place: LeadPlace;
-    equipmentTypeSlug?: string;
-    equipmentModelId?: string;
+    categorySlug?: string;
+    productId?: string;
     source?: LeadSourceContext;
-    /** Виды техники для выпадающего списка; в CTA список не нужен. */
-    equipmentTypes?: Array<{ slug: string; name: string }>;
+    /** Категории каталога для выпадающего списка; в CTA список не нужен. */
+    categories?: Array<{ slug: string; title: string }>;
     heading?: string;
     lead?: string | null;
     submitLabel?: string;
@@ -30,10 +30,10 @@ const props = withDefaults(
     phone?: string | null;
   }>(),
   {
-    equipmentTypeSlug: undefined,
-    equipmentModelId: undefined,
+    categorySlug: undefined,
+    productId: undefined,
     source: undefined,
-    equipmentTypes: () => [],
+    categories: () => [],
     heading: "Расчёт за смену",
     lead: "Подберём технику под задачу и назовём цену с доставкой.",
     submitLabel: "Получить расчёт",
@@ -54,7 +54,7 @@ const name = ref("");
 const phoneInput = ref("");
 const emailInput = ref("");
 const comment = ref("");
-const selectedTypeSlug = ref("");
+const selectedCategorySlug = ref("");
 const consent = ref(false);
 const honeypot = ref("");
 const requestId = ref(createRequestId());
@@ -127,8 +127,8 @@ async function submit() {
     sourceLabel: source.sourceLabel,
     sourceButton: source.sourceButton ?? props.submitLabel,
     requestId: requestId.value,
-    equipmentTypeSlug: props.equipmentTypeSlug ?? selectedTypeSlug.value,
-    equipmentModelId: props.equipmentModelId,
+    categorySlug: props.categorySlug ?? selectedCategorySlug.value,
+    productId: props.productId,
     honeypot: honeypot.value,
     pageTitle: source.pageTitle ?? document.title,
     referer: document.referrer,
@@ -159,7 +159,7 @@ function resetForm() {
   phoneInput.value = "";
   emailInput.value = "";
   comment.value = "";
-  selectedTypeSlug.value = "";
+  selectedCategorySlug.value = "";
   consent.value = false;
   honeypot.value = "";
   errors.value = {};
@@ -271,17 +271,17 @@ function resetForm() {
           >
           <span v-if="errors.email" :id="`lead-${place}-email-error`" :class="errorClass" role="alert">{{ errors.email }}</span>
         </label>
-        <label v-if="equipmentTypes.length" class="block">
+        <label v-if="categories.length" class="block">
           <span class="text-xs font-semibold text-muted">Техника</span>
           <select
             :id="`lead-${place}-equipment`"
-            v-model="selectedTypeSlug"
-            name="equipmentTypeSlug"
+            v-model="selectedCategorySlug"
+            name="categorySlug"
             :class="[fieldClass, 'border-light']"
           >
             <option value="">Не знаю — нужна консультация</option>
-            <option v-for="type in equipmentTypes" :key="type.slug" :value="type.slug">
-              {{ type.name }}
+            <option v-for="category in categories" :key="category.slug" :value="category.slug">
+              {{ category.title }}
             </option>
           </select>
         </label>

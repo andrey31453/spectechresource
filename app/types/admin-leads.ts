@@ -10,7 +10,7 @@ export interface AdminLeadListItemDto {
   place: string;
   pageUrl: string;
   pageTitle: string | null;
-  equipmentTypeName: string | null;
+  categoryName: string | null;
   status: LeadStatusName;
   attempts: number;
   createdAt: string;

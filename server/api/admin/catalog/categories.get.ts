@@ -1,14 +1,17 @@
 import { requireAdmin } from "../../../utils/admin-guard";
-import { toAdminCategory } from "../../../utils/catalog-admin";
+import { toAdminCategoryListItem } from "../../../utils/catalog-admin";
 
-/** Все разделы каталога, включая неопубликованные: админке нужен полный список. */
+/** Все категории каталога, включая неопубликованные и подкатегории: админке нужен полный список. */
 export default defineEventHandler(async (event) => {
   requireAdmin(event);
 
   const categories = await usePrisma().category.findMany({
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-    include: { _count: { select: { types: true } } },
+    include: {
+      parent: { select: { title: true } },
+      _count: { select: { children: true, products: true } },
+    },
   });
 
-  return { categories: categories.map(toAdminCategory) };
+  return { categories: categories.map(toAdminCategoryListItem) };
 });

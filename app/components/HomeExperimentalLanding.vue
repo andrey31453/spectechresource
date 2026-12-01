@@ -13,7 +13,7 @@ const { data: home } = await useAsyncData<HomeDto>(
   () => $fetch<HomeDto>("/api/home"),
   {
     default: () => ({
-      categories: [], models: [], services: [], advantages: [], steps: [], stats: [], faq: [],
+      categories: [], products: [], services: [], advantages: [], steps: [], stats: [], faq: [],
     }),
   },
 );
@@ -74,10 +74,10 @@ function categoryTitle(title: string) {
       </a>
       <nav aria-label="Навигация экспериментальной страницы">
         <a href="#categories">Категории</a>
-        <a href="/katalog">Весь каталог</a>
+        <a href="/catalog">Весь каталог</a>
         <a :href="telHref(siteInfo.phone)" class="experimental__phone">{{ siteInfo.phone }}</a>
       </nav>
-      <a href="/#zayavka" class="experimental__header-cta">Подобрать технику <span>↗</span></a>
+        <a href="/#zayavka" class="experimental__header-cta">Подобрать технику <span>↗</span></a>
     </header>
 
     <section v-if="section !== 'categories'" class="experimental__hero" aria-labelledby="experimental-title">
@@ -132,7 +132,7 @@ function categoryTitle(title: string) {
           <div v-if="variant !== 'dark'" class="experimental__card-content">
             <span class="experimental__card-number">{{ category.number }}</span>
             <h3>{{ category.title }}</h3>
-            <p>{{ category.shortDesc || "Техника для работы на объекте" }}</p>
+            <p>{{ category.description || "Техника для работы на объекте" }}</p>
             <span class="experimental__card-arrow" aria-hidden="true">↗</span>
           </div>
           <span v-if="variant === 'dark'" class="experimental__banner-icon" aria-hidden="true"><SiteIcon :name="category.icon" :stroke-width="1" /></span>
@@ -150,7 +150,7 @@ function categoryTitle(title: string) {
     <footer v-if="!embedded" class="experimental__footer">
       <a href="/" class="experimental__brand">{{ siteInfo.companyName }}</a>
       <span>Экспериментальная витрина · {{ variant }}</span>
-      <a href="/katalog">Открыть весь каталог ↗</a>
+      <a href="/catalog">Открыть весь каталог ↗</a>
     </footer>
   </component>
 </template>
@@ -190,7 +190,7 @@ function categoryTitle(title: string) {
 .experimental h1 em { color: var(--exp-accent); font-style: normal; }
 .experimental__lead { max-width: 370px; margin: 34px 0 0; color: var(--exp-muted); font-size: clamp(16px, 1.5vw, 22px); line-height: 1.35; }
 .experimental__hero-stamp { position: absolute; right: clamp(20px, 8vw, 120px); bottom: 12%; display: grid; gap: 8px; color: var(--exp-muted); font-size: 9px; letter-spacing: .12em; text-align: right; }
-.experimental__hero-stamp strong { color: var(--exp-accent); font-size: clamp(80px, 13vw, 180px); letter-spacing: -.1em; line-height: .75; }
+.experimental__hero-stamp strong { color: var(--exp-accent); font-size: clamp(40px, 6.5vw, 90px); letter-spacing: -.1em; line-height: .75; }
 .experimental__hero-machines { position: absolute; right: clamp(20px, 8vw, 120px); bottom: 10%; display: flex; width: min(48vw, 680px); height: 44%; gap: 8px; transform: translateY(20px); opacity: .9;  }
 .experimental__hero-machine { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: 2px; background: #b8b5ad; }
 .experimental__hero-machine:nth-child(2) { transform: translateY(34px); }
@@ -199,7 +199,7 @@ function categoryTitle(title: string) {
 .experimental__hero-machine--aks { position: absolute; inset: 0; opacity: 0;  }
 .experimental__hero-machine span { position: absolute; right: 8px; bottom: 8px; left: 8px; color: white; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-shadow: 0 1px 5px #000; text-transform: uppercase; }
 .is-active .experimental__hero-machines { transform: translateY(0); opacity: .16; }
-.experimental--dark.is-active .experimental__hero-machines { right: 2vw; bottom: 6%; width: 58vw; height: 72%; opacity: .32; }
+.experimental--dark.is-active .experimental__hero-machines { right: 2vw; bottom: 6%; width: 58vw; height: 72%; opacity: .65; }
 .experimental--dark.is-active .experimental__hero-machine:not(.experimental__hero-machine--aks) { opacity: 0;  }
 .experimental--dark.is-active .experimental__hero-machine--aks { opacity: 1; }
 .experimental__hero-lines { position: absolute; right: 0; bottom: 0; width: 44%; height: 75%; opacity: .4; background: repeating-linear-gradient(135deg, transparent 0 42px, currentColor 43px 44px); mask-image: linear-gradient(to left, black, transparent); }
@@ -280,7 +280,7 @@ function categoryTitle(title: string) {
   .experimental--dark .experimental__hero-copy { max-width: 100%; }
   .experimental--dark .experimental__benefits { font-size: 11.9px; gap: 10px; }
   .experimental__hero-stamp { right: 20px; bottom: 16%; }
-  .experimental__hero-stamp strong { font-size: 88px; }
+  .experimental__hero-stamp strong { font-size: 44px; }
   .experimental__hero-machines { right: 20px; bottom: 8%; width: 54vw; height: 32%; }
   .experimental__hero-machine:nth-child(2) { transform: translateY(14px); }
   .experimental__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -300,7 +300,7 @@ function categoryTitle(title: string) {
 }
 @media (max-width: 600px) {
   .experimental--dark .experimental__benefits { font-size: clamp(9.1px, 2.94vw, 11.9px); }
-  .experimental--dark.is-active .experimental__hero-machines { right: 0; bottom: 0; width: 75vw; height: 80%; opacity: .2; }
+  .experimental--dark.is-active .experimental__hero-machines { right: 0; bottom: 0; width: 75vw; height: 80%; opacity: .65; }
 }
 @media (prefers-reduced-motion: reduce) {
   .experimental *, .experimental *::before, .experimental *::after { transition-duration: .01ms !important; }

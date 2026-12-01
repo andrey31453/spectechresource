@@ -13,7 +13,7 @@ export interface AdminLeadListItemDto {
   place: string;
   pageUrl: string;
   pageTitle: string | null;
-  equipmentTypeName: string | null;
+  categoryName: string | null;
   status: LeadStatusName;
   attempts: number;
   createdAt: string;
@@ -54,7 +54,7 @@ export interface LeadListRow {
   sentAt: Date | null;
   crmLeadId: string | null;
   errorText: string | null;
-  equipmentType?: { name: string } | null;
+  category?: { title: string } | null;
 }
 
 export interface LeadDetailRow extends LeadListRow {
@@ -84,7 +84,7 @@ export function toAdminLeadListItem(lead: LeadListRow): AdminLeadListItemDto {
     place: lead.place,
     pageUrl: lead.pageUrl,
     pageTitle: lead.pageTitle,
-    equipmentTypeName: lead.equipmentType?.name ?? null,
+    categoryName: lead.category?.title ?? null,
     status: lead.status,
     attempts: lead.attempts,
     createdAt: lead.createdAt.toISOString(),

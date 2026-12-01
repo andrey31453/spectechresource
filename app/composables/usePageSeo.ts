@@ -1,7 +1,7 @@
 interface PageSeoOptions {
   title: string;
   description?: string | null;
-  /** Путь без домена, без завершающего слеша: "/katalog". */
+  /** Путь без домена, без завершающего слеша: "/catalog". */
   path: string;
   type?: "website" | "article";
   noindex?: boolean;

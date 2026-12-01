@@ -12,7 +12,7 @@ export default defineTask({
       where: { emailSentAt: null, emailAttempts: { lt: 6 } },
       orderBy: { createdAt: "asc" },
       take: 20,
-      include: { equipmentType: { select: { name: true } } },
+      include: { category: { select: { title: true } } },
     });
     let sent = 0;
     for (const lead of pending) {

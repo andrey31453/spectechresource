@@ -21,7 +21,7 @@ export interface CrmLead {
   utmCampaign: string | null;
   utmContent: string | null;
   utmTerm: string | null;
-  equipmentTypeName: string | null;
+  categoryName: string | null;
   createdAt: Date;
 }
 
@@ -77,14 +77,14 @@ export function mapLeadToBitrix(lead: CrmLead): BitrixLeadRequest {
     lead.sourceLabel ? `Источник: ${lead.sourceLabel}` : null,
     lead.sourceButton ? `Кнопка: ${lead.sourceButton}` : null,
     `Страница: ${lead.pageUrl}${lead.pageTitle ? ` (${lead.pageTitle})` : ""}`,
-    lead.equipmentTypeName ? `Техника: ${lead.equipmentTypeName}` : null,
+    lead.categoryName ? `Категория: ${lead.categoryName}` : null,
     `Создана: ${lead.createdAt.toISOString()}`,
   ]
     .filter(Boolean)
     .join("\n");
 
   const fields: BitrixFields = {
-    TITLE: `Заявка с сайта: ${lead.name || "Без имени"}${lead.equipmentTypeName ? ` — ${lead.equipmentTypeName}` : ""}`,
+    TITLE: `Заявка с сайта: ${lead.name || "Без имени"}${lead.categoryName ? ` — ${lead.categoryName}` : ""}`,
     COMMENTS: comments,
     SOURCE_ID: "WEB",
     SOURCE_DESCRIPTION: ["spectechresource", lead.place, lead.sourceLabel, lead.sourceButton].filter(Boolean).join(" / "),

@@ -11,17 +11,23 @@ export interface SlugRedirect {
   to: string;
 }
 
-export function categorySlugRedirect(oldSlug: string, newSlug: string): SlugRedirect | null {
-  if (oldSlug === newSlug) return null;
-
-  return { from: `/katalog/${oldSlug}`, to: `/katalog/${newSlug}` };
+/** Категория живёт под префиксом `/catalog`, вложенно: путь — цепочка предков + сам слаг. */
+export function categorySlugRedirect(oldPath: string[], newPath: string[]): SlugRedirect | null {
+  const from = `/catalog/${oldPath.join("/")}`;
+  const to = `/catalog/${newPath.join("/")}`;
+  return from === to ? null : { from, to };
 }
 
-/** Услуга живёт в разделе `/uslugi/{slug}` — старый адрес после смены кода ведёт 301 на новый. */
-export function serviceSlugRedirect(oldSlug: string, newSlug: string): SlugRedirect | null {
-  if (oldSlug === newSlug) return null;
-
-  return { from: `/uslugi/${oldSlug}`, to: `/uslugi/${newSlug}` };
+/** Товар — последний сегмент пути своей категории: `/catalog/{…category}/{slug}`. */
+export function productSlugRedirect(
+  oldCategorySlugs: string[],
+  oldSlug: string,
+  newCategorySlugs: string[],
+  newSlug: string,
+): SlugRedirect | null {
+  const from = `/catalog/${[...oldCategorySlugs, oldSlug].join("/")}`;
+  const to = `/catalog/${[...newCategorySlugs, newSlug].join("/")}`;
+  return from === to ? null : { from, to };
 }
 
 /**

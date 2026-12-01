@@ -50,21 +50,21 @@ export default defineEventHandler(async (event) => {
 
   const prisma = usePrisma();
 
-  const equipmentType = input.equipmentTypeSlug
-    ? await prisma.equipmentType.findUnique({
-        where: { slug: input.equipmentTypeSlug },
-        select: { id: true, name: true },
+  const category = input.categorySlug
+    ? await prisma.category.findFirst({
+        where: { slug: input.categorySlug, isPublished: true },
+        select: { id: true, title: true },
       })
     : null;
 
-  const equipmentModel = input.equipmentModelId
-    ? await prisma.equipmentModel.findFirst({
-        where: { id: input.equipmentModelId, typeId: equipmentType?.id ?? "", isPublished: true, type: { isPublished: true, category: { isPublished: true } } },
+  const product = input.productId
+    ? await prisma.product.findFirst({
+        where: { id: input.productId, categoryId: category?.id ?? "", isPublished: true, category: { isPublished: true } },
         select: { id: true },
       })
     : null;
-  if (input.equipmentModelId && !equipmentModel) {
-    throw createError({ statusCode: 400, message: "Модель недоступна или не относится к выбранному виду" });
+  if (input.productId && !product) {
+    throw createError({ statusCode: 400, message: "Товар недоступен или не относится к выбранной категории" });
   }
 
   const data = buildLeadCreateData(
@@ -74,7 +74,7 @@ export default defineEventHandler(async (event) => {
       userAgent: getRequestHeader(event, "user-agent") ?? null,
       consentVersion: String(config.leadsConsentVersion),
     },
-    { equipmentTypeId: equipmentType?.id ?? null, equipmentModelId: equipmentModel?.id ?? null },
+    { categoryId: category?.id ?? null, productId: product?.id ?? null },
   );
 
   let leadId: string;
@@ -94,7 +94,7 @@ export default defineEventHandler(async (event) => {
   // Почтовая ошибка не отменяет сохранение заявки и не блокирует независимый канал CRM.
   try {
     const mail = mailConfigFromRuntime(config);
-    await deliverLeadEmail({ id: leadId, crm: toCrmLead(data, equipmentType?.name ?? null) }, {
+    await deliverLeadEmail({ id: leadId, crm: toCrmLead(data, category?.title ?? null) }, {
       send: (id, crm) => sendLeadEmail(id, crm, mail),
       update: (id, update) => prisma.lead.update({ where: { id }, data: update }),
     });
@@ -105,7 +105,7 @@ export default defineEventHandler(async (event) => {
   const delivery = await createLeadDelivery(prisma, {
     webhookUrl: String(config.bitrix24WebhookUrl),
     dryRun: isDryRun(config.leadsDryRun),
-  })({ id: leadId, crm: toCrmLead(data, equipmentType?.name ?? null) });
+  })({ id: leadId, crm: toCrmLead(data, category?.title ?? null) });
 
   if (!delivery.sent) {
     console.warn(

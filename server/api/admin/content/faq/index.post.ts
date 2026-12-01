@@ -3,7 +3,7 @@ import { requireAdmin } from "../../../../utils/admin-guard";
 import { readValidBody, throwFieldError } from "../../../../utils/admin-request";
 import { findFaqTargetIssue, toAdminFaq } from "../../../../utils/content-admin";
 
-/** Новый вопрос: область задаёт привязку — вид техники (`TYPE`) или услугу (`SERVICE`). */
+/** Новый вопрос: область задаёт привязку — категория (`CATEGORY`) или страница (`PAGE`). */
 export default defineEventHandler(async (event) => {
   requireAdmin(event);
   const input = await readValidBody(event, FaqCreateSchema);
@@ -15,8 +15,8 @@ export default defineEventHandler(async (event) => {
   const item = await prisma.faqItem.create({
     data: input,
     include: {
-      equipmentType: { select: { name: true } },
-      service: { select: { title: true } },
+      category: { select: { title: true } },
+      page: { select: { title: true } },
     },
   });
 

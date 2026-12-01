@@ -122,10 +122,10 @@ describe("ссылки на загруженные файлы", () => {
   const urlB = `/uploads/2026/11/11111111-2222-4333-8444-555555555555.webp`;
 
   const references: UploadReferences = {
-    categories: [{ title: "Землеройная техника", image: urlA }],
-    services: [{ title: "Доставка", image: " https://cdn.example.ru/delivery.png " }],
-    types: [{ name: "Гусеничные экскаваторы", gallery: [urlB, " "] }],
-    models: [{ brand: "JCB", model: "3CX", photos: [urlA, ` ${urlB} `] }],
+    categories: [{ title: "Земляные работы", image: urlA, gallery: [urlB, " "] }],
+    products: [{ brand: "JCB", model: "3CX", photos: [urlA, ` ${urlB} `] }],
+    pages: [{ title: "Доставка", image: " https://cdn.example.ru/delivery.png " }],
+    banners: [],
   };
 
   it("собирает используемые адреса без пустых строк", () => {
@@ -140,12 +140,12 @@ describe("ссылки на загруженные файлы", () => {
 
   it("объясняет, где используется файл", () => {
     expect(uploadUsages(references, urlA)).toEqual([
-      "раздел «Землеройная техника»",
-      "модель «JCB 3CX»",
+      "категория «Земляные работы»",
+      "товар «JCB 3CX»",
     ]);
     expect(uploadUsages(references, urlB)).toEqual([
-      "вид техники «Гусеничные экскаваторы»",
-      "модель «JCB 3CX»",
+      "категория «Земляные работы»",
+      "товар «JCB 3CX»",
     ]);
     expect(uploadUsages(references, `/uploads/2026/11/${UUID}.gif`)).toEqual([]);
   });

@@ -114,9 +114,9 @@
   только точными версиями (ADR-4); URL без завершающего слеша (ADR-6); деньги — `Decimal(12,2)` (ADR-9).
 - **Структура папок:** `app/` (Nuxt: страницы, компоненты, композаблы), `server/` (Nitro API, routes, задачи, утилиты),
   `shared/` (valibot-схемы и утилиты для клиента и сервера), `prisma/` (схема, миграции, сид), `tests/`, `docs/`.
-  DTO публичного API описаны в `app/types/catalog.ts`, админ-каталога — в `app/types/admin-catalog.ts`,
-  админ-настроек — в `app/types/admin-settings.ts`, админ-страниц — в `app/types/admin-pages.ts`,
-  админ-услуг — в `app/types/admin-services.ts`, админ-контента — в `app/types/admin-content.ts`.
+  DTO публичного API описаны в `app/types/catalog.ts`, админ-каталога (категории и товары) — в
+  `app/types/admin-catalog.ts`, админ-настроек — в `app/types/admin-settings.ts`, админ-страниц и услуг —
+  в `app/types/admin-pages.ts`, админ-контента — в `app/types/admin-content.ts`.
 - **Слайсы:** ✅ `db-core` · ✅ `seo-routing` · ✅ `quality` (15.11.2026 — ESLint + Vitest) ·
   ✅ `leads` (15.11.2026 — `POST /api/leads`, dry-run CRM, 85 unit-тестов; спека `docs/specs/leads.md`) ·
   ✅ `admin-auth` (15.11.2026 — сессия в БД, guard `/api/admin/**`; спека `docs/specs/admin-auth.md`) ·
@@ -131,12 +131,16 @@
   спека `docs/specs/admin-pages.md`) ·
   ✅ `admin-services` (16.11.2026 — услуги: CRUD, 301 при смене кода, 254 unit-теста;
   спека `docs/specs/admin-services.md`) ·
-  ✅ `admin-content` (16.11.2026 — FAQ (главная/вид/услуга), преимущества, шаги, цифры доверия,
-  273 unit-теста; спека `docs/specs/admin-content.md`).
+  ✅ `admin-content` (16.11.2026 — FAQ, преимущества, шаги, цифры доверия, 273 unit-теста;
+  спека `docs/specs/admin-content.md`) ·
+  ✅ `data-restructure` (01.12.2026 — вложенные категории `/catalog`, товары, услуги → страницы;
+  миграция `20261201000000_data_restructure` с переносом данных; спека `docs/specs/data-restructure.md`).
   Дальше — остальные разделы админки, план — `TODO.md` в корне.
-- **Каталог:** один набор valibot-схем на форму и API — `shared/schemas/catalog.ts`; деньги в форме — строки,
-  нормализуются в `Decimal`-строку; `PATCH` — `partial`-схема, отсутствующие поля не трогаются; смена `slug`
-  пишет 301 в `Redirect` и сбрасывает кэш карты редиректов; публичные страницы кэша не имеют.
+- **Каталог:** одна самовложенная `Category` (корневые разделы и подкатегории) и `Product` (крепятся к
+  категории; неопубликованный может быть без неё). Публично: `/catalog` и вложенные `/catalog/{parent}/{child}`,
+  товар — последний сегмент пути. Схемы — `shared/schemas/catalog.ts` (`Category*`, `Product*`); деньги в форме —
+  строки, нормализуются в `Decimal`-строку; `PATCH` — `partial`-схема; смена `slug` пишет 301 и сбрасывает кэш
+  карты редиректов; публичные страницы кэша не имеют.
 - **Заявки:** валидация — `shared/schemas/leads.ts` (одна схема для формы и API); заявка сначала в БД,
   потом в CRM (ADR-5); `LEADS_DRY_RUN` по умолчанию `true` (ADR-18); досылка — `npx nuxi task run leads:send`.
 - **Изображения:** файлы — только через `POST /api/admin/uploads` (формат по magic bytes, ≤ 5 МБ, SVG нельзя),
@@ -145,15 +149,14 @@
 - **Настройки и города:** `SiteSettings` — singleton `id="main"`; схемы — `shared/schemas/admin-settings.ts`
   (переиспользуют правила каталога); город из настроек удалить нельзя, последний активный нельзя деактивировать
   (`409`), `isDefault` снимается с остальных в транзакции; публичного кэша нет — изменения видны сразу.
-- **Страницы:** корневой адрес `/{slug}`, коды разделов сайта (`katalog`, `uslugi`, `kontakty`, …) и префикс
-  `arenda-` отклоняет схема; markdown рендерит мини-парсер `server/utils/markdown.ts`; смена кода — 301,
-  удаление страницы чистит редиректы, ведущие на её адрес.
-- **Услуги:** адрес `/uslugi/{slug}`, схема — `shared/schemas/admin-services.ts` (правила каталога); смена кода
-  пишет 301; услугу с привязанными вопросами `FAQ` удалить нельзя (`409`), список отдаёт `faqCount`.
-- **Контент:** FAQ — один список на три места (`GLOBAL` главная и запасной для вида, `TYPE` вид,
-  `SERVICE` услуга), схема `shared/schemas/admin-content.ts`; `PATCH` собирает итоговую привязку
+- **Страницы и услуги:** единая сущность `Page` в корне `/{slug}` (услуги — тоже страницы, с `showOnHome`
+  для блока на главной и `categoryIds` для показа техники). Корневые коды разделов сайта (`catalog`, `kontakty`,
+  `stoimost`, …) и префикс `arenda-` отклоняет схема `shared/schemas/admin-pages.ts`; markdown (`content`,
+  `contentBottom`) рендерит `server/utils/markdown.ts`; смена кода — 301, список отдаёт `faqCount`.
+- **Контент:** FAQ — один список на три места (`GLOBAL` главная и запасной, `CATEGORY` категория,
+  `PAGE` страница), схема `shared/schemas/admin-content.ts`; `PATCH` собирает итоговую привязку
   (`mergeFaqTarget`) и проверяет её (`faqTargetIssue`), лишние ссылки сбрасываются; существование
-  вида/услуги проверяется в БД (`400`); преимущества, шаги и цифры — плоские списки с `sortOrder`
+  категории/страницы проверяется в БД (`400`); преимущества, шаги и цифры — плоские списки с `sortOrder`
   и `isPublished`; публичного кэша нет — сохранение видно сразу.
 - **Админка:** сессия — строка в `admin_sessions`, cookie `admin_session` (HttpOnly, SameSite=Lax), в БД только
   HMAC-SHA256-хеш токена (ADR-19); пароли — scrypt (`server/utils/password.ts`); ролей нет, все администраторы

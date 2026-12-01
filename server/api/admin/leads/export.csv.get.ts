@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
     where,
     orderBy: { createdAt: "desc" },
     take: LEADS_EXPORT_LIMIT,
-    include: { equipmentType: { select: { name: true } } },
+    include: { category: { select: { title: true } } },
   });
 
   setResponseHeader(event, "content-type", "text/csv; charset=utf-8");

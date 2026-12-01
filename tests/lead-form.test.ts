@@ -70,22 +70,22 @@ describe("buildLeadPayload", () => {
       utmCampaign: null,
       utmContent: null,
       utmTerm: null,
-      equipmentTypeSlug: null,
+      categorySlug: null,
       requestId: "2f0f9d3e-3a4b-4c5d-8e9f-0a1b2c3d4e5f",
       honeypot: "",
     });
   });
 
-  it("передаёт вид техники, комментарий и ловушку для ботов", () => {
+  it("передаёт категорию, комментарий и ловушку для ботов", () => {
     const payload = buildLeadPayload({
       ...base,
       comment: " Нужен экскаватор на 2 смены ",
-      equipmentTypeSlug: "gusenichnogo-ekskavatora",
+      categorySlug: "gusenichnogo-ekskavatora",
       honeypot: "",
     });
 
     expect(payload.comment).toBe("Нужен экскаватор на 2 смены");
-    expect(payload.equipmentTypeSlug).toBe("gusenichnogo-ekskavatora");
+    expect(payload.categorySlug).toBe("gusenichnogo-ekskavatora");
     expect(payload.honeypot).toBe("");
   });
 

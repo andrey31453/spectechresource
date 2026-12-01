@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import type { FetchError } from "ofetch";
 import { FAQ_SCOPE_LABELS, FAQ_SCOPES } from "#shared/schemas/admin-content";
-import type { AdminEquipmentTypeRefDto, AdminFaqDto, AdminServiceRefDto, FaqScopeName } from "~/types/admin-content";
+import type { AdminCategoryOptionDto, AdminFaqDto, AdminPageRefDto, FaqScopeName } from "~/types/admin-content";
 import { emptyFaqForm, faqFormBody, faqFormFrom, type FaqForm } from "~/utils/admin-content-forms";
 
 /**
- * FAQ: один список для главной (`GLOBAL`), страниц видов (`TYPE`) и услуг (`SERVICE`).
+ * FAQ: один список для главной (`GLOBAL`), категорий (`CATEGORY`) и страниц (`PAGE`).
  * Область задаёт привязку — форма показывает только нужный выбор.
  */
 defineProps<{
   items: AdminFaqDto[];
-  services: AdminServiceRefDto[];
-  types: AdminEquipmentTypeRefDto[];
+  categories: AdminCategoryOptionDto[];
+  pages: AdminPageRefDto[];
 }>();
 
 const emit = defineEmits<{ saved: [] }>();
@@ -84,15 +84,15 @@ async function remove(item: AdminFaqDto) {
 
 /** Где встретится вопрос — подпись для таблицы. */
 function scopeTitle(item: AdminFaqDto): string {
-  if (item.scope === "TYPE") return item.equipmentTypeTitle ?? "вид техники";
-  if (item.scope === "SERVICE") return item.serviceTitle ?? "услуга";
-  return "Главная и все посадочные";
+  if (item.scope === "CATEGORY") return item.categoryTitle ?? "категория";
+  if (item.scope === "PAGE") return item.pageTitle ?? "страница";
+  return "Главная и запасной набор для категорий без своих вопросов";
 }
 
 const SCOPE_BADGES: Record<FaqScopeName, string> = {
   GLOBAL: "общий",
-  TYPE: "вид",
-  SERVICE: "услуга",
+  CATEGORY: "категория",
+  PAGE: "страница",
 };
 </script>
 
@@ -102,7 +102,8 @@ const SCOPE_BADGES: Record<FaqScopeName, string> = {
       <div>
         <h2 class="admin-subcard__title">Вопросы и ответы</h2>
         <p class="admin-page__lead">
-          Общий список показывается на главной и там, где у вида нет своих вопросов; вопросы вида — на его посадочной.
+          Общий список показывается на главной и как запасной там, где у категории нет своих вопросов;
+          вопрос категории — на её странице, вопрос страницы — на самой странице.
         </p>
       </div>
       <button type="button" class="button" @click="openCreate">+ Вопрос</button>
@@ -123,29 +124,29 @@ const SCOPE_BADGES: Record<FaqScopeName, string> = {
           </AdminField>
 
           <AdminField
-            v-if="form.scope === 'TYPE'"
-            label="Вид техники"
-            :error="fieldErrors.equipmentTypeId"
-            hint="Страница /arenda-{код}"
+            v-if="form.scope === 'CATEGORY'"
+            label="Категория"
+            :error="fieldErrors.categoryId"
+            hint="Вопрос покажется на странице выбранной категории"
           >
-            <select v-model="form.equipmentTypeId" class="field__input" name="equipmentTypeId">
-              <option value="">— выберите вид —</option>
-              <option v-for="type in types" :key="type.id" :value="type.id">
-                {{ type.categoryTitle }} · {{ type.name }}
+            <select v-model="form.categoryId" class="field__input" name="categoryId">
+              <option value="">— выберите категорию —</option>
+              <option v-for="category in categories" :key="category.id" :value="category.id">
+                {{ category.parentTitle ? `${category.parentTitle} → ` : "" }}{{ category.title }}
               </option>
             </select>
           </AdminField>
 
           <AdminField
-            v-if="form.scope === 'SERVICE'"
-            label="Услуга"
-            :error="fieldErrors.serviceId"
-            hint="Страница /uslugi/{код}"
+            v-if="form.scope === 'PAGE'"
+            label="Страница"
+            :error="fieldErrors.pageId"
+            hint="Вопрос покажется на выбранной странице"
           >
-            <select v-model="form.serviceId" class="field__input" name="serviceId">
-              <option value="">— выберите услугу —</option>
-              <option v-for="service in services" :key="service.id" :value="service.id">
-                {{ service.title }}
+            <select v-model="form.pageId" class="field__input" name="pageId">
+              <option value="">— выберите страницу —</option>
+              <option v-for="page in pages" :key="page.id" :value="page.id">
+                {{ page.title }} · /{{ page.slug }}
               </option>
             </select>
           </AdminField>

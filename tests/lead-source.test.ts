@@ -18,16 +18,16 @@ describe("источник заявки", () => {
       .toMatchObject({ sourceLabel: "Главная страница", sourceButton: "Заказать звонок" });
   });
   it("учитывает категорию страницы и общую кнопку шапки", () => {
-    expect(buildLeadSource({ equipmentTypeSlug: "excavator", equipmentLabel: "Экскаваторы" }, { sourceButton: "Звонок" }))
-      .toMatchObject({ sourceLabel: "Категория: Экскаваторы", equipmentTypeSlug: "excavator" });
+    expect(buildLeadSource({ categorySlug: "excavator", categoryLabel: "Экскаваторы" }, { sourceButton: "Звонок" }))
+      .toMatchObject({ sourceLabel: "Категория: Экскаваторы", categorySlug: "excavator" });
   });
   it("карточка модели на главной важнее контекста страницы", () => {
-    expect(buildLeadSource({ sourceLabel: "Главная страница" }, { equipmentModelId: "m1", equipmentLabel: "CAT 320" }))
+    expect(buildLeadSource({ sourceLabel: "Главная страница" }, { productId: "m1", categoryLabel: "CAT 320" }))
       .toMatchObject({ sourceLabel: "Товар: CAT 320" });
   });
   it("не переносит контекст между открытиями", () => {
     const page = { sourceLabel: "Главная страница" };
-    buildLeadSource(page, { equipmentModelId: "m1", equipmentLabel: "CAT 320" });
+    buildLeadSource(page, { productId: "m1", categoryLabel: "CAT 320" });
     expect(buildLeadSource(page)).toEqual(page);
     expect(readLeadPageContext()).toEqual({});
   });

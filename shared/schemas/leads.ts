@@ -26,11 +26,11 @@ const MAX = {
   pageTitle: 200,
   url: 2048,
   utm: 200,
-  equipmentSlug: 80,
+  categorySlug: 80,
 } as const;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-const EQUIPMENT_SLUG_RE = /^[a-z0-9-]{1,80}$/;
+const CATEGORY_SLUG_RE = /^[a-z0-9-]{1,80}$/;
 
 /** Пустая строка от клиента — это «поле не заполнено», а не значение. */
 function optionalText(max: number, message: string) {
@@ -52,7 +52,7 @@ const emailField = v.pipe(
   v.check((value) => value === null || EMAIL_RE.test(value), "Проверьте e-mail: нужен вид name@example.ru"),
 );
 
-const equipmentSlugField = v.optional(
+const categorySlugField = v.optional(
   v.pipe(
     v.nullish(v.string()),
     v.transform((value) => {
@@ -60,8 +60,8 @@ const equipmentSlugField = v.optional(
       return text === "" ? null : text;
     }),
     v.check(
-      (value) => value === null || EQUIPMENT_SLUG_RE.test(value),
-      "Некорректный код вида техники",
+      (value) => value === null || CATEGORY_SLUG_RE.test(value),
+      "Некорректный код категории",
     ),
   ),
   null,
@@ -96,9 +96,9 @@ export const LeadSchema = v.pipe(v.object({
   utmCampaign: optionalText(MAX.utm, `utm_campaign — не больше ${MAX.utm} символов`),
   utmContent: optionalText(MAX.utm, `utm_content — не больше ${MAX.utm} символов`),
   utmTerm: optionalText(MAX.utm, `utm_term — не больше ${MAX.utm} символов`),
-  /** Вид техники передаётся кодом (slug), а не id: клиент не знает внутренних id. */
-  equipmentTypeSlug: equipmentSlugField,
-  equipmentModelId: optionalText(100, "Некорректный идентификатор модели"),
+  /** Категория передаётся кодом (slug), а не id: клиент не знает внутренних id. */
+  categorySlug: categorySlugField,
+  productId: optionalText(100, "Некорректный идентификатор товара"),
   /** Идемпотентность: один и тот же идентификатор не создаёт второй лид. */
   requestId: v.pipe(v.string("Не передан идентификатор запроса"), v.uuid("Некорректный идентификатор запроса")),
   /** Ловушка для ботов: люди это поле не видят и не заполняют. */

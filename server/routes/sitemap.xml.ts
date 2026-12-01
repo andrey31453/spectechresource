@@ -1,4 +1,7 @@
-/** Карта сайта: статические страницы + разделы + посадочные + услуги + страницы. */
+import { buildCategoryIndex } from "../utils/catalog-tree";
+import { categoryHref } from "../utils/dto";
+
+/** Карта сайта: статические страницы + категории каталога + товары + страницы. */
 export default defineEventHandler(async (event) => {
   const prisma = usePrisma();
   const {
@@ -6,18 +9,22 @@ export default defineEventHandler(async (event) => {
   } = useRuntimeConfig();
   const base = String(siteUrl).replace(/\/+$/, "");
 
-  const [types, services, pages] = await Promise.all([
-    prisma.equipmentType.findMany({
+  const categories = await prisma.category.findMany({
+    where: { isPublished: true },
+    orderBy: { sortOrder: "asc" },
+    select: { id: true, parentId: true, slug: true, updatedAt: true },
+  });
+  const index = buildCategoryIndex(categories);
+
+  const [products, pages] = await Promise.all([
+    prisma.product.findMany({
       where: { isPublished: true, category: { isPublished: true } },
       orderBy: { sortOrder: "asc" },
-      select: { slug: true, updatedAt: true, models: { where: { isPublished: true }, select: { slug: true, updatedAt: true } } },
-    }),
-    prisma.service.findMany({
-      where: { isPublished: true },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, category: { select: { id: true } } },
     }),
     prisma.page.findMany({
       where: { isPublished: true },
+      orderBy: { sortOrder: "asc" },
       select: { slug: true, updatedAt: true },
     }),
   ]);
@@ -26,29 +33,27 @@ export default defineEventHandler(async (event) => {
 
   const entries: Array<{ path: string; lastmod?: string; priority: string }> = [
     { path: "/", priority: "1.0" },
-    { path: "/katalog", priority: "0.9" },
+    { path: "/catalog", priority: "0.9" },
     { path: "/stoimost", priority: "0.8" },
-    { path: "/uslugi", priority: "0.7" },
     { path: "/kontakty", priority: "0.6" },
-    ...types.map((item) => ({
-          path: `/arenda-${item.slug}`,
-          lastmod: day(item.updatedAt),
-          priority: "0.9",
-        })),
-    ...types.flatMap(type => type.models.map(model => ({
-      path: `/arenda-${type.slug}/${model.slug}`,
-      lastmod: day(model.updatedAt),
-      priority: "0.8",
-    }))),
-    ...services.map((item) => ({
-      path: `/uslugi/${item.slug}`,
-      lastmod: day(item.updatedAt),
-      priority: "0.6",
+    ...categories.map((category) => ({
+      path: categoryHref(index.pathOf(category)),
+      lastmod: day(category.updatedAt),
+      priority: category.parentId ? "0.8" : "0.9",
     })),
-    ...pages.map((item) => ({
-      path: `/${item.slug}`,
-      lastmod: day(item.updatedAt),
-      priority: "0.3",
+    ...products.flatMap((product) => {
+      const category = product.category ? index.byId.get(product.category.id) : undefined;
+      if (!category) return [];
+      return [{
+        path: categoryHref([...index.pathOf(category), product.slug]),
+        lastmod: day(product.updatedAt),
+        priority: "0.7",
+      }];
+    }),
+    ...pages.map((page) => ({
+      path: `/${page.slug}`,
+      lastmod: day(page.updatedAt),
+      priority: "0.5",
     })),
   ];
 

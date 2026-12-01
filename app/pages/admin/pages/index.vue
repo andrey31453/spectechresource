@@ -52,8 +52,8 @@ async function remove(page: AdminPageListItemDto) {
         </div>
         <h1 class="admin-page__title">Страницы</h1>
         <p class="admin-page__lead">
-          Статические страницы сайта: политика ПДн, условия, доставка. Открываются по адресу
-          <code>/код</code>, текст — markdown.
+          Страницы сайта: политика ПДн, условия, доставка, бывшие услуги. Открываются по адресу
+          <code>/код</code>, текст — markdown. Флаг «показывать на главной» выводит страницу в блоке «Услуги».
         </p>
       </div>
       <div class="admin-page__actions">
@@ -70,6 +70,8 @@ async function remove(page: AdminPageListItemDto) {
           <tr>
             <th>Страница</th>
             <th>Публикация</th>
+            <th>На главной</th>
+            <th>Вопросов</th>
             <th>Обновлена</th>
             <th>Действия</th>
           </tr>
@@ -85,6 +87,8 @@ async function remove(page: AdminPageListItemDto) {
                 {{ page.isPublished ? "опубликована" : "черновик" }}
               </span>
             </td>
+            <td>{{ page.showOnHome ? "да" : "—" }}</td>
+            <td>{{ page.faqCount }}</td>
             <td class="muted">{{ dateTime(page.updatedAt) }}</td>
             <td>
               <div class="table__actions">
@@ -111,7 +115,7 @@ async function remove(page: AdminPageListItemDto) {
             </td>
           </tr>
           <tr v-if="pages.length === 0">
-            <td colspan="4" class="muted">Страниц пока нет — создайте первую.</td>
+            <td colspan="6" class="muted">Страниц пока нет — создайте первую.</td>
           </tr>
         </tbody>
       </table>

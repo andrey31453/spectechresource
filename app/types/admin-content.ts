@@ -1,19 +1,19 @@
 /**
  * DTO контентных блоков админки — зеркало `server/utils/content-admin.ts`.
  *
- * `equipmentTypeTitle`/`serviceTitle` — подписи привязок FAQ: таблица показывает,
+ * `categoryTitle`/`pageTitle` — подписи привязок FAQ: таблица показывает,
  * где именно встретится вопрос, без дополнительных запросов.
  */
 
-export type FaqScopeName = "GLOBAL" | "TYPE" | "SERVICE";
+export type FaqScopeName = "GLOBAL" | "CATEGORY" | "PAGE";
 
 export interface AdminFaqDto {
   id: string;
   scope: FaqScopeName;
-  equipmentTypeId: string | null;
-  serviceId: string | null;
-  equipmentTypeTitle: string | null;
-  serviceTitle: string | null;
+  categoryId: string | null;
+  pageId: string | null;
+  categoryTitle: string | null;
+  pageTitle: string | null;
   question: string;
   answer: string;
   sortOrder: number;
@@ -49,16 +49,16 @@ export interface AdminTrustStatDto {
 }
 
 /** Справочники для выбора привязки FAQ. */
-export interface AdminServiceRefDto {
+export interface AdminPageRefDto {
   id: string;
   title: string;
   slug: string;
 }
 
-export interface AdminEquipmentTypeRefDto {
+export interface AdminCategoryOptionDto {
   id: string;
-  name: string;
-  categoryTitle: string;
+  title: string;
+  parentTitle: string | null;
 }
 
 export interface AdminContentDto {
@@ -66,6 +66,6 @@ export interface AdminContentDto {
   advantages: AdminAdvantageDto[];
   steps: AdminWorkStepDto[];
   stats: AdminTrustStatDto[];
-  services: AdminServiceRefDto[];
-  types: AdminEquipmentTypeRefDto[];
+  pages: AdminPageRefDto[];
+  categories: AdminCategoryOptionDto[];
 }

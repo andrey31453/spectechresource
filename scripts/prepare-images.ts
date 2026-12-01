@@ -40,27 +40,19 @@ async function prepare(url: string): Promise<string> {
   }
 }
 try {
-  const types = await prisma.equipmentType.findMany();
-  for (const type of types) {
-    const originals = [...type.gallery];
-    const gallery: string[] = [];
-    for (const photo of originals) gallery.push(await prepare(photo));
-    await prisma.equipmentType.update({ where: { id: type.id }, data: { gallery } });
-    const models = await prisma.equipmentModel.findMany({ where: { typeId: type.id } });
-    for (const model of models) {
-      // Expand only seed-owned demo photos; preserve manually selected model photos.
-      const demoOnly = model.photos.every((url) => url.startsWith("/landing/images/tech/"));
-      const source = demoOnly ? [...new Set([...model.photos, ...originals])] : model.photos;
-      const photos: string[] = [];
-      for (const photo of source) photos.push(await prepare(photo));
-      await prisma.equipmentModel.update({ where: { id: model.id }, data: { photos } });
-    }
-  }
   for (const category of await prisma.category.findMany()) {
-    if (category.image) await prisma.category.update({ where: { id: category.id }, data: { image: await prepare(category.image) } });
+    const gallery: string[] = [];
+    for (const photo of category.gallery) gallery.push(await prepare(photo));
+    const image = category.image ? await prepare(category.image) : null;
+    await prisma.category.update({ where: { id: category.id }, data: { gallery, image } });
   }
-  for (const service of await prisma.service.findMany()) {
-    if (service.image) await prisma.service.update({ where: { id: service.id }, data: { image: await prepare(service.image) } });
+  for (const product of await prisma.product.findMany()) {
+    const photos: string[] = [];
+    for (const photo of product.photos) photos.push(await prepare(photo));
+    await prisma.product.update({ where: { id: product.id }, data: { photos } });
+  }
+  for (const page of await prisma.page.findMany()) {
+    if (page.image) await prisma.page.update({ where: { id: page.id }, data: { image: await prepare(page.image) } });
   }
   console.log(JSON.stringify({ converted, failures }, null, 2));
   if (failures.length) process.exitCode = 1;

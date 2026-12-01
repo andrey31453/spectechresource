@@ -7,10 +7,14 @@ import { emptyPageForm, pageFormBody, pageFormFrom, type PageForm } from "~/util
  * Форма страницы: одна на создание и правку, чтобы поля, подсказки и обработка
  * ошибок не расходились между экранами. Сохранение и удаление — здесь же,
  * навигацию после них решает страница.
+ *
+ * Страница — бывшая статическая страница и бывшая услуга: `content`/`contentBottom` — текст,
+ * `categoryIds` — привязанные категории, `showOnHome` — показ в блоке «Услуги» на главной.
  */
 const props = defineProps<{
   mode: "create" | "edit";
   page?: AdminPageDto | null;
+  categories: Array<{ id: string; title: string; parentTitle?: string | null }>;
 }>();
 
 const emit = defineEmits<{
@@ -20,7 +24,7 @@ const emit = defineEmits<{
 
 const form = ref<PageForm>(props.page ? pageFormFrom(props.page) : emptyPageForm());
 const removeError = ref<string | null>(null);
-const { fieldErrors, formError, pending, submit } = useAdminForm();
+const { fieldErrors, formError, pending, submit, errorFor } = useAdminForm();
 
 // Карточка приходит из useAsyncData: при клиентском переходе данные могут появиться
 // после монтирования формы — тогда заполняем её тем, что загрузилось.
@@ -81,7 +85,26 @@ async function remove() {
         >
           <input v-model="form.slug" class="field__input" type="text" name="slug" autocomplete="off">
         </AdminField>
+
+        <AdminField label="Порядок" :error="fieldErrors.sortOrder" hint="Меньше — выше в списке">
+          <input v-model.number="form.sortOrder" class="field__input" type="number" min="0" step="10" name="sortOrder">
+        </AdminField>
       </div>
+
+      <AdminField
+        label="Краткое описание"
+        :error="fieldErrors.description"
+        hint="Лид-абзац: показывается в списке страниц и в начале страницы"
+      >
+        <textarea v-model="form.description" class="field__input field__textarea" name="description" rows="3" />
+      </AdminField>
+
+      <AdminImageField
+        v-model="form.image"
+        label="Изображение страницы"
+        :error="fieldErrors.image"
+        hint="Показывается в карточке и на странице"
+      />
 
       <AdminField
         label="Текст страницы (markdown)"
@@ -92,10 +115,43 @@ async function remove() {
           v-model="form.content"
           class="field__input field__textarea field__textarea--code"
           name="content"
-          rows="18"
+          rows="14"
           spellcheck="false"
         />
       </AdminField>
+
+      <AdminField
+        label="Нижний текст (markdown)"
+        :error="fieldErrors.contentBottom"
+        hint="Выводится после связанных категорий"
+      >
+        <textarea
+          v-model="form.contentBottom"
+          class="field__input field__textarea field__textarea--code"
+          name="contentBottom"
+          rows="10"
+          spellcheck="false"
+        />
+      </AdminField>
+
+      <AdminField
+        label="Привязанные категории"
+        :error="errorFor('categoryIds')"
+        hint="На странице показываются товары только опубликованных выбранных категорий"
+      >
+        <div>
+          <label v-for="category in categories" :key="category.id" class="field field--check">
+            <input v-model="form.categoryIds" type="checkbox" :value="category.id" name="categoryIds">
+            <span>{{ category.parentTitle ? `${category.parentTitle} → ` : "" }}{{ category.title }}</span>
+          </label>
+          <p v-if="categories.length === 0" class="field__hint">Сначала добавьте категории в каталог.</p>
+        </div>
+      </AdminField>
+
+      <label class="field field--check">
+        <input v-model="form.showOnHome" type="checkbox" name="showOnHome">
+        <span class="field__label">Показывать в блоке «Услуги» на главной</span>
+      </label>
     </fieldset>
 
     <fieldset class="admin-form__section">
@@ -114,6 +170,10 @@ async function remove() {
           <input v-model="form.seoDescription" class="field__input" type="text" name="seoDescription">
         </AdminField>
       </div>
+
+      <AdminField label="SEO-текст (markdown)" :error="fieldErrors.seoText">
+        <textarea v-model="form.seoText" class="field__input field__textarea" name="seoText" rows="6" />
+      </AdminField>
 
       <label class="field field--check">
         <input v-model="form.isPublished" type="checkbox" name="isPublished">
