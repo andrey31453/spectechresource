@@ -1,6 +1,6 @@
 import { ProductUpdateSchema } from "#shared/schemas/catalog";
 import { requireAdmin } from "../../../../utils/admin-guard";
-import { readValidBody, requirePathParam, throwConflict, throwNotFound } from "../../../../utils/admin-request";
+import { readValidBody, requirePathParam, throwConflict, throwFieldError, throwNotFound } from "../../../../utils/admin-request";
 import { toAdminProduct } from "../../../../utils/catalog-admin";
 import { saveSlugRedirect, productSlugRedirect } from "../../../../utils/catalog-slugs";
 import { buildCategoryIndex } from "../../../../utils/catalog-tree";
@@ -22,16 +22,21 @@ export default defineEventHandler(async (event) => {
   });
   if (!existing) throwNotFound("Товар не найден");
 
-  if (input.categoryId) {
-    const category = await prisma.category.findUnique({ where: { id: input.categoryId }, select: { id: true } });
-    if (!category) throwNotFound("Категория не найдена");
-  }
-
   const { specs, ...rest } = input;
   const effectiveCategoryId = input.categoryId !== undefined ? input.categoryId : existing.categoryId;
   const effectiveSlug = input.slug ?? existing.slug;
 
-  if (input.isPublished && !effectiveCategoryId) {
+  if (effectiveCategoryId) {
+    const category = await prisma.category.findUnique({ where: { id: effectiveCategoryId }, select: { parentId: true } });
+    if (!category) throwNotFound("Категория не найдена");
+    if (!category.parentId) throwFieldError("categoryId", "Товар можно назначить только во вложенную категорию");
+  }
+
+  if (input.categoryId === null) {
+    rest.isPublished = false;
+  }
+
+  if (rest.isPublished && !effectiveCategoryId) {
     throw createError({ statusCode: 400, message: "Сначала назначьте категорию товару" });
   }
 
@@ -42,11 +47,6 @@ export default defineEventHandler(async (event) => {
       select: { id: true },
     });
     if (clash) throwConflict("Адрес пересекается с подкатегорией");
-  }
-
-  // Сняли категорию — товар становится черновиком.
-  if (input.categoryId === null) {
-    rest.isPublished = false;
   }
 
   try {

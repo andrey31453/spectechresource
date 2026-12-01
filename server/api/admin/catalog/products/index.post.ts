@@ -1,7 +1,7 @@
 import { ProductCreateSchema } from "#shared/schemas/catalog";
 import { modelSlug } from "#shared/utils/model-slug";
 import { requireAdmin } from "../../../../utils/admin-guard";
-import { readValidBody, throwConflict, throwNotFound } from "../../../../utils/admin-request";
+import { readValidBody, throwConflict, throwFieldError, throwNotFound } from "../../../../utils/admin-request";
 import { toAdminProduct } from "../../../../utils/catalog-admin";
 import { isUniqueViolation } from "../../../../utils/leads";
 
@@ -15,8 +15,9 @@ export default defineEventHandler(async (event) => {
   const prisma = usePrisma();
 
   if (input.categoryId) {
-    const category = await prisma.category.findUnique({ where: { id: input.categoryId }, select: { id: true } });
+    const category = await prisma.category.findUnique({ where: { id: input.categoryId }, select: { id: true, parentId: true } });
     if (!category) throwNotFound("Категория не найдена");
+    if (!category.parentId) throwFieldError("categoryId", "Товар можно назначить только во вложенную категорию");
 
     const slug = input.slug ?? modelSlug(input.brand, input.model);
     const clash = await prisma.category.findFirst({

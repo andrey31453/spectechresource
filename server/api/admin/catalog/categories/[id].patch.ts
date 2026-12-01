@@ -25,6 +25,11 @@ export default defineEventHandler(async (event) => {
   const effectiveParentId = input.parentId !== undefined ? input.parentId : existing.parentId;
   const effectiveSlug = input.slug ?? existing.slug;
 
+  if (input.parentId === null) {
+    const product = await prisma.product.findFirst({ where: { categoryId: id }, select: { id: true } });
+    if (product) throwConflict("Категорию с товарами нельзя сделать корневой");
+  }
+
   if (effectiveParentId) {
     if (effectiveParentId === id) throwFieldError("parentId", "Категория не может быть родителем сама себе");
     const parent = await prisma.category.findUnique({ where: { id: effectiveParentId }, select: { id: true } });

@@ -14,7 +14,7 @@ import {
  */
 const props = defineProps<{
   product: AdminProductDto | null;
-  categories: Array<{ id: string; title: string; parentTitle?: string | null }>;
+  categories: Array<{ id: string; title: string; parentId: string | null; parentTitle?: string | null }>;
   /** Категория по умолчанию для нового товара (со страницы категории). */
   categoryId?: string | null;
 }>();
@@ -25,7 +25,9 @@ const emit = defineEmits<{
 }>();
 
 const form = ref<ProductForm>(
-  props.product ? productFormFrom(props.product) : emptyProductForm(props.categoryId ?? null),
+  props.product ? productFormFrom(props.product) : emptyProductForm(
+    props.categories.find((item) => item.id === props.categoryId)?.parentId ? props.categoryId ?? null : null,
+  ),
 );
 const removeError = ref<string | null>(null);
 const { fieldErrors, formError, pending, submit, errorFor } = useAdminForm();
@@ -33,6 +35,8 @@ const { fieldErrors, formError, pending, submit, errorFor } = useAdminForm();
 const title = computed(() =>
   props.product ? `${props.product.brand} ${props.product.model}` : "Новый товар",
 );
+
+const productCategories = computed(() => props.categories.filter((item) => item.parentId));
 
 async function save() {
   const body = productFormBody(form.value);
@@ -95,11 +99,11 @@ async function remove() {
         <AdminField
           label="Категория"
           :error="fieldErrors.categoryId"
-          hint="Опубликованный товар обязан иметь категорию. Без категории товар виден только в админке."
+          hint="Выберите вложенную категорию. Без категории товар сохраняется только как черновик."
         >
           <select v-model="form.categoryId" class="field__input" name="categoryId">
             <option :value="null">Без категории</option>
-            <option v-for="item in categories" :key="item.id" :value="item.id">
+            <option v-for="item in productCategories" :key="item.id" :value="item.id">
               {{ item.parentTitle ? `${item.parentTitle} → ` : "" }}{{ item.title }}
             </option>
           </select>

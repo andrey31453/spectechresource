@@ -20,6 +20,14 @@ describe("руководство администратора", () => {
     expect(settingsGuide.notes.join(" ")).toContain("не меняет получателя заявок");
   });
 
+  it("описывает ограничения категорий товаров и снятие публикации", () => {
+    const products = ADMIN_GUIDE.find((guide) => guide.id === "products")!;
+    const catalog = ADMIN_GUIDE.find((guide) => guide.id === "catalog")!;
+    expect(products.steps.join(" ")).toContain("корневые разделы для товаров недоступны");
+    expect(products.notes.join(" ")).toContain("публикация автоматически выключается");
+    expect(catalog.notes.join(" ")).toContain("Категорию с товарами нельзя сделать корневой");
+  });
+
   it.each([
     [0, "ArrowLeft", 6], [6, "ArrowRight", 0], [3, "ArrowRight", 4],
     [3, "ArrowLeft", 2], [3, "Home", 0], [3, "End", 6], [3, "Tab", 3],

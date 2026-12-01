@@ -1199,6 +1199,19 @@ function formatDemoPrice(value: string): string {
 }
 
 async function main() {
+  const newCatalogRoot = await prisma.category.findFirst({
+    where: {
+      parentId: null,
+      slug: { in: ["uborka-snega", "kommunalnaya", "stroitelnaya", "perevozki", "podemnaya"] },
+    },
+    select: { slug: true },
+  });
+  if (newCatalogRoot) {
+    throw new Error(
+      `Сид остановлен: обнаружена новая структура каталога (корневой раздел ${newCatalogRoot.slug}). Старый seed восстановит устаревшие категории. Никакие данные не изменены.`,
+    );
+  }
+
   // 1. Город (create-if-missing: правки из админки не затираем)
   const city = await prisma.city.upsert({
     where: { slug: "moskva" },
