@@ -27,7 +27,7 @@ describe("consolidated homepage content", () => {
   it("scopes the oil and graphite palettes to sections, excluding the footer", () => {
     expect(home).toContain('id="uslugi" data-palette="oil"');
     expect(home).toContain('id="formaty" class="band on-light bg-white! bg-none!"');
-    expect(home).toContain('id="faq" data-palette="oil"');
+    expect(home).toContain('id="faq" class="band on-light"');
     for (const id of ["podbor", "poryadok", "garantii"]) {
       expect(home).toContain(`id="${id}" data-palette="graphite"`);
     }
@@ -121,11 +121,13 @@ describe("consolidated homepage content", () => {
     for (const tag of navigation) expect(tag).not.toContain("border-");
   });
 
-  it("uses a dark single-column homepage FAQ and a single-column shared FAQ", () => {
+  it("uses a light always-open single-column homepage FAQ and a single-column shared FAQ", () => {
     const faq = home.slice(home.indexOf('<section id="faq"'), home.indexOf('</main>'));
-    expect(faq).toContain('data-palette="oil" class="band"');
+    expect(faq).toContain('id="faq" class="band on-light"');
     expect(faq).toContain("grid grid-cols-1 gap-4");
-    expect(faq).not.toContain("on-light");
+    expect(faq).not.toContain("data-palette");
+    expect(faq).not.toContain("<details");
+    expect(faq).not.toContain("<summary");
     expect(faq).not.toContain("grid-cols-2");
     expect(read("app/components/FaqList.vue")).toContain('class="grid grid-cols-1 gap-3"');
   });
@@ -177,7 +179,7 @@ describe("consolidated homepage content", () => {
     const catalog = home.indexOf("<HomeParkCatalog");
     const sections = [...home.matchAll(/<section id="([^"]+)"/g)];
     const positions = sections.map(match => match.index);
-    const expected = ["podbor", "smena", "uslugi", "dokumenty", "garantii", "formaty", "poryadok", "pokazateli", "cta", "geografiya", "faq"];
+    const expected = ["podbor", "smena", "uslugi", "dokumenty", "garantii", "formaty", "poryadok", "pokazateli", "cta", "geografiya", "partnerstvo", "faq"];
     expect(home).not.toContain('id="o-kompanii"');
     const expectedPositions = expected.map(id => home.indexOf(`<section id="${id}"`));
 

@@ -902,7 +902,21 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section id="faq" data-palette="oil" class="band">
+      <div class="bg-white">
+      <section id="partnerstvo" data-palette="oil" class="band" aria-labelledby="partnerstvo-title">
+        <div class="shell relative z-10">
+          <span class="kicker">Партнёрство</span>
+          <h2 id="partnerstvo-title" class="mt-5 w-full text-[clamp(1.25rem,2.6vw,2rem)] leading-[1.15] font-extrabold text-snow uppercase">
+            Ваша прибыль, ваша репутация и наша ответственность!
+          </h2>
+          <p class="mt-5 max-w-2xl text-[clamp(1rem,1.6vw,1.25rem)] leading-tight font-semibold tracking-[0.04em] text-flame uppercase">
+            Готовы стать Вашим ответственным Партнером.
+          </p>
+        </div>
+      </section>
+      </div>
+
+      <section id="faq" class="band on-light">
         <div class="shell">
           <span class="kicker">Вопросы и ответы</span>
           <h2 class="h2 mt-4">Частые вопросы об аренде</h2>
@@ -911,14 +925,14 @@ onBeforeUnmount(() => {
             смену, топливо, доставку, документы и замену техники.
           </p>
           <div class="mt-10 grid grid-cols-1 gap-4">
-            <details
+            <article
               v-for="item in faq"
               :key="item.question"
               class="panel p-6 reveal"
             >
-              <summary class="h3">{{ item.question }}</summary>
+              <h3 class="h3">{{ item.question }}</h3>
               <p class="panel__meta mt-3">{{ item.answer }}</p>
-            </details>
+            </article>
           </div>
         </div>
       </section>
@@ -976,14 +990,41 @@ main > .bg-white {
 #pokazateli :deep(.stat) {
   border: 0;
 }
-:is(#uslugi, #podbor, #poryadok, #garantii, #cta) {
+:is(#uslugi, #podbor, #poryadok, #garantii, #cta, #partnerstvo) {
   border-radius: 32px;
   overflow: hidden;
 }
 @media (min-width: 768px) {
-  :is(#uslugi, #podbor, #poryadok, #garantii, #cta) {
+  :is(#uslugi, #podbor, #poryadok, #garantii, #cta, #partnerstvo) {
     border-radius: 80px;
   }
+}
+#partnerstvo::before {
+  content: "";
+  position: absolute;
+  top: 33.3333%;
+  right: 0;
+  height: 33.3333%;
+  aspect-ratio: 1;
+  background-image: url("/landing/images/tech/hands.webp");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform: translateX(-133.3333%);
+  pointer-events: none;
+}
+#partnerstvo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, rgb(96 119 128 / 30%) 1px, transparent 1px),
+    linear-gradient(rgb(96 119 128 / 30%) 1px, transparent 1px);
+  background-size: 56px 56px;
+  pointer-events: none;
+}
+#partnerstvo :deep(.kicker:before) {
+  background: #ffffff;
 }
 #faq {
   background-image: none !important;
@@ -1159,8 +1200,7 @@ main > .on-light :deep(.tbl th) {
   background: #293d46 !important;
   color: #f4f5f2 !important;
 }
-[data-palette="oil"] :deep([data-direction-card]),
-#faq :deep(.panel) {
+[data-palette="oil"] :deep([data-direction-card]) {
   background: #293d46 !important;
   border-color: #607780 !important;
   color: #f4f5f2 !important;
