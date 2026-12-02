@@ -20,6 +20,8 @@ export interface CategoryCardDto {
   /** Обложка: `image` категории или первое фото галереи. */
   image: string | null;
   description?: string | null;
+  /** Порядок в списках: меньше — выше. */
+  sortOrder: number;
   childrenCount: number;
   productsCount: number;
   href: string;

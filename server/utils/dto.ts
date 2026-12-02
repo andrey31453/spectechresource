@@ -45,6 +45,7 @@ export function toCategoryCard(
     image: string | null;
     gallery?: string[];
     description?: string | null;
+    sortOrder?: number;
     _count?: { children: number; products: number };
   },
   path: string[],
@@ -59,6 +60,7 @@ export function toCategoryCard(
     priceUnit: category.priceUnit,
     image: category.image ?? category.gallery?.[0] ?? null,
     description: category.description ?? null,
+    sortOrder: category.sortOrder ?? 0,
     childrenCount: category._count?.children ?? 0,
     productsCount: category._count?.products ?? 0,
     href: categoryHref(path),

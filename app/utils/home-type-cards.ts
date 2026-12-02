@@ -16,3 +16,8 @@ export function homeCategorySections(categories: HomeCategoryDto[]): HomeCategor
     cards: category.children.length ? category.children : [category],
   }));
 }
+
+/** Общий список карточек главной: глобальный порядок по `sortOrder`, как в макете. */
+export function sortCategoryCards(cards: CategoryCardDto[]): CategoryCardDto[] {
+  return [...cards].sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title, "ru"));
+}

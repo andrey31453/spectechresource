@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { homeCategorySections } from "~/utils/home-type-cards";
+import { homeCategorySections, sortCategoryCards } from "~/utils/home-type-cards";
 import type { CategoryCardDto, HomeCategoryDto } from "~/types/catalog";
 
-const child = (slug: string, title: string): CategoryCardDto => ({
+const child = (slug: string, title: string, sortOrder = 10): CategoryCardDto => ({
   id: slug,
   parentId: "earth",
   slug,
@@ -11,6 +11,7 @@ const child = (slug: string, title: string): CategoryCardDto => ({
   priceFrom: null,
   priceUnit: "SHIFT",
   image: null,
+  sortOrder,
   childrenCount: 0,
   productsCount: 0,
   href: `/catalog/earth/${slug}`,
@@ -26,6 +27,7 @@ const category = (patch: Partial<HomeCategoryDto> = {}): HomeCategoryDto => ({
   priceUnit: "SHIFT",
   image: null,
   description: "Описание раздела",
+  sortOrder: 10,
   childrenCount: 2,
   productsCount: 0,
   href: "/catalog/earth",
@@ -51,5 +53,14 @@ describe("homepage category sections", () => {
   it("пустой каталог даёт пустой список, пустое описание — пустую подпись", () => {
     expect(homeCategorySections([])).toEqual([]);
     expect(homeCategorySections([category({ description: null })])[0]?.lead).toBe("");
+  });
+});
+
+describe("homepage catalog card order", () => {
+  it("ставит карточки по sortOrder, не меняя исходный массив", () => {
+    const cards = [child("late", "Поздняя", 30), child("early", "Ранняя", 10), child("middle", "Средняя", 20)];
+
+    expect(sortCategoryCards(cards).map((card) => card.slug)).toEqual(["early", "middle", "late"]);
+    expect(cards.map((card) => card.slug)).toEqual(["late", "early", "middle"]);
   });
 });

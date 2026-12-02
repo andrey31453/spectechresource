@@ -40,6 +40,7 @@ describe("toCategoryCard", () => {
         nameGenitive: "гусеничного экскаватора",
         priceFrom: decimal("26000.00"),
         priceUnit: "SHIFT",
+        sortOrder: 30,
         _count: { children: 0, products: 3 },
       }, path),
     ).toEqual({
@@ -52,6 +53,7 @@ describe("toCategoryCard", () => {
       priceUnit: "SHIFT",
       image: null,
       description: null,
+      sortOrder: 30,
       childrenCount: 0,
       productsCount: 3,
       href: "/catalog/zemlyanye-raboty/gusenichnogo-ekskavatora",

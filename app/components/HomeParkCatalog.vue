@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { CategoryCardDto, HomeCategoryDto } from "~/types/catalog";
-import { homeCategorySections } from "~/utils/home-type-cards";
+import { homeCategorySections, sortCategoryCards } from "~/utils/home-type-cards";
 import { formatMoney } from "~/utils/price";
 
 const props = defineProps<{ categories: HomeCategoryDto[] }>();
 const selected = ref("");
 const sections = computed(() => homeCategorySections(props.categories));
-const cards = computed<CategoryCardDto[]>(() => sections.value
+const cards = computed<CategoryCardDto[]>(() => sortCategoryCards(sections.value
   .filter(section => !selected.value || section.slug === selected.value)
-  .flatMap(section => section.cards));
+  .flatMap(section => section.cards)));
 const failedImages = ref<Record<string, boolean>>({});
 
 const tabBase = "inline-flex! min-h-[53px] min-w-0 items-center justify-center rounded-[20px] border px-2 py-1 text-[clamp(14px,1.1vw,21.12px)]! leading-[1.05]! font-medium! transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black motion-reduce:transition-none";

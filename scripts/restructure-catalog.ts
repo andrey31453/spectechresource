@@ -16,24 +16,25 @@ const root = resolve(process.env.UPLOADS_DIR || ".data/uploads");
 const sourceRoot = resolve("docs/STR_site_Folder/Links");
 
 type Target = { root: string; slug: string; title: string; image?: string; sortOrder: number };
+// Порядок карточек — как в макете STR_site.ai, общий для главной и страниц категорий.
 const targets: Target[] = [
-  { root: "uborka-snega", slug: "snegouborochnaya-mashina", title: "Снегоуборочная машина", image: "db581605-58ab-4f6f-863d-dd336e67bc7c.png", sortOrder: 10 },
-  { root: "kommunalnaya", slug: "ilosos", title: "Илосос", image: "ab2cf240-8a59-46d9-86fb-86a3cf1009a8.png", sortOrder: 10 },
-  { root: "kommunalnaya", slug: "kanalopromyvochnaya-mashina", title: "Каналопромывочная машина", image: "619a988a-9e59-467f-a49d-e3b9390245ae.png", sortOrder: 20 },
-  { root: "kommunalnaya", slug: "assenizator", title: "Ассенизатор", image: "fccc0690-3494-485e-860b-036dc471af1e.png", sortOrder: 30 },
-  { root: "kommunalnaya", slug: "podmetalnaya-mashina", title: "Подметальная машина", image: "e0bee0a7-c9ff-4013-9c72-a227830343c4.png", sortOrder: 40 },
-  { root: "kommunalnaya", slug: "polivomoechnaya-mashina", title: "Поливомоечная машина", image: "422c82a5-b9ad-4ac6-be8f-90466db1b44d.png", sortOrder: 50 },
-  { root: "kommunalnaya", slug: "mashina-prikrytiya", title: "Машина прикрытия", image: "78d6e51e-9519-44c9-bf41-b35c79341dc7.png", sortOrder: 60 },
-  { root: "stroitelnaya", slug: "ekskavator", title: "Экскаватор", image: "excavator-isolated-on-a-transparent-background-free-png.png", sortOrder: 10 },
-  { root: "stroitelnaya", slug: "ekskavator-pogruzchik", title: "Экскаватор-погрузчик", image: "geadtvszkjthuhld8bjkit4hhewasjmr.webp", sortOrder: 20 },
-  { root: "stroitelnaya", slug: "frontalnyy-pogruzchik", title: "Фронтальный погрузчик", image: "frontal.png", sortOrder: 30 },
-  { root: "stroitelnaya", slug: "mini-pogruzchik", title: "Мини-погрузчик", image: "i (4).webp", sortOrder: 40 },
   { root: "perevozki", slug: "samosval", title: "Самосвал", image: "Samosval_KAMAZ-65201_8h4-restajling.png", sortOrder: 10 },
-  { root: "perevozki", slug: "avtobus-paz", title: "Автобус ПАЗ", image: "36eb5465-4a1a-4ce0-b3d6-1672d61ad500.png", sortOrder: 20 },
-  { root: "podemnaya", slug: "kran-manipulyator", title: "Кран-манипулятор", image: "01M1GPE9ZCYCPRP1WQ5B3FXQEQ.png", sortOrder: 10 },
-  { root: "podemnaya", slug: "avtokran", title: "Автокран", image: "2a4bdd5d-1500-4b3b-8ee9-18285b172104.png", sortOrder: 20 },
-  { root: "podemnaya", slug: "avtogidropodyomnik-agp", title: "Автогидроподъёмник (АГП)", image: "f330d0be-91fc-4719-b848-8651dfea587b.png", sortOrder: 30 },
-  { root: "podemnaya", slug: "samohodnyy-podyomnik", title: "Самоходный подъёмник", image: "5e75d8c2-635f-45d3-94a3-475059a81ff2.png", sortOrder: 40 },
+  { root: "stroitelnaya", slug: "frontalnyy-pogruzchik", title: "Фронтальный погрузчик", image: "frontal.png", sortOrder: 20 },
+  { root: "stroitelnaya", slug: "mini-pogruzchik", title: "Мини-погрузчик", image: "i (4).webp", sortOrder: 30 },
+  { root: "kommunalnaya", slug: "ilosos", title: "Илосос", image: "ab2cf240-8a59-46d9-86fb-86a3cf1009a8.png", sortOrder: 40 },
+  { root: "kommunalnaya", slug: "kanalopromyvochnaya-mashina", title: "Каналопромывочная машина", image: "619a988a-9e59-467f-a49d-e3b9390245ae.png", sortOrder: 50 },
+  { root: "kommunalnaya", slug: "assenizator", title: "Ассенизатор", image: "fccc0690-3494-485e-860b-036dc471af1e.png", sortOrder: 60 },
+  { root: "kommunalnaya", slug: "podmetalnaya-mashina", title: "Подметальная машина", image: "e0bee0a7-c9ff-4013-9c72-a227830343c4.png", sortOrder: 70 },
+  { root: "kommunalnaya", slug: "polivomoechnaya-mashina", title: "Поливомоечная машина", image: "422c82a5-b9ad-4ac6-be8f-90466db1b44d.png", sortOrder: 80 },
+  { root: "uborka-snega", slug: "snegouborochnaya-mashina", title: "Снегоуборочная машина", image: "db581605-58ab-4f6f-863d-dd336e67bc7c.png", sortOrder: 90 },
+  { root: "stroitelnaya", slug: "ekskavator", title: "Экскаватор", image: "excavator-isolated-on-a-transparent-background-free-png.png", sortOrder: 100 },
+  { root: "stroitelnaya", slug: "ekskavator-pogruzchik", title: "Экскаватор-погрузчик", image: "geadtvszkjthuhld8bjkit4hhewasjmr.webp", sortOrder: 110 },
+  { root: "podemnaya", slug: "kran-manipulyator", title: "Кран-манипулятор", image: "01M1GPE9ZCYCPRP1WQ5B3FXQEQ.png", sortOrder: 120 },
+  { root: "podemnaya", slug: "avtokran", title: "Автокран", image: "2a4bdd5d-1500-4b3b-8ee9-18285b172104.png", sortOrder: 130 },
+  { root: "podemnaya", slug: "avtogidropodyomnik-agp", title: "Автогидроподъёмник (АГП)", image: "f330d0be-91fc-4719-b848-8651dfea587b.png", sortOrder: 140 },
+  { root: "podemnaya", slug: "samohodnyy-podyomnik", title: "Самоходный подъёмник", image: "5e75d8c2-635f-45d3-94a3-475059a81ff2.png", sortOrder: 150 },
+  { root: "perevozki", slug: "avtobus-paz", title: "Автобус ПАЗ", image: "36eb5465-4a1a-4ce0-b3d6-1672d61ad500.png", sortOrder: 160 },
+  { root: "kommunalnaya", slug: "mashina-prikrytiya", title: "Машина прикрытия", image: "78d6e51e-9519-44c9-bf41-b35c79341dc7.png", sortOrder: 170 },
 ];
 const rootTitles = new Map([
   ["uborka-snega", "Уборка снега"], ["kommunalnaya", "Коммунальная"], ["stroitelnaya", "Строительная"],
@@ -77,7 +78,7 @@ async function main() {
   await prisma.$transaction(async (tx) => {
     const rootIds = new Map<string, string>();
     for (const [slug, title] of rootTitles) {
-      const row = await tx.category.create({ data: { slug, title, sortOrder: [...rootTitles.keys()].indexOf(slug) * 10, isPublished: true } });
+      const row = await tx.category.create({ data: { slug, title, sortOrder: ([...rootTitles.keys()].indexOf(slug) + 1) * 10, isPublished: true } });
       rootIds.set(slug, row.id);
     }
     const targetIds = new Map<string, string>();
