@@ -52,6 +52,6 @@ jobs:
       - name: Check live site
         run: |
           curl --fail --retry 3 https://specteh.online/ -o /dev/null
-          curl --fail https://specteh.online/api/services -o /dev/null
+          curl --fail https://specteh.online/api/home -o /dev/null
           curl --fail https://specteh.online/admin/login -o /dev/null
           echo '### Production: https://specteh.online' >> "$GITHUB_STEP_SUMMARY"

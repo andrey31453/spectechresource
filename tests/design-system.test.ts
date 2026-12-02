@@ -292,6 +292,17 @@ describe("shared design system", () => {
     expect(page).toContain('>Заказать технику</SiteButton>');
     expect(page).not.toContain("text-muted");
   });
+  it("uses a cool drawer palette and clearly identifies preselected equipment", () => {
+    const drawer = read("app/components/LeadDrawer.vue");
+    expect(drawer).toContain("data-lead-drawer");
+    expect(drawer).toContain("bg-[#F9FAFC]");
+    expect(drawer).not.toContain("bg-sand");
+    expect(drawer).toContain("data-lead-selection");
+    expect(drawer).toContain("Выбранная техника");
+    expect(drawer).toContain("border-l-4 border-[#FFD600] bg-[#193033]");
+    expect(drawer).toContain("[&_input:not([type=checkbox])]:bg-white");
+    expect(read("app/pages/index.vue")).toContain("#dokumenty :deep(.bg-scheme)");
+  });
   it("offers contextual help and the shared lead form when models are unavailable", () => {
     const grid = read("app/components/CatalogModelsGrid.vue");
     expect(grid).toContain('v-else class="flex min-w-0');

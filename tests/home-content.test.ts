@@ -177,7 +177,8 @@ describe("consolidated homepage content", () => {
     const catalog = home.indexOf("<HomeParkCatalog");
     const sections = [...home.matchAll(/<section id="([^"]+)"/g)];
     const positions = sections.map(match => match.index);
-    const expected = ["podbor", "smena", "uslugi", "dokumenty", "o-kompanii", "garantii", "formaty", "poryadok", "pokazateli", "cta", "geografiya", "faq"];
+    const expected = ["podbor", "smena", "uslugi", "dokumenty", "garantii", "formaty", "poryadok", "pokazateli", "cta", "geografiya", "faq"];
+    expect(home).not.toContain('id="o-kompanii"');
     const expectedPositions = expected.map(id => home.indexOf(`<section id="${id}"`));
 
     expect(catalog).toBeGreaterThan(-1);

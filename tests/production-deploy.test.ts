@@ -21,4 +21,13 @@ describe("production deployment safeguards", () => {
     expect(workflow).toContain("if: github.ref == 'refs/heads/main'");
     expect(workflow).toContain("cancel-in-progress: false");
   });
+  it("checks current public endpoints after deploying and replacing data", () => {
+    const replacement = readFileSync(new URL("../deploy/replace-database.sh", import.meta.url), "utf8");
+    const replacementWorkflow = readFileSync(new URL("../.github/workflows/production-replace.yml", import.meta.url), "utf8");
+    for (const source of [release, workflow, replacement, replacementWorkflow]) {
+      expect(source).not.toContain("/api/services");
+      expect(source).not.toContain("/katalog");
+      expect(source).toContain("/api/home");
+    }
+  });
 });

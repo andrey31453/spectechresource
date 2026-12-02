@@ -65,7 +65,7 @@ photos=true
 systemctl start spectech
 ok=false
 for attempt in $(seq 1 30); do
-  if curl -fsS http://127.0.0.1:3000/api/home >/dev/null && curl -fsS http://127.0.0.1:3000/api/services >/dev/null; then ok=true; break; fi
+  if curl -fsS http://127.0.0.1:3000/api/home >/dev/null && curl -fsS http://127.0.0.1:3000/catalog >/dev/null; then ok=true; break; fi
   sleep 2
 done
 [[ "$ok" == true ]]

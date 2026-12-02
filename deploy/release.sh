@@ -64,7 +64,7 @@ systemctl enable spectech
 systemctl restart spectech
 ok=false
 for attempt in $(seq 1 30); do
-  if curl -fsS http://127.0.0.1:3000/api/services >/dev/null; then ok=true; break; fi
+  if curl -fsS http://127.0.0.1:3000/api/home >/dev/null; then ok=true; break; fi
   sleep 2
 done
 if [[ "$ok" != true ]]; then
@@ -86,6 +86,6 @@ systemctl reload nginx
 if [[ ! -f /etc/letsencrypt/live/specteh.online/fullchain.pem ]]; then
   certbot --nginx --non-interactive --agree-tos --register-unsafely-without-email --redirect -d specteh.online
 fi
-curl --fail --retry 5 --retry-delay 2 https://specteh.online/api/services >/dev/null
+curl --fail --retry 5 --retry-delay 2 https://specteh.online/api/home >/dev/null
 rm -f "$base/incoming.tar.gz"
 echo "Release $release ready: https://specteh.online"

@@ -928,16 +928,48 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style scoped>
+#dokumenty {
+  overflow: visible;
+  z-index: 2;
+}
+#dokumenty :deep(.bg-scheme) {
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+#dokumenty :deep(.bg-scheme__svg) {
+  right: 0;
+}
+#dokumenty > .shell {
+  position: relative;
+  z-index: 3;
+}
+@media (max-width: 767px) {
+  #dokumenty :deep(.bg-scheme) {
+    overflow: hidden;
+  }
+}
 main > .bg-white {
   background: #f9fafc;
 }
 #poryadok :deep(.stepcard),
 #poryadok :deep(.stepcard:hover) {
+  position: relative;
   background: #343b42;
-  border: 0;
+  border: 1px solid #78828a;
+  border-radius: var(--radius-card);
   box-shadow: none;
   transform: none;
   transition: background-color .2s;
+}
+#poryadok :deep(.stepcard::before) {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  width: 46px;
+  height: 2px;
+  background: var(--grad-flame);
 }
 #smena :deep(#mat-panel-smena),
 #smena :deep(.matpanel),
