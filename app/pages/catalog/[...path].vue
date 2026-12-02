@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CategoryCardDto, CategoryDetailDto, ProductCardDto } from "~/types/catalog";
 import { formatMoney } from "~/utils/price";
+import { imageVariantUrl } from "#shared/utils/uploads";
 
 type CatalogRouteResponse =
   | { kind: "category"; category: CategoryDetailDto }
@@ -28,6 +29,10 @@ const product = computed(() => (data.value?.kind === "product" ? data.value.prod
 const productCategory = computed(() => (data.value?.kind === "product" ? data.value.category : null));
 
 const productTitle = computed(() => (product.value ? `${product.value.brand} ${product.value.model}` : ""));
+const productPhotos = computed(() => [...new Set([product.value?.photo, ...(product.value?.photos ?? [])].filter((photo): photo is string => Boolean(photo)))]);
+const selectedPhoto = ref(0);
+const activePhoto = computed(() => productPhotos.value[selectedPhoto.value] ?? productPhotos.value[0]);
+watch(() => product.value?.id, () => { selectedPhoto.value = 0; });
 
 const productBreadcrumbs = computed(() => {
   const items: Array<{ name: string; path?: string }> = [
@@ -69,52 +74,55 @@ usePageSeo({
     <h1>{{ productTitle }}</h1>
     <p v-if="product.shortDesc" class="lead text-ash!">{{ product.shortDesc }}</p>
 
-    <div class="mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <figure v-if="product.photo" class="m-0 min-w-0 overflow-hidden rounded-card bg-[#EDEFF5]">
-        <img :src="product.photo" :alt="productTitle" width="960" height="640" fetchpriority="high" class="aspect-[3/2] w-full object-cover">
+    <div class="mt-8 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-8" data-product-main>
+      <div class="min-w-0">
+      <figure v-if="activePhoto" class="m-0 min-w-0 overflow-hidden rounded-card bg-[#F2F3F5]">
+        <img :src="activePhoto" :alt="productTitle" width="960" height="640" fetchpriority="high" class="aspect-[3/2] w-full object-cover" data-product-main-photo>
       </figure>
-      <div v-else class="grid aspect-[3/2] place-items-center rounded-card bg-[#EDEFF5] px-4 text-center text-ash">
+      <div v-else class="grid aspect-[3/2] place-items-center rounded-card bg-[#F2F3F5] px-4 text-center text-ash">
         Фото уточняйте у менеджера
+      </div>
+      <div v-if="productPhotos.length > 1" class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Выбор фотографии техники" data-product-thumbnails>
+        <button v-for="(photo, index) in productPhotos" :key="photo" type="button" :aria-label="`Показать фото ${index + 1}: ${productTitle}`" :aria-pressed="selectedPhoto === index" class="h-16 w-20 shrink-0 overflow-hidden rounded-field border-2 bg-[#F2F3F5] p-0 transition-colors hover:border-[#193033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033] motion-reduce:transition-none sm:h-20 sm:w-24" :class="selectedPhoto === index ? 'border-[#FFD600]' : 'border-transparent'" @click="selectedPhoto = index">
+          <img :src="imageVariantUrl(photo, 'small')" alt="" width="160" height="120" loading="lazy" class="h-full w-full object-cover">
+        </button>
+      </div>
       </div>
 
       <div class="min-w-0 space-y-5" data-product-panel>
-        <div class="rounded-card bg-flame p-5 text-coal sm:p-6" data-product-price-panel>
+        <div class="rounded-card bg-[#DADCE0] p-5 text-right text-coal sm:p-6" data-product-price-panel>
         <p class="m-0! text-sm font-semibold text-coal!">Стоимость аренды</p>
-        <dl v-if="product.pricePerShift || product.pricePerHour" class="m-0 mt-4 flex flex-wrap gap-x-8 gap-y-3" data-product-prices>
+        <dl v-if="product.pricePerShift || product.pricePerHour" class="m-0 mt-5 grid justify-items-end gap-4 [&_dd]:text-[clamp(24px,2.2vw,32px)] [&_dd]:text-[#193033]" data-product-prices>
           <div v-if="product.pricePerShift">
             <dt class="text-xs leading-tight text-ash">Смена 8 часов</dt>
-            <dd :aria-label="`от ${formatMoney(product.pricePerShift)} рублей`" class="m-0 whitespace-nowrap text-2xl leading-tight font-black italic text-ash [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-normal not-italic">от </span>{{ formatMoney(product.pricePerShift)?.replaceAll('0', 'O') }} ₽</span></dd>
+            <dd :aria-label="`от ${formatMoney(product.pricePerShift)} рублей`" class="m-0 whitespace-nowrap text-2xl leading-tight font-black italic text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-normal not-italic text-ash">от </span>{{ formatMoney(product.pricePerShift)?.replaceAll('0', 'O') }} ₽</span></dd>
           </div>
           <div v-if="product.pricePerHour">
             <dt class="text-xs leading-tight text-ash">Час</dt>
-            <dd :aria-label="`от ${formatMoney(product.pricePerHour)} рублей`" class="m-0 whitespace-nowrap text-2xl leading-tight font-black italic text-ash [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-normal not-italic">от </span>{{ formatMoney(product.pricePerHour)?.replaceAll('0', 'O') }} ₽</span></dd>
+            <dd :aria-label="`от ${formatMoney(product.pricePerHour)} рублей`" class="m-0 whitespace-nowrap text-2xl leading-tight font-black italic text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-normal not-italic text-ash">от </span>{{ formatMoney(product.pricePerHour)?.replaceAll('0', 'O') }} ₽</span></dd>
           </div>
         </dl>
-        <p v-else class="mt-4 text-2xl font-black italic text-ash! [font-family:var(--font-logo)]">Цена по запросу</p>
-        </div>
-
-        <div class="rounded-card bg-[#E3E4E8] p-5 text-coal sm:p-6">
-        <div v-if="product.specs.length">
-          <h2 class="mb-4 text-lg font-semibold text-coal!">Характеристики</h2>
-          <ModelSpecs :specs="product.specs" class="text-coal [&_dt]:text-ash" />
-        </div>
-
+        <p v-else class="mt-4 text-2xl font-black italic text-[#193033]! [font-family:var(--font-logo)]">Цена по запросу</p>
         <div class="mt-6 flex justify-end">
-          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="rounded-[20px]! text-coal! [font-family:var(--font-logo)] font-black! italic focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" with-arrow>Заказать</SiteButton>
+          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="min-h-12 w-full rounded-[20px]! border-[#FFD600]! bg-[#FFD600]! text-[#193033]! [font-family:var(--font-logo)] font-black! italic hover:border-white! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD600] sm:w-auto" with-arrow>Заказать</SiteButton>
         </div>
+        </div>
+
+        <div v-if="product.specs.length" class="rounded-card bg-[#F2F3F5] p-5 text-coal sm:p-6" data-product-specs>
+          <h2 class="mb-4 text-lg font-semibold text-coal!">Характеристики</h2>
+          <ModelSpecs :specs="product.specs" class="m-0 gap-0! text-[#193033] [&>div]:border-b [&>div]:border-[#193033]/15 [&>div]:py-3 [&>div:last-child]:border-b-0 [&_dt]:text-ash" />
         </div>
       </div>
     </div>
 
     <TypePhotoGallery v-if="product.photos.length > 1" :photos="product.photos" :label="productTitle" />
 
-    <section v-if="site" class="mt-10 grid items-center gap-6 rounded-card bg-[#172B30] px-5 py-10 text-white md:px-8 lg:grid-cols-[1.15fr_1fr]" data-product-contact>
+    <section v-if="site" class="mt-10 rounded-card border-t-4 border-[#FFD600] bg-[#193033] px-5 py-10 text-white md:px-8" data-product-contact>
       <div>
         <p class="m-0! text-xs font-semibold tracking-widest text-white! uppercase">Свяжитесь с нами</p>
-        <h2 class="mt-4! mb-0! text-[clamp(26px,3vw,38px)]! leading-tight! font-bold text-white!">Аренда техники {{ product.model }}</h2>
-        <p class="mt-4! mb-0! text-base leading-relaxed text-[#DADCE0]!">Уточним наличие, рассчитаем стоимость и согласуем подачу на объект.</p>
+        <h2 class="mt-3! mb-0! text-[clamp(24px,2.5vw,32px)]! leading-tight! font-bold text-white!">Подберём технику под вашу задачу</h2>
+        <p class="mt-4! mb-0! max-w-3xl text-base leading-relaxed text-[#DADCE0]!">Расскажите, какие работы нужно выполнить: поможем выбрать подходящую машину, уточним наличие, стоимость и сроки подачи.</p>
       </div>
-      <a :href="telHref(site.phone)" class="justify-self-start text-[clamp(22px,3vw,36px)] font-bold text-white! no-underline! transition-colors hover:text-flame! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame lg:justify-self-end">{{ site.phone }}</a>
     </section>
 
   </article>
