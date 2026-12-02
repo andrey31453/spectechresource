@@ -5,9 +5,8 @@ withDefaults(defineProps<{
   site: SiteDto;
   categories: CategoryCardDto[];
   services?: ServiceCardDto[];
-  fixed?: boolean;
   active?: boolean;
-} >(), { services: () => [], fixed: false, active: true });
+} >(), { services: () => [], active: true });
 
 const menuLink = "flex min-h-11 items-center px-4 py-2 text-sm text-coal transition-colors hover:text-black hover:no-underline focus-visible:outline-flame";
 const menuActive = "bg-black/5 text-black!";
@@ -60,7 +59,7 @@ const isActive = (path: string) => path === "/catalog"
   <header
     ref="header"
     class="inset-x-0 top-0 z-50 h-[clamp(72px,11.2vw,215px)] bg-canvas text-coal transition-[opacity,transform,visibility] motion-reduce:transition-none"
-    :class="[fixed ? 'fixed' : 'sticky', active ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-full opacity-0']"
+    :class="['relative', active ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-full opacity-0']"
     :inert="!active"
   >
     <div class="relative flex h-full items-center justify-between gap-[clamp(12px,1.6vw,30px)] px-[clamp(20px,5.47vw,105px)]">
@@ -71,7 +70,6 @@ const isActive = (path: string) => path === "/catalog"
         <details class="group relative xl:ml-[min(3.4333vw,65.92px)]" @click="handleMenuClick">
           <summary :class="[navItem, 'cursor-pointer list-none [&::-webkit-details-marker]:hidden', isActive('/catalog') ? 'text-black' : '']">Каталог</summary>
           <div class="absolute left-0 top-full max-h-[70dvh] w-80 overflow-auto rounded-card border border-rail bg-white p-2 text-coal">
-            <NuxtLink to="/catalog" :class="[menuLink, isActive('/catalog') && route.path === '/catalog' ? menuActive : '']">Весь каталог</NuxtLink>
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
           </div>
         </details>

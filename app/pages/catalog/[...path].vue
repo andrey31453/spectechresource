@@ -55,7 +55,9 @@ usePageSeo({
 
   <article
     v-else-if="product"
+    class="text-coal [&_h1]:text-coal"
     data-lead-page
+    data-product-page
     :data-category-slug="product.categorySlug ?? undefined"
     :data-product-id="product.id"
     :data-category-label="productTitle"
@@ -65,48 +67,55 @@ usePageSeo({
     <SiteBreadcrumbs :items="productBreadcrumbs" />
 
     <h1>{{ productTitle }}</h1>
-    <p v-if="product.shortDesc" class="lead">{{ product.shortDesc }}</p>
+    <p v-if="product.shortDesc" class="lead text-ash!">{{ product.shortDesc }}</p>
 
     <div class="mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <figure v-if="product.photo" class="m-0 min-w-0 overflow-hidden rounded-card border border-light bg-cement">
-        <img :src="product.photo" :alt="productTitle" width="960" height="640" fetchpriority="high" class="aspect-[3/2] w-full object-contain">
+      <figure v-if="product.photo" class="m-0 min-w-0 overflow-hidden rounded-card bg-[#EDEFF5]">
+        <img :src="product.photo" :alt="productTitle" width="960" height="640" fetchpriority="high" class="aspect-[3/2] w-full object-cover">
       </figure>
-      <div v-else class="grid aspect-[3/2] place-items-center rounded-card border border-light bg-cement px-4 text-center text-muted">
+      <div v-else class="grid aspect-[3/2] place-items-center rounded-card bg-[#EDEFF5] px-4 text-center text-ash">
         Фото уточняйте у менеджера
       </div>
 
-      <div class="min-w-0">
-        <p class="text-sm font-semibold text-muted">Стоимость аренды</p>
-        <p class="mt-1 text-2xl font-bold text-ink">
-          <template v-if="product.pricePerShift">{{ formatMoney(product.pricePerShift) }} <span class="text-base font-normal text-muted">₽ / смена</span></template>
-          <template v-else-if="product.pricePerHour">{{ formatMoney(product.pricePerHour) }} <span class="text-base font-normal text-muted">₽ / час</span></template>
-          <template v-else>Цена по запросу</template>
-        </p>
-        <p v-if="product.pricePerShift && product.pricePerHour" class="mt-2 text-sm text-muted">{{ formatMoney(product.pricePerHour) }} ₽ / час</p>
-
-        <div v-if="product.specs.length" class="mt-6">
-          <h2 class="mb-4 text-lg font-semibold">Характеристики</h2>
-          <ModelSpecs :specs="product.specs" />
+      <div class="min-w-0 space-y-5" data-product-panel>
+        <div class="rounded-card bg-flame p-5 text-coal sm:p-6" data-product-price-panel>
+        <p class="m-0! text-sm font-semibold text-coal!">Стоимость аренды</p>
+        <dl v-if="product.pricePerShift || product.pricePerHour" class="m-0 mt-4 flex flex-wrap gap-x-8 gap-y-3" data-product-prices>
+          <div v-if="product.pricePerShift">
+            <dt class="text-xs leading-tight text-ash">Смена 8 часов</dt>
+            <dd :aria-label="`от ${formatMoney(product.pricePerShift)} рублей`" class="m-0 whitespace-nowrap text-2xl leading-tight font-black italic text-ash [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-normal not-italic">от </span>{{ formatMoney(product.pricePerShift)?.replaceAll('0', 'O') }} ₽</span></dd>
+          </div>
+          <div v-if="product.pricePerHour">
+            <dt class="text-xs leading-tight text-ash">Час</dt>
+            <dd :aria-label="`от ${formatMoney(product.pricePerHour)} рублей`" class="m-0 whitespace-nowrap text-2xl leading-tight font-black italic text-ash [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-normal not-italic">от </span>{{ formatMoney(product.pricePerHour)?.replaceAll('0', 'O') }} ₽</span></dd>
+          </div>
+        </dl>
+        <p v-else class="mt-4 text-2xl font-black italic text-ash! [font-family:var(--font-logo)]">Цена по запросу</p>
         </div>
 
-        <div class="mt-6 flex flex-wrap gap-3">
-          <SiteButton :href="`/catalog${product.categoryPath ? `/${product.categoryPath}` : ''}`" variant="ghost">Вся категория</SiteButton>
-          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" with-arrow>Заказать</SiteButton>
+        <div class="rounded-card bg-[#E3E4E8] p-5 text-coal sm:p-6">
+        <div v-if="product.specs.length">
+          <h2 class="mb-4 text-lg font-semibold text-coal!">Характеристики</h2>
+          <ModelSpecs :specs="product.specs" class="text-coal [&_dt]:text-ash" />
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="rounded-[20px]! text-coal! [font-family:var(--font-logo)] font-black! italic focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" with-arrow>Заказать</SiteButton>
+        </div>
         </div>
       </div>
     </div>
 
     <TypePhotoGallery v-if="product.photos.length > 1" :photos="product.photos" :label="productTitle" />
 
-    <CtaBlock
-      v-if="site"
-      :phone="site.phone"
-      :title="`Нужна ${product.brand} ${product.model}?`"
-      :category-slug="product.categorySlug ?? undefined"
-      :category-label="productTitle"
-      text="Уточним наличие, рассчитаем смену и сроки подачи на объект."
-    />
+    <section v-if="site" class="mt-10 grid items-center gap-6 rounded-card bg-[#172B30] px-5 py-10 text-white md:px-8 lg:grid-cols-[1.15fr_1fr]" data-product-contact>
+      <div>
+        <p class="m-0! text-xs font-semibold tracking-widest text-white! uppercase">Свяжитесь с нами</p>
+        <h2 class="mt-4! mb-0! text-[clamp(26px,3vw,38px)]! leading-tight! font-bold text-white!">Аренда техники {{ product.model }}</h2>
+        <p class="mt-4! mb-0! text-base leading-relaxed text-[#DADCE0]!">Уточним наличие, рассчитаем стоимость и согласуем подачу на объект.</p>
+      </div>
+      <a :href="telHref(site.phone)" class="justify-self-start text-[clamp(22px,3vw,36px)] font-bold text-white! no-underline! transition-colors hover:text-flame! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame lg:justify-self-end">{{ site.phone }}</a>
+    </section>
 
-    <p v-if="site" class="muted" style="margin-top: 16px">{{ site.priceDisclaimer }}</p>
   </article>
 </template>

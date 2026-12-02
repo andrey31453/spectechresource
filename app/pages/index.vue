@@ -5,6 +5,7 @@ import { initLanding } from "~/utils/landing";
 import { telHref } from "~/utils/phone";
 import { pluralRu } from "~/utils/plural";
 import { formatPriceShort } from "~/utils/price";
+import { homeQuickPicks } from "~/utils/home-quick-picks";
 import { useAsyncData, useHead } from "nuxt/app";
 
 /**
@@ -56,11 +57,6 @@ const phone = computed(() => site.value?.phone ?? "+7 (495) 000-00-00");
 const phoneLink = computed(() => telHref(phone.value));
 const workingHours = computed(
   () => site.value?.workingHours ?? "Пн–Вс, 08:00–20:00",
-);
-const priceDisclaimer = computed(
-  () =>
-    site.value?.priceDisclaimer ??
-    "Цены на сайте — ориентир и не являются публичной офертой: стоимость и наличие подтверждает менеджер.",
 );
 
 const categories = computed(() => home.value?.categories ?? []);
@@ -125,34 +121,13 @@ const parkSectionsLabel = computed(
     `${categories.value.length} ${pluralRu(categories.value.length, ["раздел", "раздела", "разделов"])}`,
 );
 
-/** Слаги «быстрого подбора»: частые заказы в полосе `#podbor` под первым экраном. */
-const HERO_QUICK_SLUGS = [
-  "gusenichnogo-ekskavatora",
-  "avtokrana",
-  "samosvala",
-  "katka",
-  "mini-pogruzchika",
-  "ilososa",
-];
-
-/** «Быстрый подбор»: виды техники с ценой из каталога и ссылкой на страницу вида. */
-const heroQuickPicks = computed(() => {
-  const bySlug = new Map(allTypes.value.map((type) => [type.slug, type]));
-
-  return HERO_QUICK_SLUGS.flatMap((slug) => {
-    const type = bySlug.get(slug);
-    if (!type) return [];
-
-    return [
-      {
-        slug,
-        name: type.title,
-        price: formatPriceShort(type.priceFrom, type.priceUnit),
-        href: type.href,
-      },
-    ];
-  });
-});
+/** Concrete published machines, one per category, with links to product pages. */
+const heroQuickPicks = computed(() => homeQuickPicks(home.value?.products ?? []).map(product => ({
+  id: product.id,
+  name: `${product.brand} ${product.model}`,
+  price: formatPriceShort(product.pricePerShift ?? product.pricePerHour, product.pricePerShift !== null ? "SHIFT" : "HOUR"),
+  href: product.href,
+})));
 
 interface LeaseTab {
   id: string;
@@ -333,9 +308,120 @@ onBeforeUnmount(() => {
         <HomeExperimentalLanding variant="dark" section="hero" embedded />
       </PageBanner>
 
-      <HomeParkCatalog :categories="categories" :price-disclaimer="priceDisclaimer" />
+      <HomeParkCatalog :categories="categories" />
 
-      <section id="uslugi" class="scroll-mt-24 bg-black py-12 text-white md:py-16" aria-labelledby="directions-title">
+      <div class="bg-white">
+      <section id="podbor" data-palette="graphite" class="band feat-band">
+        <div class="shell">
+          <h2 class="sr-only">Быстрый подбор: частые заказы с ценой</h2>
+          <span class="kicker">Быстрый подбор: частые заказы с ценой</span>
+          <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            <li v-for="pick in heroQuickPicks" :key="pick.id" class="flex">
+              <a
+                class="chip w-full flex-col items-start gap-1.5 py-3 transition hover:bg-white/5"
+                :href="pick.href"
+              >
+                <span class="leading-snug">{{ pick.name }}</span>
+                <b class="text-sm text-snow">{{ pick.price }}</b>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      </div>
+      <section id="smena" class="band on-light">
+        <div class="shell">
+          <span class="kicker">Условия аренды</span>
+          <h2 class="h2 mt-4">Смена и топливо — условия аренды</h2>
+          <p class="lead mt-4 max-w-4xl">
+            Смена — 8 часов, минимум 4 оплачиваемых часа, переработка — по
+            часовому тарифу. ГСМ по умолчанию за счёт заказчика, обслуживание и
+            ремонт — наши. Подробности расчёта — по вкладкам.
+          </p>
+          <div class="tabs mt-10" data-tabs>
+            <div
+              class="tabs__list"
+              role="tablist"
+              aria-label="Условия аренды техники"
+            >
+              <button
+                v-for="tab in leaseTabs"
+                :id="`mat-tab-${tab.id}`"
+                :key="tab.id"
+                type="button"
+                class="tabs__tab"
+                role="tab"
+                :aria-controls="`mat-panel-${tab.id}`"
+              >
+                {{ tab.label }}
+              </button>
+            </div>
+            <div class="tabs__panels">
+              <section
+                v-for="tab in leaseTabs"
+                :id="`mat-panel-${tab.id}`"
+                :key="tab.id"
+                class="tabs__panel"
+                role="tabpanel"
+                :aria-labelledby="`mat-tab-${tab.id}`"
+              >
+                <div class="matpanel">
+                  <figure class="media matpanel__media">
+                    <img
+                      class="media__img"
+                      :src="tab.photo"
+                      :alt="tab.title"
+                      width="1200"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                    <figcaption class="media__credit">
+                      Фото из архива компании
+                    </figcaption>
+                  </figure>
+                  <div class="matpanel__body">
+                    <h3 class="matpanel__title">
+                      <svg
+                        class="h-5 w-5 text-flame"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path
+                          d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z"
+                        />
+                        <path d="M14 3v4.5h4.5" />
+                        <path d="M9 12.5h6M9 16h4" /></svg
+                      ><span>{{ tab.title }}</span>
+                    </h3>
+                    <p class="matpanel__text">{{ tab.text }}</p>
+                    <dl class="spec">
+                      <div
+                        v-for="spec in tab.specs"
+                        :key="spec.label"
+                        class="spec__row"
+                      >
+                        <dt>{{ spec.label }}</dt>
+                        <dd>{{ spec.value }}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="bg-white">
+      <section id="uslugi" data-palette="oil" class="scroll-mt-24 py-12 md:py-16" aria-labelledby="directions-title">
         <div class="shell">
           <div class="mb-8 grid! gap-5 md:grid-cols-2">
             <div>
@@ -355,29 +441,149 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section id="podbor" class="band feat-band">
+      </div>
+      <section id="dokumenty" class="band on-light">
+        <div class="bg-scheme" aria-hidden="true">
+          <svg
+            class="bg-scheme__svg"
+            viewBox="0 0 560 560"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <g class="bg-scheme__ring">
+              <circle cx="280" cy="280" r="254" />
+              <circle cx="280" cy="280" r="198" />
+              <circle cx="280" cy="280" r="142" />
+            </g>
+            <path
+              class="bg-scheme__contour"
+              d="M128 300 C 128 150, 432 150, 432 300"
+            />
+            <path class="bg-scheme__contour" d="M280 300 V156" />
+            <path class="bg-scheme__contour" d="M156 232 H404" />
+            <path class="bg-scheme__contour" d="M192 300 V190" />
+            <path class="bg-scheme__contour" d="M368 300 V190" />
+            <rect
+              class="bg-scheme__object"
+              x="152"
+              y="300"
+              width="256"
+              height="208"
+              rx="8"
+            />
+            <path
+              class="bg-scheme__object"
+              d="M152 348 H408M152 396 H408M152 444 H408"
+            />
+            <path class="bg-scheme__object" d="M216 300 V508M344 300 V508" />
+            <path
+              class="bg-scheme__path"
+              d="M452 118 C 430 160, 360 180, 300 178"
+            />
+            <circle class="bg-scheme__dot" cx="452" cy="118" r="7" />
+            <circle class="bg-scheme__dot" cx="280" cy="300" r="6" />
+          </svg>
+        </div>
+        <div class="bg-ticks" aria-hidden="true">
+          <span class="deco__ticks deco__ticks--a"
+            ><i class="deco__tick" /><i class="deco__tick" /><i
+              class="deco__tick" /><i class="deco__tick" /><i
+              class="deco__tick"
+          /></span>
+          <span class="deco__ticks deco__ticks--b"
+            ><i class="deco__tick" /><i class="deco__tick" /><i
+              class="deco__tick" /><i class="deco__tick" /><i
+              class="deco__tick"
+          /></span>
+          <span class="deco__ticks deco__ticks--c"
+            ><i class="deco__tick" /><i class="deco__tick" /><i
+              class="deco__tick" /><i class="deco__tick" /><i
+              class="deco__tick" /><i class="deco__tick" /><i
+              class="deco__tick" /><i class="deco__tick"
+          /></span>
+          <span class="deco__ticks deco__ticks--d"
+            ><i class="deco__tick" /><i class="deco__tick" /><i
+              class="deco__tick" /><i class="deco__tick"
+          /></span>
+        </div>
         <div class="shell">
-          <h2 class="sr-only">Быстрый подбор: частые заказы с ценой</h2>
-          <span class="kicker">Быстрый подбор: частые заказы с ценой</span>
-          <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            <li v-for="pick in heroQuickPicks" :key="pick.slug" class="flex">
-              <a
-                class="chip w-full flex-col items-start gap-1.5 py-3 transition hover:bg-white/5"
-                :href="pick.href"
+          <span class="kicker">Документы</span>
+          <h2 class="h2 mt-4">
+            Договор и закрывающие документы
+          </h2>
+          <p class="lead mt-4 max-w-4xl">
+            Комплект документов зависит от формы оплаты и требований вашей
+            бухгалтерии. Ниже — что входит в каждый пакет;
+            состав и сроки согласуем до подачи техники.
+          </p>
+          <p class="note note--comment mt-6">
+            Работаем с НДС и без НДС. Электронный документооборот — по
+            согласованию: Диадок, СБИС или сканы с подписью.
+          </p>
+          <div class="tabs mt-8" data-tabs>
+            <div
+              class="tabs__list"
+              role="tablist"
+              aria-label="Документы для заказчика"
+            >
+              <button
+                v-for="tab in docTabs"
+                :id="`normativy-tab-${tab.id}`"
+                :key="tab.id"
+                type="button"
+                class="tabs__tab"
+                role="tab"
+                :aria-controls="`normativy-panel-${tab.id}`"
               >
-                <span class="leading-snug">{{ pick.name }}</span>
-                <b class="text-sm text-snow">{{ pick.price }}</b>
-              </a>
-            </li>
-          </ul>
+                {{ tab.label
+                }}<span class="tabs__count">{{ tab.cards.length }}</span>
+              </button>
+            </div>
+            <div class="tabs__panels">
+              <section
+                v-for="tab in docTabs"
+                :id="`normativy-panel-${tab.id}`"
+                :key="tab.id"
+                class="tabs__panel"
+                role="tabpanel"
+                :aria-labelledby="`normativy-tab-${tab.id}`"
+              >
+                <div class="docpanel__head">
+                  <h3 class="docpanel__title">{{ tab.title }}</h3>
+                  <span class="docpanel__count">{{ tab.cards.length }}</span>
+                </div>
+                <p class="docpanel__note">{{ tab.note }}</p>
+                <div class="docgrid">
+                  <article
+                    v-for="card in tab.cards"
+                    :key="card.code"
+                    class="panel doc-card p-6 reveal"
+                  >
+                    <span class="doc-card__code">{{ card.code }}</span>
+                    <h4 class="doc-card__name">{{ card.name }}</h4>
+                    <p class="panel__meta mt-3">{{ card.text }}</p>
+                  </article>
+                </div>
+              </section>
+            </div>
+          </div>
+          <aside id="tendery" aria-labelledby="tender-title" class="mt-10 grid gap-6 rounded-lg p-6 sm:p-9 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+            <div>
+              <SiteIcon name="docs" class="mb-4 h-9 w-9 text-[#7a6200]" />
+              <h3 id="tender-title" class="m-0 text-2xl font-extrabold leading-tight tracking-tight text-[#20272d]">Участвуем в тендерах и закупках</h3>
+              <p class="mt-4 mb-0 max-w-2xl text-sm leading-relaxed text-[#4e555b]">44-ФЗ, 223-ФЗ и коммерческие закупки. Подготовим предложение по форме заказчика, сведения о технике и подтверждение опыта под требования вашей закупки.</p>
+            </div>
+            <div class="rounded-xl border border-[#dfe4ea] bg-white p-6">
+              <p class="m-0 text-base font-bold text-[#20272d]">Обсудим вашу закупку</p>
+              <p class="mt-3 mb-5 text-sm leading-relaxed text-[#4e555b]">Укажите номер закупки и срок подачи в комментарии к заявке.</p>
+              <a href="#zayavka" data-tender-cta class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-transparent bg-[#ffdc00] px-5 py-3 text-sm font-bold text-[#171b1f]! no-underline! transition-colors hover:border-[#171b1f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a6200] motion-reduce:transition-none">Обсудить тендер</a>
+            </div>
+          </aside>
         </div>
       </section>
-
-      <HomeExperimentalLanding variant="dark" section="categories" embedded />
-
-      <div v-if="categories.length" id="modeli">
-        <HomeTypeSections :categories="categories" :price-disclaimer="priceDisclaimer" />
-      </div>
 
       <section id="o-kompanii" class="band on-light">
         <div class="shell">
@@ -416,7 +622,89 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section id="formaty" class="band grid-bg">
+      <div class="bg-white">
+      <section id="garantii" data-palette="graphite" class="band grid-bg">
+        <div class="shell">
+          <span class="kicker">Гарантии и сопровождение</span>
+          <h2 class="h2 mt-4">Что получает заказчик вместе с машиной</h2>
+          <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <article class="panel p-6 reveal">
+              <svg
+                class="h-7 w-7 text-flame"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z"
+                />
+                <path d="M14 3v4.5h4.5" />
+                <path d="M9 12.5h6M9 16h4" />
+              </svg>
+              <h3 class="h3 mt-5">Смета до подачи техники</h3>
+              <p class="panel__meta mt-3">
+                Стоимость смены, доставки и дополнительного оборудования
+                фиксируется в смете и договоре. Изменения — только по
+                согласованию, с письменным подтверждением.
+              </p>
+            </article>
+            <article class="panel p-6 reveal">
+              <svg
+                class="h-7 w-7 text-flame"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M12 3 4.5 6v6c0 4.2 3.2 7.6 7.5 9 4.3-1.4 7.5-4.8 7.5-9V6z"
+                />
+                <path d="m9 12.2 2.2 2.3 4.3-4.5" />
+              </svg>
+              <h3 class="h3 mt-5">Замена машины при поломке</h3>
+              <p class="panel__meta mt-3">
+                Если техника встала не по вине заказчика, простой не
+                оплачивается, а на объект выходит резервная единица того же
+                класса в сроки, указанные в договоре.
+              </p>
+            </article>
+            <article class="panel p-6 reveal">
+              <svg
+                class="h-7 w-7 text-flame"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="12" cy="8" r="3.6" />
+                <path d="M5 20.5c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6" />
+              </svg>
+              <h3 class="h3 mt-5">Машинисты в штате</h3>
+              <p class="panel__meta mt-3">
+                Экипаж с удостоверениями и допусками, с опытом на действующих
+                объектах. Инструктаж по технике безопасности на площадке
+                проходит до начала работ.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      </div>
+      <section id="formaty" class="band on-light bg-white! bg-none!">
         <div class="shell">
           <span class="kicker">Два формата работы</span>
           <h2 class="h2 mt-4">Одна машина на смену или парк на весь объект</h2>
@@ -548,97 +836,8 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section id="smena" class="band on-light">
-        <div class="shell">
-          <span class="kicker">Условия аренды</span>
-          <h2 class="h2 mt-4">Смена и топливо — условия аренды</h2>
-          <p class="lead mt-4 max-w-4xl">
-            Смена — 8 часов, минимум 4 оплачиваемых часа, переработка — по
-            часовому тарифу. ГСМ по умолчанию за счёт заказчика, обслуживание и
-            ремонт — наши. Подробности расчёта — по вкладкам.
-          </p>
-          <div class="tabs mt-10" data-tabs>
-            <div
-              class="tabs__list"
-              role="tablist"
-              aria-label="Условия аренды техники"
-            >
-              <button
-                v-for="tab in leaseTabs"
-                :id="`mat-tab-${tab.id}`"
-                :key="tab.id"
-                type="button"
-                class="tabs__tab"
-                role="tab"
-                :aria-controls="`mat-panel-${tab.id}`"
-              >
-                {{ tab.label }}
-              </button>
-            </div>
-            <div class="tabs__panels">
-              <section
-                v-for="tab in leaseTabs"
-                :id="`mat-panel-${tab.id}`"
-                :key="tab.id"
-                class="tabs__panel"
-                role="tabpanel"
-                :aria-labelledby="`mat-tab-${tab.id}`"
-              >
-                <div class="matpanel">
-                  <figure class="media matpanel__media">
-                    <img
-                      class="media__img"
-                      :src="tab.photo"
-                      :alt="tab.title"
-                      width="1200"
-                      height="800"
-                      loading="lazy"
-                      decoding="async"
-                    >
-                    <figcaption class="media__credit">
-                      Фото из архива компании
-                    </figcaption>
-                  </figure>
-                  <div class="matpanel__body">
-                    <h3 class="matpanel__title">
-                      <svg
-                        class="h-5 w-5 text-flame"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.6"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path
-                          d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z"
-                        />
-                        <path d="M14 3v4.5h4.5" />
-                        <path d="M9 12.5h6M9 16h4" /></svg
-                      ><span>{{ tab.title }}</span>
-                    </h3>
-                    <p class="matpanel__text">{{ tab.text }}</p>
-                    <dl class="spec">
-                      <div
-                        v-for="spec in tab.specs"
-                        :key="spec.label"
-                        class="spec__row"
-                      >
-                        <dt>{{ spec.label }}</dt>
-                        <dd>{{ spec.value }}</dd>
-                      </div>
-                    </dl>
-                  </div>
-                </div>
-              </section>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="poryadok" class="band process-band">
+      <div class="bg-white">
+      <section id="poryadok" data-palette="graphite" class="band process-band">
         <div class="shell">
           <div class="process">
             <div class="process__aside">
@@ -681,6 +880,7 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
+      </div>
       <section id="pokazateli" class="band on-light">
         <div class="shell">
           <span class="kicker">Показатели</span>
@@ -697,230 +897,8 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section id="garantii" class="band grid-bg">
-        <div class="shell">
-          <span class="kicker">Гарантии и сопровождение</span>
-          <h2 class="h2 mt-4">Что получает заказчик вместе с машиной</h2>
-          <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <article class="panel p-6 reveal">
-              <svg
-                class="h-7 w-7 text-flame"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z"
-                />
-                <path d="M14 3v4.5h4.5" />
-                <path d="M9 12.5h6M9 16h4" />
-              </svg>
-              <h3 class="h3 mt-5">Смета до подачи техники</h3>
-              <p class="panel__meta mt-3">
-                Стоимость смены, доставки и дополнительного оборудования
-                фиксируется в смете и договоре. Изменения — только по
-                согласованию, с письменным подтверждением.
-              </p>
-            </article>
-            <article class="panel p-6 reveal">
-              <svg
-                class="h-7 w-7 text-flame"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="M12 3 4.5 6v6c0 4.2 3.2 7.6 7.5 9 4.3-1.4 7.5-4.8 7.5-9V6z"
-                />
-                <path d="m9 12.2 2.2 2.3 4.3-4.5" />
-              </svg>
-              <h3 class="h3 mt-5">Замена машины при поломке</h3>
-              <p class="panel__meta mt-3">
-                Если техника встала не по вине заказчика, простой не
-                оплачивается, а на объект выходит резервная единица того же
-                класса в сроки, указанные в договоре.
-              </p>
-            </article>
-            <article class="panel p-6 reveal">
-              <svg
-                class="h-7 w-7 text-flame"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <circle cx="12" cy="8" r="3.6" />
-                <path d="M5 20.5c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6" />
-              </svg>
-              <h3 class="h3 mt-5">Машинисты в штате</h3>
-              <p class="panel__meta mt-3">
-                Экипаж с удостоверениями и допусками, с опытом на действующих
-                объектах. Инструктаж по технике безопасности на площадке
-                проходит до начала работ.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="dokumenty" class="band on-light">
-        <div class="bg-scheme" aria-hidden="true">
-          <svg
-            class="bg-scheme__svg"
-            viewBox="0 0 560 560"
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <g class="bg-scheme__ring">
-              <circle cx="280" cy="280" r="254" />
-              <circle cx="280" cy="280" r="198" />
-              <circle cx="280" cy="280" r="142" />
-            </g>
-            <path
-              class="bg-scheme__contour"
-              d="M128 300 C 128 150, 432 150, 432 300"
-            />
-            <path class="bg-scheme__contour" d="M280 300 V156" />
-            <path class="bg-scheme__contour" d="M156 232 H404" />
-            <path class="bg-scheme__contour" d="M192 300 V190" />
-            <path class="bg-scheme__contour" d="M368 300 V190" />
-            <rect
-              class="bg-scheme__object"
-              x="152"
-              y="300"
-              width="256"
-              height="208"
-              rx="8"
-            />
-            <path
-              class="bg-scheme__object"
-              d="M152 348 H408M152 396 H408M152 444 H408"
-            />
-            <path class="bg-scheme__object" d="M216 300 V508M344 300 V508" />
-            <path
-              class="bg-scheme__path"
-              d="M452 118 C 430 160, 360 180, 300 178"
-            />
-            <circle class="bg-scheme__dot" cx="452" cy="118" r="7" />
-            <circle class="bg-scheme__dot" cx="280" cy="300" r="6" />
-          </svg>
-        </div>
-        <div class="bg-ticks" aria-hidden="true">
-          <span class="deco__ticks deco__ticks--a"
-            ><i class="deco__tick" /><i class="deco__tick" /><i
-              class="deco__tick" /><i class="deco__tick" /><i
-              class="deco__tick"
-          /></span>
-          <span class="deco__ticks deco__ticks--b"
-            ><i class="deco__tick" /><i class="deco__tick" /><i
-              class="deco__tick" /><i class="deco__tick" /><i
-              class="deco__tick"
-          /></span>
-          <span class="deco__ticks deco__ticks--c"
-            ><i class="deco__tick" /><i class="deco__tick" /><i
-              class="deco__tick" /><i class="deco__tick" /><i
-              class="deco__tick" /><i class="deco__tick" /><i
-              class="deco__tick" /><i class="deco__tick"
-          /></span>
-          <span class="deco__ticks deco__ticks--d"
-            ><i class="deco__tick" /><i class="deco__tick" /><i
-              class="deco__tick" /><i class="deco__tick"
-          /></span>
-        </div>
-        <div class="shell">
-          <span class="kicker">Документы</span>
-          <h2 class="h2 mt-4">
-            Договор и закрывающие документы
-          </h2>
-          <p class="lead mt-4 max-w-4xl">
-            Комплект документов зависит от формы оплаты и требований вашей
-            бухгалтерии. Ниже — что входит в каждый пакет;
-            состав и сроки согласуем до подачи техники.
-          </p>
-          <p class="note note--comment mt-6">
-            Работаем с НДС и без НДС. Электронный документооборот — по
-            согласованию: Диадок, СБИС или сканы с подписью.
-          </p>
-          <div class="tabs mt-8" data-tabs>
-            <div
-              class="tabs__list"
-              role="tablist"
-              aria-label="Документы для заказчика"
-            >
-              <button
-                v-for="tab in docTabs"
-                :id="`normativy-tab-${tab.id}`"
-                :key="tab.id"
-                type="button"
-                class="tabs__tab"
-                role="tab"
-                :aria-controls="`normativy-panel-${tab.id}`"
-              >
-                {{ tab.label
-                }}<span class="tabs__count">{{ tab.cards.length }}</span>
-              </button>
-            </div>
-            <div class="tabs__panels">
-              <section
-                v-for="tab in docTabs"
-                :id="`normativy-panel-${tab.id}`"
-                :key="tab.id"
-                class="tabs__panel"
-                role="tabpanel"
-                :aria-labelledby="`normativy-tab-${tab.id}`"
-              >
-                <div class="docpanel__head">
-                  <h3 class="docpanel__title">{{ tab.title }}</h3>
-                  <span class="docpanel__count">{{ tab.cards.length }}</span>
-                </div>
-                <p class="docpanel__note">{{ tab.note }}</p>
-                <div class="docgrid">
-                  <article
-                    v-for="card in tab.cards"
-                    :key="card.code"
-                    class="panel doc-card p-6 reveal"
-                  >
-                    <span class="doc-card__code">{{ card.code }}</span>
-                    <h4 class="doc-card__name">{{ card.name }}</h4>
-                    <p class="panel__meta mt-3">{{ card.text }}</p>
-                  </article>
-                </div>
-              </section>
-            </div>
-          </div>
-          <aside id="tendery" aria-labelledby="tender-title" class="mt-10 grid gap-6 rounded-2xl bg-[#fff9e0] p-6 text-[#20272d] sm:p-9 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-            <div>
-              <SiteIcon name="docs" class="mb-4 h-9 w-9 text-[#7a6200]" />
-              <h3 id="tender-title" class="m-0 text-2xl font-extrabold leading-tight tracking-tight text-[#20272d]">Участвуем в тендерах и закупках</h3>
-              <p class="mt-4 mb-0 max-w-2xl text-sm leading-relaxed text-[#4e555b]">44-ФЗ, 223-ФЗ и коммерческие закупки. Подготовим предложение по форме заказчика, сведения о технике и подтверждение опыта под требования вашей закупки.</p>
-            </div>
-            <div class="rounded-xl border border-[#dfe4ea] bg-white p-6">
-              <p class="m-0 text-base font-bold text-[#20272d]">Обсудим вашу закупку</p>
-              <p class="mt-3 mb-5 text-sm leading-relaxed text-[#4e555b]">Укажите номер закупки и срок подачи в комментарии к заявке.</p>
-              <a href="#zayavka" data-tender-cta class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-transparent bg-[#ffdc00] px-5 py-3 text-sm font-bold text-[#171b1f]! no-underline! transition-colors hover:border-[#171b1f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a6200] motion-reduce:transition-none">Обсудить тендер</a>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <section id="cta" class="cta-band band">
+      <div class="bg-white">
+      <section id="cta" data-palette="oil" class="cta-band band">
         <div class="shell cta-band__inner">
           <div class="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-end">
             <div>
@@ -928,7 +906,7 @@ onBeforeUnmount(() => {
               <h2 class="h2 mt-4">
                 Опишите работы — подберём машину и посчитаем смету
               </h2>
-              <p class="mt-4 max-w-2xl text-[#2b1a10]">
+              <p class="mt-4 max-w-2xl">
                 Достаточно вида работ, объёма, адреса объекта и сроков.
                 Диспетчер предложит класс машины и сменное оборудование,
                 посчитает смену с доставкой и подскажет, что нужно для допуска
@@ -962,6 +940,7 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
+      </div>
       <section id="geografiya" class="band on-light">
         <div class="shell">
           <span class="kicker">Доставка и допуск</span>
@@ -976,7 +955,7 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section id="faq" class="band bg-night text-snow">
+      <section id="faq" data-palette="oil" class="band">
         <div class="shell">
           <span class="kicker">Вопросы и ответы</span>
           <h2 class="h2 mt-4">Частые вопросы об аренде</h2>
@@ -1001,3 +980,234 @@ onBeforeUnmount(() => {
     <SiteFooter v-if="site" :site="site" />
   </div>
 </template>
+<style scoped>
+:is(#uslugi, #podbor, #poryadok, #garantii, #cta) {
+  border-radius: 32px;
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  :is(#uslugi, #podbor, #poryadok, #garantii, #cta) {
+    border-radius: 80px;
+  }
+}
+#faq {
+  background-image: none !important;
+}
+#faq::before {
+  display: none;
+}
+#smena :deep(.matpanel) {
+  background: #edeff5;
+  border: 0;
+  border-radius: 8px;
+  color: #333;
+}
+#smena :deep(.matpanel__body) {
+  background: transparent;
+}
+#smena :deep(.table-scroll) {
+  background: #f9fafc;
+  border-color: #e3e4e8;
+}
+#formaty :deep(.linecard .btn) {
+  background: #343b42;
+  border-color: #343b42;
+  color: #fff;
+}
+#formaty :deep(.linecard .btn:hover) {
+  background: #293d46;
+  border-color: #293d46;
+  color: #fff;
+}
+/* Documents retain their original decoration; the footer is outside main. */
+main > .on-light:not(#dokumenty)::before,
+main > .on-light:not(#dokumenty)::after,
+main > .on-light:not(#dokumenty) :deep(.deco),
+main > .on-light:not(#dokumenty) :deep(.bg-ticks) {
+  display: none !important;
+}
+main section:not(#dokumenty) :deep(.deco__dot),
+main section:not(#dokumenty) :deep(.deco__ring-dot) {
+  display: none !important;
+}
+main > .on-light {
+  --color-ink: #333;
+  --color-ink2: #4b535c;
+  --color-steel: #4b535c;
+  --color-ember-ink: #333;
+  --color-sand: #f9fafc;
+  --color-sand2: #edeff5;
+  --color-line: #e3e4e8;
+  --color-snow: #333;
+  --color-mist: #4b535c;
+  --color-flame: #ffdc00;
+  --color-flame2: #ffdc00;
+  --grad-flame: linear-gradient(#ffdc00, #ffdc00);
+  color: #333;
+  background: #f9fafc;
+}
+main > .on-light :deep(.h2) {
+  font-size: clamp(28px, 3.06vw, 58.66px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: normal;
+  text-transform: none;
+}
+main > .on-light :deep(:is(.h3, .matpanel__title, .docpanel__title, .doc-card__name)) {
+  color: #333;
+  letter-spacing: normal;
+  text-transform: none;
+}
+main > .on-light :deep(:is(.panel, .linecard, .stat, .tabs__panel)) {
+  border-color: #e3e4e8;
+  border-radius: 8px;
+  background: #edeff5;
+  color: #333;
+  box-shadow: none;
+}
+main > .on-light :deep(:is(.linecard__body, .matpanel__body, .docpanel__head)) {
+  background: #e3e4e8;
+}
+main > .on-light :deep(.stat__value) {
+  background: none;
+  color: #333;
+  -webkit-text-fill-color: #333;
+}
+main > .on-light :deep(:is(.btn, .tabs__tab)) {
+  border-radius: 20px;
+  border-color: #e3e4e8;
+  background: #e3e4e8;
+  color: #333;
+  box-shadow: none;
+}
+main > .on-light :deep(:is(.btn--primary, .tabs__tab[aria-selected="true"])) {
+  background: #ffdc00;
+  border-color: #ffdc00;
+  color: #333;
+}
+main > .on-light :deep(:is(.btn, .tabs__tab):hover) {
+  border-color: #333;
+  color: #333;
+}
+main > .on-light :deep(:is(a, button):focus-visible) {
+  outline: 2px solid #333;
+  outline-offset: 4px;
+}
+main > .on-light :deep(.text-flame) {
+  color: #333;
+}
+main > .on-light :deep(:is(.tbl td, .tbl th, .matpanel__text, .panel__meta)) {
+  color: #333;
+}
+main > .on-light :deep(.tbl th) {
+  background: #e3e4e8;
+}
+#tendery {
+  border-radius: 8px;
+  background: #293d46;
+  color: #f4f5f2;
+}
+#tendery :deep(:is(h3, p)) {
+  color: #f4f5f2;
+}
+#tendery :deep(svg) {
+  color: #f5c842;
+}
+#tendery > div:last-child {
+  background: #607780;
+  border-color: #607780;
+  border-radius: 8px;
+}
+#tendery > div:last-child :deep(p) {
+  color: #fff;
+}
+#tendery :deep([data-tender-cta]) {
+  background: #f5c842;
+  color: #293d46 !important;
+}
+#dokumenty :deep(.tabs__panel) {
+  padding: clamp(20px, 2.1vw, 40px);
+}
+#dokumenty :deep(.doc-card) {
+  background: #e3e4e8;
+}
+#dokumenty :deep(.docpanel__head) {
+  background: transparent;
+}
+[data-palette] {
+  --color-flame: #f5c842;
+  --color-flame2: #f5c842;
+  --color-snow: #f4f5f6;
+  --color-mist: #f4f5f6;
+  --color-night: #343b42;
+  --color-void: #343b42;
+  --color-panel: #343b42;
+  --color-panel2: #343b42;
+  --color-line: #78828a;
+  --color-line-dark: #78828a;
+  --color-line2: #78828a;
+  --grad-ink: linear-gradient(#343b42, #343b42);
+  --grad-flame: linear-gradient(#f5c842, #f5c842);
+  --grad-flame-soft: linear-gradient(112deg, rgb(120 130 138 / 12%), transparent);
+  background: #343b42 !important;
+  color: #f4f5f6 !important;
+}
+[data-palette="oil"] {
+  --color-snow: #f4f5f2;
+  --color-mist: #f4f5f2;
+  --color-line: #607780;
+  background: #293d46 !important;
+  color: #f4f5f2 !important;
+}
+[data-palette="oil"] :deep([data-direction-card]),
+#faq :deep(.panel) {
+  background: #293d46 !important;
+  border-color: #607780 !important;
+  color: #f4f5f2 !important;
+}
+[data-palette="oil"] :deep([data-direction-card]:hover) {
+  background: #343b42 !important;
+  border-color: #f5c842 !important;
+}
+[data-palette] :deep(.kicker),
+[data-palette] :deep(.text-flame),
+[data-palette] :deep(.text-flame2),
+[data-palette] :deep(.text-\[\#ffdc00\]) {
+  color: #f5c842 !important;
+}
+[data-palette] :deep(.lead),
+[data-palette] :deep(.muted),
+[data-palette] :deep(.acc__body) {
+  color: var(--color-snow) !important;
+}
+[data-palette] :deep(.linecard),
+[data-palette] :deep(.panel),
+[data-palette] :deep(.chip),
+[data-palette] :deep(.acc),
+[data-palette] :deep([data-direction-card]) {
+  background: #343b42 !important;
+  border-color: #78828a !important;
+  color: #f4f5f6 !important;
+  box-shadow: none;
+}
+[data-palette] :deep([data-direction-card]:hover),
+[data-palette] :deep(.chip:hover) {
+  border-color: #f5c842 !important;
+  background: #293d46 !important;
+}
+[data-palette] :deep(.btn--primary),
+[data-palette="oil"] :deep(.btn--ink) {
+  background: #f5c842 !important;
+  border-color: #f5c842 !important;
+  color: #293d46 !important;
+}
+[data-palette="oil"]::before {
+  background-image: linear-gradient(90deg, rgb(96 119 128 / 25%) 1px, transparent 1px), linear-gradient(rgb(96 119 128 / 25%) 1px, transparent 1px);
+}
+[data-palette] :deep(a:focus-visible),
+[data-palette] :deep(button:focus-visible),
+[data-palette] :deep(summary:focus-visible) {
+  outline: 2px solid #f5c842;
+  outline-offset: 4px;
+}
+</style>

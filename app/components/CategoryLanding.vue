@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CategoryDetailDto, SiteDto } from "~/types/catalog";
-import { formatPrice, formatPriceFrom } from "~/utils/price";
+import { formatPriceFrom } from "~/utils/price";
 
 const props = defineProps<{ category: CategoryDetailDto; site: SiteDto | null }>();
 
@@ -8,17 +8,18 @@ const title = computed(() => props.category.h1 || props.category.title);
 </script>
 
 <template>
-  <article data-lead-page :data-category-slug="category.slug" :data-category-label="category.title">
+  <article class="text-coal [&_h1]:text-coal [&_h2]:text-coal" data-lead-page data-category-page :data-category-slug="category.slug" :data-category-label="category.title">
     <PageBanner scope="category" :slug="category.slug" />
 
     <SiteBreadcrumbs :items="category.breadcrumbs.map((crumb) => ({ name: crumb.name, path: crumb.path }))" />
 
     <h1>{{ title }}</h1>
-    <p v-if="category.shortDesc" class="lead">{{ category.shortDesc }}</p>
-
-    <figure v-if="category.image" class="mt-6 max-w-3xl">
-      <img :src="category.image" :alt="title" width="960" height="640" fetchpriority="high" class="aspect-[3/2] w-full rounded-card object-cover">
-    </figure>
+    <div v-if="category.image || category.shortDesc" class="mt-6 grid items-start gap-6 lg:gap-10" :class="category.image && category.shortDesc ? 'md:grid-cols-2' : ''" data-category-intro>
+      <figure v-if="category.image" class="m-0 min-w-0 max-w-3xl rounded-card bg-[#EDEFF5]">
+        <img :src="category.image" :alt="title" width="960" height="640" fetchpriority="high" class="aspect-[3/2] w-full rounded-card object-contain">
+      </figure>
+      <p v-if="category.shortDesc" class="m-0! min-w-0 text-lg leading-relaxed text-coal [overflow-wrap:anywhere]">{{ category.shortDesc }}</p>
+    </div>
 
     <ServiceDescription v-if="category.descriptionTopHtml" :html="category.descriptionTopHtml" class="mt-8" data-description-top />
 
@@ -37,7 +38,6 @@ const title = computed(() => props.category.h1 || props.category.title);
     <section class="section" data-category-products>
       <h2>Техника этой категории</h2>
       <CatalogModelsGrid :products="category.products" wide :category-slug="category.slug" :category-label="category.title" />
-      <p class="muted">Наличие конкретной модели уточняйте по телефону — парк обновляется.</p>
     </section>
 
     <TypePhotoGallery :photos="category.gallery" :label="category.title" />
@@ -50,21 +50,6 @@ const title = computed(() => props.category.h1 || props.category.title);
       :category-label="category.title"
       text="Уточним наличие, рассчитаем смену и сроки подачи на объект."
     />
-
-    <section class="section" style="margin-top: 24px">
-      <h2>Цена и условия</h2>
-      <ul>
-        <li><strong>Стоимость:</strong> {{ formatPriceFrom(category.priceFrom, category.priceUnit) }}</li>
-        <li v-if="category.minOrder"><strong>Минимальный заказ:</strong> {{ category.minOrder }}</li>
-        <li v-if="category.deliveryTerms"><strong>Доставка:</strong> {{ category.deliveryTerms }}</li>
-        <li v-if="category.deliveryPrice"><strong>Доставка отдельно:</strong> {{ formatPrice(category.deliveryPrice) }}</li>
-        <li>
-          <strong>Экипаж:</strong>
-          {{ category.crewAvailable ? "с машинистом" : "без экипажа" }}
-          <template v-if="category.withoutCrewAvailable && category.crewAvailable"> или без экипажа</template>
-        </li>
-      </ul>
-    </section>
 
     <div v-if="category.seoTextHtml" class="section [overflow-wrap:anywhere]" data-description-bottom v-html="category.seoTextHtml" />
 
@@ -90,6 +75,5 @@ const title = computed(() => props.category.h1 || props.category.title);
       <FaqList :items="category.faq" />
     </section>
 
-    <p v-if="site" class="muted" style="margin-top: 16px">{{ site.priceDisclaimer }}</p>
   </article>
 </template>

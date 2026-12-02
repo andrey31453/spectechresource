@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Decimalish } from "~~/server/utils/dto";
+import { minimumShiftPrices } from "~~/server/utils/dto";
 import {
   toAdminCategory,
   toAdminCategoryListItem,
@@ -8,6 +9,24 @@ import {
 
 const decimal = (value: string): Decimalish => ({ toFixed: () => value });
 const updatedAt = new Date("2026-11-15T10:00:00.000Z");
+
+describe("minimumShiftPrices", () => {
+  it("calculates the numeric minimum independently for each category", () => {
+    const prices = minimumShiftPrices([
+      { categoryId: "a", pricePerShift: decimal("10000.00") },
+      { categoryId: "a", pricePerShift: decimal("900.25") },
+      { categoryId: "a", pricePerShift: decimal("900.26") },
+      { categoryId: "b", pricePerShift: decimal("12000.00") },
+      { categoryId: "c", pricePerShift: null },
+      { categoryId: null, pricePerShift: decimal("100.00") },
+    ]);
+    expect(prices.get("a")?.toFixed(2)).toBe("900.25");
+    expect(prices.get("b")?.toFixed(2)).toBe("12000.00");
+    expect(prices.has("c")).toBe(false);
+    expect(prices.size).toBe(2);
+    expect(minimumShiftPrices([]).size).toBe(0);
+  });
+});
 
 const productInput = {
   id: "product-1",

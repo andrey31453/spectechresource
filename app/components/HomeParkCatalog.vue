@@ -3,7 +3,7 @@ import type { CategoryCardDto, HomeCategoryDto } from "~/types/catalog";
 import { homeCategorySections } from "~/utils/home-type-cards";
 import { formatMoney } from "~/utils/price";
 
-const props = defineProps<{ categories: HomeCategoryDto[]; priceDisclaimer: string }>();
+const props = defineProps<{ categories: HomeCategoryDto[] }>();
 const selected = ref("");
 const sections = computed(() => homeCategorySections(props.categories));
 const cards = computed<CategoryCardDto[]>(() => sections.value
@@ -17,7 +17,7 @@ const tabIdle = "border-transparent bg-[#E3E4E8] text-coal! hover:border-coal";
 </script>
 
 <template>
-  <section id="tehnika" class="scroll-mt-24 bg-canvas py-[clamp(32px,2.34vw,45px)] text-coal" aria-labelledby="park-title">
+  <section id="tehnika" class="scroll-mt-24 bg-[#F9FAFC] py-[clamp(32px,2.34vw,45px)] text-coal" aria-labelledby="park-title">
     <div class="w-full px-[clamp(20px,5.47vw,105px)]">
       <h2 id="park-title" class="m-0! text-[clamp(28px,3.06vw,58.66px)]! leading-none! font-medium! text-black!">Каталог спецтехники</h2>
       <div class="mt-[clamp(24px,1.82vw,35px)] mb-[clamp(24px,2.35vw,45px)] grid! grid-cols-2 gap-[clamp(8px,1.29vw,24.75px)] md:grid-cols-3 lg:grid-cols-[repeat(var(--park-tabs),minmax(0,1fr))]" :style="{ '--park-tabs': sections.length + 1 }" role="group" aria-label="Разделы техники">
@@ -26,7 +26,7 @@ const tabIdle = "border-transparent bg-[#E3E4E8] text-coal! hover:border-coal";
       </div>
       <div class="grid! grid-cols-1 gap-x-[clamp(16px,1.477vw,28.36px)] gap-y-[clamp(16px,1.19vw,22.85px)] md:grid-cols-2 lg:grid-cols-3" data-park-grid>
         <article v-for="card in cards" :key="card.id" class="flex min-w-0 flex-col overflow-hidden rounded-lg bg-white" data-park-card>
-          <a :href="card.href" :aria-label="card.title" class="block! aspect-[549/305] overflow-hidden bg-canvas p-[clamp(12px,1.04vw,20px)] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-black">
+          <a :href="card.href" :aria-label="card.title" class="block! aspect-[549/305] overflow-hidden bg-[#EDEFF5] p-[clamp(12px,1.04vw,20px)] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-black">
             <img v-if="card.image && !failedImages[card.id]" :src="card.image" :alt="card.title" width="640" height="400" loading="lazy" decoding="async" class="h-full! w-full! object-contain" @error="failedImages[card.id] = true">
             <span v-else class="flex h-full items-center justify-center text-sm text-ash">Фото уточняется</span>
           </a>
@@ -43,7 +43,6 @@ const tabIdle = "border-transparent bg-[#E3E4E8] text-coal! hover:border-coal";
         </article>
       </div>
       <p v-if="!cards.length" class="text-ash!">Техника этого раздела пока не опубликована.</p>
-      <p class="mt-6! mb-0! text-sm leading-relaxed text-ash!">{{ priceDisclaimer }}</p>
     </div>
   </section>
 </template>

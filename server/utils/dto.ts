@@ -13,6 +13,18 @@ export function money(value: Decimalish | null | undefined): string | null {
   return value ? value.toFixed(2) : null;
 }
 
+/** Compare fixed-precision monetary values in cents, without floating-point rounding. */
+export function minimumShiftPrices(products: Array<{ categoryId: string | null; pricePerShift: Decimalish | null }>) {
+  const prices = new Map<string, Decimalish>();
+  const cents = (price: Decimalish) => BigInt(price.toFixed(2).replace(".", ""));
+  for (const product of products) {
+    if (!product.categoryId || !product.pricePerShift) continue;
+    const existing = prices.get(product.categoryId);
+    if (!existing || cents(product.pricePerShift) < cents(existing)) prices.set(product.categoryId, product.pricePerShift);
+  }
+  return prices;
+}
+
 export function toCity(city: { slug: string; name: string; nameIn: string }) {
   return { slug: city.slug, name: city.name, nameIn: city.nameIn };
 }

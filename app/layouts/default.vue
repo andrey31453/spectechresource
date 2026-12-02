@@ -42,7 +42,7 @@ if (site.value) {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-sand text-ink">
+  <div class="flex min-h-screen flex-col bg-sand text-ink has-[[data-category-page]]:bg-[#F9FAFC] has-[[data-product-page]]:bg-[#F9FAFC]">
     <SiteHeader v-if="site" :site="site" :categories="navCategories" :services="services" />
 
     <main v-if="fullBleed" class="flex-1">

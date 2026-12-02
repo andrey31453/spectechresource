@@ -1,4 +1,4 @@
-import { toCategoryCard, toFaq, toProductCard } from "../utils/dto";
+import { minimumShiftPrices, toCategoryCard, toFaq, toProductCard } from "../utils/dto";
 import { buildCategoryIndex, loadPublishedCategories } from "../utils/catalog-tree";
 
 /** Главная: корневые категории с подкатегориями, товары, страницы «Услуги», блоки доверия, FAQ. */
@@ -31,6 +31,7 @@ export default defineEventHandler(async () => {
   ]);
 
   const childCount = new Map(counts.map((row) => [row.parentId, row._count._all]));
+  const prices = minimumShiftPrices(products);
 
   const roots = categories.filter((category) => category.parentId === null);
 
@@ -41,7 +42,7 @@ export default defineEventHandler(async () => {
         .filter((child) => child.parentId === root.id)
         .map((child) =>
           toCategoryCard(
-            { ...child, description: child.descriptionTop?.trim() || child.worksPerformed, _count: { children: 0, products: 0 } },
+            { ...child, priceFrom: prices.get(child.id) ?? null, priceUnit: "SHIFT", description: child.descriptionTop?.trim() || child.worksPerformed, _count: { children: 0, products: 0 } },
             index.pathOf(child),
           ),
         ),

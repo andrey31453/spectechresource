@@ -8,6 +8,9 @@ describe("shared design system", () => {
     const catalog = read("app/components/HomeParkCatalog.vue");
     expect(catalog).toContain("overflow-hidden rounded-lg");
     expect(catalog).toContain("bg-[#E3E4E8]");
+    expect(catalog).toContain("bg-[#F9FAFC]");
+    expect(catalog).toContain("bg-[#EDEFF5]");
+    expect(catalog).not.toContain("linear-gradient");
     expect(catalog).toContain("object-contain");
     expect(catalog).not.toContain("object-cover");
     expect(catalog).not.toContain("Полный парк:");
@@ -185,7 +188,7 @@ describe("shared design system", () => {
     expect(layout).toMatch(/<SiteHeader[^>]*:categories="navCategories"/);
     const navigation = read("app/composables/useCatalogNavigation.ts");
     expect(navigation).toContain('"/api/catalog"');
-    expect(navigation).toContain("parentId === null");
+    expect(navigation).toContain("parentId !== null");
     expect(navigation).not.toContain("/api/home");
   });
   it("does not duplicate Tailwind utilities or global theme in landing CSS", () => {
@@ -201,12 +204,84 @@ describe("shared design system", () => {
     expect(landing).not.toContain("<aside");
     expect(read("app/components/CatalogModelsGrid.vue")).toContain("wide ? 'lg:grid-cols-3 xl:grid-cols-4' : 'xl:grid-cols-3'");
   });
+  it("uses cover for product cards and keeps contain as the carousel default", () => {
+    const carousel = read("app/components/CatalogPhotoCarousel.vue");
+    expect(carousel).toContain('fit?: "contain" | "cover"');
+    expect(carousel).toContain('{ fit: "contain" }');
+    expect(carousel).toContain("fit === 'cover' ? 'object-cover' : 'object-contain'");
+    expect(read("app/components/CatalogModelsGrid.vue")).toMatch(/<CatalogPhotoCarousel[^>]*fit="cover"/);
+    expect(read("app/components/HomeParkCatalog.vue")).toContain("object-contain");
+  });
+  it("pairs a contained category image with its short description without disclaimers", () => {
+    const landing = read("app/components/CategoryLanding.vue");
+    expect(landing).toContain("data-category-intro");
+    expect(landing).toContain("md:grid-cols-2");
+    expect(landing).toContain("rounded-card object-contain");
+    expect(landing).toContain("{{ category.shortDesc }}");
+    expect(landing).not.toContain("Наличие конкретной модели");
+    expect(landing).not.toContain("site.priceDisclaimer");
+  });
+  it("places price units above non-wrapping amounts and handles missing prices", () => {
+    const grid = read("app/components/CatalogModelsGrid.vue");
+    expect(grid).toContain("data-product-prices");
+    for (const field of ["pricePerShift", "pricePerHour"]) {
+      expect(grid).toContain(`formatMoney(product.${field})?.replaceAll('0', 'O')`);
+      expect(grid).toContain(`:aria-label="\`от \${formatMoney(product.${field})} рублей\`"`);
+    }
+    expect(grid).toContain("Смена 8 часов</dt>");
+    expect(grid).toContain("Час</dt>");
+    expect(grid).toContain('v-if="product.pricePerShift"');
+    expect(grid).toContain('v-if="product.pricePerHour"');
+    expect(grid).toContain("whitespace-nowrap text-lg");
+    expect(grid).toContain("Цена по запросу</p>");
+    expect(grid).not.toContain("₽ / смена");
+    expect(grid).not.toContain("₽ / час");
+  });
+  it("uses the home catalog palette on category pages and product cards", () => {
+    expect(read("app/layouts/default.vue")).toContain("has-[[data-category-page]]:bg-[#F9FAFC]");
+    const landing = read("app/components/CategoryLanding.vue");
+    expect(landing).toContain("data-category-page");
+    expect(landing).toContain("bg-[#EDEFF5]");
+    const grid = read("app/components/CatalogModelsGrid.vue");
+    expect(grid).toContain("bg-[#E3E4E8] text-coal");
+    expect(grid).toContain("text-ash");
+    expect(grid).not.toContain("text-muted");
+    const carousel = read("app/components/CatalogPhotoCarousel.vue");
+    expect(carousel).toContain("bg-[#EDEFF5] text-coal");
+    expect(carousel).toContain("hover:bg-flame");
+  });
+  it("styles product detail pages like the home catalog with accessible undotted prices", () => {
+    const page = read("app/pages/catalog/[...path].vue");
+    expect(read("app/layouts/default.vue")).toContain("has-[[data-product-page]]:bg-[#F9FAFC]");
+    expect(page).toContain("data-product-page");
+    expect(page).toContain("data-product-panel");
+    expect(page).toContain("data-product-price-panel");
+    expect(page).toContain("rounded-card bg-flame");
+    expect(page).toContain("data-product-contact");
+    expect(page).toContain("bg-[#172B30]");
+    expect(page).toContain("Аренда техники {{ product.model }}");
+    expect(page).not.toContain("<CtaBlock");
+    expect(page).toContain("bg-[#E3E4E8]");
+    expect(page).toContain("bg-[#EDEFF5]");
+    expect(page).toContain("object-cover");
+    expect(page).not.toContain("Вся категория");
+    expect(page).not.toContain("site.priceDisclaimer");
+    expect(page).toContain('class="mt-6 flex justify-end"');
+    expect(page).toContain("Смена 8 часов</dt>");
+    expect(page).toContain("Час</dt>");
+    for (const field of ["pricePerShift", "pricePerHour"]) {
+      expect(page).toContain(`formatMoney(product.${field})?.replaceAll('0', 'O')`);
+      expect(page).toContain(`:aria-label="\`от \${formatMoney(product.${field})} рублей\`"`);
+    }
+    expect(page).toContain("rounded-[20px]!");
+    expect(page).not.toContain("text-muted");
+  });
   it("offers contextual help and the shared lead form when models are unavailable", () => {
     const grid = read("app/components/CatalogModelsGrid.vue");
     expect(grid).toContain('v-else class="flex min-w-0');
     expect(grid).toContain("data-catalog-empty");
-    expect(grid).toContain("border-danger-line bg-danger-soft");
-    expect(grid).toContain("size-16 shrink-0 text-danger sm:size-20");
+    expect(grid).toContain("border-rail bg-[#E3E4E8]");
+    expect(grid).toContain("size-16 shrink-0 text-coal sm:size-20");
     expect(grid).toContain('aria-hidden="true"');
     expect(grid).toContain('role="status"');
     expect(grid).toContain("Нет техники в списке? Поможем решить вашу задачу");
