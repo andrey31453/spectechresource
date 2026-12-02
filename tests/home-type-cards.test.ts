@@ -14,7 +14,7 @@ const child = (slug: string, title: string, sortOrder = 10): CategoryCardDto => 
   sortOrder,
   childrenCount: 0,
   productsCount: 0,
-  href: `/catalog/earth/${slug}`,
+  href: `/arenda-${slug}-v-moskve`,
 });
 
 const category = (patch: Partial<HomeCategoryDto> = {}): HomeCategoryDto => ({
@@ -30,7 +30,7 @@ const category = (patch: Partial<HomeCategoryDto> = {}): HomeCategoryDto => ({
   sortOrder: 10,
   childrenCount: 2,
   productsCount: 0,
-  href: "/catalog/earth",
+  href: "/arenda-earth-v-moskve",
   children: [child("ekskavatory", "Экскаваторы"), child("katki", "Катки")],
   ...patch,
 });

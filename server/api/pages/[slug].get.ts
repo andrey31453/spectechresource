@@ -1,6 +1,6 @@
 import { renderMarkdown } from "../../utils/markdown";
 import { categoryHref, toFaq, toProductCard } from "../../utils/dto";
-import { buildCategoryIndex, loadPublishedCategories } from "../../utils/catalog-tree";
+import { loadCityUrlSlug } from "../../utils/site-city";
 
 /** Страница сайта (в т.ч. бывшая услуга): markdown, привязанная техника, FAQ. */
 export default defineEventHandler(async (event) => {
@@ -42,8 +42,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const categories = await loadPublishedCategories(prisma);
-  const index = buildCategoryIndex(categories);
+  const citySlug = await loadCityUrlSlug(prisma);
 
   return {
     slug: page.slug,
@@ -58,10 +57,10 @@ export default defineEventHandler(async (event) => {
       categories: page.categories.map((category) => ({
         slug: category.slug,
         title: category.title,
-        href: categoryHref(index.pathOf(category)),
+        href: categoryHref(category.slug, citySlug),
       })),
       products: page.categories.flatMap((category) =>
-        category.products.map((product) => toProductCard(product, index.pathOf(category))),
+        category.products.map((product) => toProductCard(product, citySlug)),
       ),
     },
     faq: toFaq(faq),

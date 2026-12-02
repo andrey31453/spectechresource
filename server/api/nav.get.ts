@@ -1,5 +1,6 @@
 import { toCategoryCard } from "../utils/dto";
-import { buildCategoryIndex, loadPublishedCategories } from "../utils/catalog-tree";
+import { loadPublishedCategories } from "../utils/catalog-tree";
+import { loadCityUrlSlug } from "../utils/site-city";
 
 /**
  * Навигация (шапка, подвал, формы): категории деревом и страницы «Услуги».
@@ -7,8 +8,10 @@ import { buildCategoryIndex, loadPublishedCategories } from "../utils/catalog-tr
  */
 export default defineEventHandler(async () => {
   const prisma = usePrisma();
-  const categories = await loadPublishedCategories(prisma);
-  const index = buildCategoryIndex(categories);
+  const [categories, citySlug] = await Promise.all([
+    loadPublishedCategories(prisma),
+    loadCityUrlSlug(prisma),
+  ]);
 
   const services = await prisma.page.findMany({
     where: { isPublished: true, showOnHome: true },
@@ -24,7 +27,7 @@ export default defineEventHandler(async () => {
       return {
         ...toCategoryCard(
           { ...root, _count: { children: children.length, products: 0 } },
-          index.pathOf(root),
+          citySlug,
         ),
         children: children.map((child) =>
           toCategoryCard(
@@ -33,7 +36,7 @@ export default defineEventHandler(async () => {
               description: child.descriptionTop?.trim() || child.worksPerformed,
               _count: { children: 0, products: 0 },
             },
-            index.pathOf(child),
+            citySlug,
           ),
         ),
       };

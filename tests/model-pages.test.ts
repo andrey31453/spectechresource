@@ -23,7 +23,7 @@ describe("product pages", () => {
   it("переносит товар из формы в заявку", () => {
     const payload = buildLeadPayload({
       requestId: "12345678-1234-4234-8234-123456789012", name: "Иван", phone: "+79991234567",
-      consent: true, place: "equipment", pageUrl: "https://example.com/catalog/ekskavatora/cat-320",
+      consent: true, place: "equipment", pageUrl: "https://example.com/arenda-cat-320-v-moskve",
       categorySlug: "ekskavatora", productId: "product-1",
     });
     const parsed = safeParse(LeadSchema, payload);

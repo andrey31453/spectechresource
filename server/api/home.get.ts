@@ -1,12 +1,15 @@
 import { minimumShiftPrices, toCategoryCard, toFaq, toProductCard } from "../utils/dto";
-import { buildCategoryIndex, loadPublishedCategories } from "../utils/catalog-tree";
+import { loadPublishedCategories } from "../utils/catalog-tree";
+import { loadCityUrlSlug } from "../utils/site-city";
 
 /** Главная: корневые категории с подкатегориями, товары, страницы «Услуги», блоки доверия, FAQ. */
 export default defineEventHandler(async () => {
   const prisma = usePrisma();
 
-  const categories = await loadPublishedCategories(prisma);
-  const index = buildCategoryIndex(categories);
+  const [categories, citySlug] = await Promise.all([
+    loadPublishedCategories(prisma),
+    loadCityUrlSlug(prisma),
+  ]);
 
   const [products, services, advantages, steps, stats, faq, counts] = await Promise.all([
     prisma.product.findMany({
@@ -37,20 +40,17 @@ export default defineEventHandler(async () => {
 
   return {
     categories: roots.map((root) => ({
-      ...toCategoryCard({ ...root, _count: { children: childCount.get(root.id) ?? 0, products: 0 } }, index.pathOf(root)),
+      ...toCategoryCard({ ...root, _count: { children: childCount.get(root.id) ?? 0, products: 0 } }, citySlug),
       children: categories
         .filter((child) => child.parentId === root.id)
         .map((child) =>
           toCategoryCard(
             { ...child, priceFrom: prices.get(child.id) ?? null, priceUnit: "SHIFT", description: child.descriptionTop?.trim() || child.worksPerformed, _count: { children: 0, products: 0 } },
-            index.pathOf(child),
+            citySlug,
           ),
         ),
     })),
-    products: products.map((product) => {
-      const category = product.categoryId ? index.byId.get(product.categoryId) : undefined;
-      return toProductCard(product, category ? index.pathOf(category) : []);
-    }),
+    products: products.map((product) => toProductCard(product, citySlug)),
     services: services.map((service) => ({
       slug: service.slug,
       title: service.title,

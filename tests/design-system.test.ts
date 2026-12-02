@@ -40,7 +40,7 @@ describe("shared design system", () => {
     expect(landing).not.toContain(".btn--primary:hover{box-shadow:");
     expect(buttons).not.toContain("hover:border");
     expect(buttons).toContain("hover:bg-flame2");
-    for (const path of ["app/pages/catalog/[...path].vue", "app/components/CtaBlock.vue", "app/components/HomeParkCatalog.vue", "app/components/LeadDrawer.vue", "app/components/TypePhotoGallery.vue"]) {
+    for (const path of ["app/components/ProductArticle.vue", "app/components/CtaBlock.vue", "app/components/HomeParkCatalog.vue", "app/components/LeadDrawer.vue", "app/components/TypePhotoGallery.vue"]) {
       expect(read(path)).not.toContain("hover:border");
     }
     const css = read("app/assets/css/tailwind.css");
@@ -264,7 +264,7 @@ describe("shared design system", () => {
     expect(carousel).toContain("hover:bg-flame");
   });
   it("styles product detail pages like the home catalog with accessible undotted prices", () => {
-    const page = read("app/pages/catalog/[...path].vue");
+    const page = read("app/components/ProductArticle.vue");
     expect(read("app/layouts/default.vue")).toContain("has-[[data-product-page]]:bg-white");
     expect(page).toContain("data-product-page");
     expect(page).toContain("data-product-panel");
@@ -294,7 +294,7 @@ describe("shared design system", () => {
     expect(page).toContain("[&>div]:border-b");
     expect(page).toContain("[&_dd]:font-medium!");
     expect(page).toContain("[&_dt]:font-medium");
-    expect(page).toContain("watch(() => product.value?.id");
+    expect(page).toContain("watch(() => props.product.id");
     expect(page).toContain("object-cover");
     expect(page).not.toContain("Вся категория");
     expect(page).not.toContain("site.priceDisclaimer");

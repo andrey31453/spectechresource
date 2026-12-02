@@ -8,7 +8,7 @@ export interface CityDto {
   nameIn: string;
 }
 
-/** Карточка категории в списках и дереве. `href` — готовый адрес `/catalog/…`. */
+/** Карточка категории в списках и дереве. `href` — готовый адрес `/arenda-…`. */
 export interface CategoryCardDto {
   id: string;
   parentId: string | null;
@@ -32,7 +32,6 @@ export interface ProductCardDto {
   id: string;
   slug: string;
   categorySlug: string | null;
-  categoryPath: string; // "zemlyanye-raboty/gusenichnogo-ekskavatora"
   categoryTitle: string | null;
   brand: string;
   model: string;

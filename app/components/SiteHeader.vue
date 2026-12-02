@@ -54,6 +54,12 @@ onBeforeUnmount(() => {
 const isActive = (path: string) => path === "/catalog"
   ? route.path === "/catalog" || route.path.startsWith("/catalog/")
   : route.path === path || (path !== "/" && route.path.startsWith(`${path}/`));
+/** Категории и товары живут в корне под /arenda-…, а не под /catalog. */
+const catalogActive = computed(() =>
+  route.path === "/catalog"
+  || route.path.startsWith("/catalog/")
+  || route.path.startsWith("/arenda-"),
+);
 </script>
 
 <template>
@@ -69,7 +75,7 @@ const isActive = (path: string) => path === "/catalog"
       <nav class="hidden flex-1 items-center justify-evenly gap-4 lg:flex" aria-label="Основное меню">
         <span :class="[navStatic, 'gap-2']"><SiteIcon name="mockup-pin" class="h-[clamp(24px,2.1406vw,41.1px)] w-[clamp(16px,1.4036vw,26.95px)] shrink-0" />Москва</span>
         <details class="group relative" @click="handleMenuClick">
-          <summary :class="[navItem, 'cursor-pointer list-none [&::-webkit-details-marker]:hidden', isActive('/catalog') ? 'text-black' : '']">Каталог</summary>
+          <summary :class="[navItem, 'cursor-pointer list-none [&::-webkit-details-marker]:hidden', catalogActive ? 'text-black' : '']">Каталог</summary>
           <div class="absolute left-0 top-full max-h-[70dvh] w-80 overflow-auto rounded-card border border-rail bg-white p-2 text-coal shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]">
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
           </div>
@@ -91,7 +97,7 @@ const isActive = (path: string) => path === "/catalog"
           <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-[20px] border border-rail text-coal transition-colors hover:border-coal/40 hover:bg-black/5 focus-visible:outline-flame [&::-webkit-details-marker]:hidden" aria-label="Меню"><SiteIcon name="menu" class="size-5" :stroke-width="2" /><span class="sr-only">Меню</span></summary>
           <nav class="absolute right-0 top-full max-h-[75dvh] w-[min(320px,calc(100vw-40px))] overflow-auto border border-rail bg-white px-5 py-3 text-coal shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]" aria-label="Мобильное меню">
             <a href="#zayavka" class="mb-2 flex min-h-11 items-center justify-center rounded-[20px] bg-flame px-4 text-sm font-medium text-coal transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-flame min-[550px]:hidden">Запросить расчет</a>
-            <NuxtLink to="/catalog" :class="[menuLink, isActive('/catalog') ? menuActive : '']">Каталог техники</NuxtLink>
+            <NuxtLink to="/catalog" :class="[menuLink, catalogActive ? menuActive : '']">Каталог техники</NuxtLink>
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
             <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="[menuLink, isActive(service.href) ? menuActive : '']">{{ service.title }}</NuxtLink>
             <NuxtLink to="/stoimost" :class="[menuLink, isActive('/stoimost') ? 'text-black' : '']">Стоимость</NuxtLink>

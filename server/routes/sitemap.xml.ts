@@ -1,5 +1,5 @@
-import { buildCategoryIndex } from "../utils/catalog-tree";
-import { categoryHref } from "../utils/dto";
+import { categoryHref, productHref } from "../utils/dto";
+import { loadCityUrlSlug } from "../utils/site-city";
 
 /** Карта сайта: статические страницы + категории каталога + товары + страницы. */
 export default defineEventHandler(async (event) => {
@@ -9,18 +9,17 @@ export default defineEventHandler(async (event) => {
   } = useRuntimeConfig();
   const base = String(siteUrl).replace(/\/+$/, "");
 
-  const categories = await prisma.category.findMany({
-    where: { isPublished: true },
-    orderBy: { sortOrder: "asc" },
-    select: { id: true, parentId: true, slug: true, updatedAt: true },
-  });
-  const index = buildCategoryIndex(categories);
-
-  const [products, pages] = await Promise.all([
+  const [citySlug, categories, products, pages] = await Promise.all([
+    loadCityUrlSlug(prisma),
+    prisma.category.findMany({
+      where: { isPublished: true },
+      orderBy: { sortOrder: "asc" },
+      select: { id: true, parentId: true, slug: true, updatedAt: true },
+    }),
     prisma.product.findMany({
       where: { isPublished: true, category: { isPublished: true } },
       orderBy: { sortOrder: "asc" },
-      select: { slug: true, updatedAt: true, category: { select: { id: true } } },
+      select: { slug: true, updatedAt: true },
     }),
     prisma.page.findMany({
       where: { isPublished: true },
@@ -37,19 +36,15 @@ export default defineEventHandler(async (event) => {
     { path: "/stoimost", priority: "0.8" },
     { path: "/kontakty", priority: "0.6" },
     ...categories.map((category) => ({
-      path: categoryHref(index.pathOf(category)),
+      path: categoryHref(category.slug, citySlug),
       lastmod: day(category.updatedAt),
       priority: category.parentId ? "0.8" : "0.9",
     })),
-    ...products.flatMap((product) => {
-      const category = product.category ? index.byId.get(product.category.id) : undefined;
-      if (!category) return [];
-      return [{
-        path: categoryHref([...index.pathOf(category), product.slug]),
-        lastmod: day(product.updatedAt),
-        priority: "0.7",
-      }];
-    }),
+    ...products.map((product) => ({
+      path: productHref(product.slug, citySlug),
+      lastmod: day(product.updatedAt),
+      priority: "0.7",
+    })),
     ...pages.map((page) => ({
       path: `/${page.slug}`,
       lastmod: day(page.updatedAt),

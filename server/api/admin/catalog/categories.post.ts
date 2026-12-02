@@ -3,8 +3,9 @@ import { requireAdmin } from "../../../utils/admin-guard";
 import { readValidBody, throwConflict, throwNotFound } from "../../../utils/admin-request";
 import { toAdminCategoryListItem } from "../../../utils/catalog-admin";
 import { isUniqueViolation } from "../../../utils/leads";
+import { publishedProductSlugTaken } from "../../../utils/product-slugs";
 
-/** Новая категория каталога: код в адресе (`/catalog/{slug}`) должен быть свободен. */
+/** Новая категория каталога: код глобально уникален и входит в адрес `/arenda-{slug}-v-{city}`. */
 export default defineEventHandler(async (event) => {
   requireAdmin(event);
   const input = await readValidBody(event, CategoryCreateSchema);
@@ -13,12 +14,10 @@ export default defineEventHandler(async (event) => {
   if (input.parentId) {
     const parent = await prisma.category.findUnique({ where: { id: input.parentId }, select: { id: true } });
     if (!parent) throwNotFound("Родительская категория не найдена");
+  }
 
-    const clash = await prisma.product.findFirst({
-      where: { categoryId: input.parentId, slug: input.slug },
-      select: { id: true },
-    });
-    if (clash) throwConflict("Адрес уже занят товаром в этой категории");
+  if (await publishedProductSlugTaken(prisma, input.slug)) {
+    throwConflict("Код уже занят товаром — выберите другой код");
   }
 
   try {

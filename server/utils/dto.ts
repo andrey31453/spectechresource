@@ -1,9 +1,13 @@
 /**
  * DTO для публичного API: Prisma-модели → плоский JSON.
  * Decimal отдаём строкой (в JSON он и так станет строкой, но так контракт явный).
- * Путь категории (`path`) — массив слагов от корня до самой категории: из него
- * собирается вложенный адрес `/catalog/…`.
+ * Адреса категорий и товаров плоские и зависят только от их кода и города:
+ * Оба адреса — `/arenda-{slug}-v-{city}`.
  */
+
+import { categoryHref, productHref } from "../../shared/utils/catalog-urls";
+
+export { categoryHref, productHref };
 
 export type Decimalish = { toFixed(fractionDigits: number): string };
 
@@ -29,10 +33,6 @@ export function toCity(city: { slug: string; name: string; nameIn: string }) {
   return { slug: city.slug, name: city.name, nameIn: city.nameIn };
 }
 
-export function categoryHref(path: string[]): string {
-  return `/catalog${path.length ? `/${path.join("/")}` : ""}`;
-}
-
 export function toCategoryCard(
   category: {
     id: string;
@@ -48,7 +48,7 @@ export function toCategoryCard(
     sortOrder?: number;
     _count?: { children: number; products: number };
   },
-  path: string[],
+  citySlug: string,
 ) {
   return {
     id: category.id,
@@ -63,7 +63,7 @@ export function toCategoryCard(
     sortOrder: category.sortOrder ?? 0,
     childrenCount: category._count?.children ?? 0,
     productsCount: category._count?.products ?? 0,
-    href: categoryHref(path),
+    href: categoryHref(category.slug, citySlug),
   };
 }
 
@@ -80,13 +80,12 @@ export function toProductCard(
     specs: Array<{ name: string; value: string }>;
     category?: { slug: string; title: string } | null;
   },
-  categoryPath: string[],
+  citySlug: string,
 ) {
   return {
     id: product.id,
     slug: product.slug,
     categorySlug: product.category?.slug ?? null,
-    categoryPath: categoryPath.join("/"),
     categoryTitle: product.category?.title ?? null,
     brand: product.brand,
     model: product.model,
@@ -96,7 +95,7 @@ export function toProductCard(
     photo: product.photos[0] ?? null,
     photos: product.photos,
     specs: product.specs.map((spec) => ({ name: spec.name, value: spec.value })),
-    href: categoryHref([...categoryPath, product.slug]),
+    href: productHref(product.slug, citySlug),
   };
 }
 

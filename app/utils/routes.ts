@@ -1,12 +1,18 @@
+import { categoryHref, productHref } from "#shared/utils/catalog-urls";
+
 /** ЧПУ проекта — в одном месте, чтобы ссылки не расходились (ADR-6: без завершающего слеша). */
 
-/** Все категории и товары живут под префиксом `/catalog`. */
-export function categoryPath(...slugs: Array<string | null | undefined>): string {
-  const parts = slugs.filter((slug): slug is string => Boolean(slug));
-  return `/catalog${parts.length ? `/${parts.join("/")}` : ""}`;
+export { categoryHref, productHref, cityUrlSlug } from "#shared/utils/catalog-urls";
+
+/** Категория: `/arenda-{slug}-v-{city}`. Вложенность дерева на адрес не влияет. */
+export function categoryPath(slug: string, citySlug: string): string {
+  return categoryHref(slug, citySlug);
 }
 
-/** Товар — последний сегмент пути своей категории. */
-export function productPath(categorySlugs: Array<string | null | undefined>, productSlug: string): string {
-  return categoryPath(...categorySlugs, productSlug);
+/** Товар: `/arenda-{slug}-v-{city}`. */
+export function productPath(slug: string, citySlug: string): string {
+  return productHref(slug, citySlug);
 }
+
+/** Корень каталога остаётся отдельной страницей-списком. */
+export const CATALOG_PATH = "/catalog";

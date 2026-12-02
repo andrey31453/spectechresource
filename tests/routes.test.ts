@@ -2,28 +2,28 @@ import { describe, expect, it } from "vitest";
 import { categoryPath, productPath } from "~/utils/routes";
 
 describe("categoryPath", () => {
-  it("ведёт в корень каталога без вложенных сегментов (ADR-6)", () => {
-    expect(categoryPath()).toBe("/catalog");
-    expect(categoryPath()).not.toMatch(/\/$/);
+  it("строит плоский адрес из кода категории и города", () => {
+    expect(categoryPath("ekskavator", "moskve")).toBe("/arenda-ekskavator-v-moskve");
+    expect(categoryPath("gusenichnogo-ekskavatora", "moskve")).toBe(
+      "/arenda-gusenichnogo-ekskavatora-v-moskve",
+    );
   });
 
-  it("вкладывает категории друг в друга и пропускает пустые сегменты", () => {
-    expect(categoryPath("zemlyanye-raboty", "gusenichnogo-ekskavatora")).toBe(
-      "/catalog/zemlyanye-raboty/gusenichnogo-ekskavatora",
-    );
-    expect(categoryPath("zemlyanye-raboty", null, undefined)).toBe("/catalog/zemlyanye-raboty");
+  it("не зависит от вложенности и не ставит завершающий слеш", () => {
+    expect(categoryPath("mini-pogruzchik", "moskve")).not.toContain("/catalog/");
+    expect(categoryPath("mini-pogruzchik", "moskve")).not.toMatch(/\/$/);
   });
 });
 
 describe("productPath", () => {
-  it("вкладывает товар в путь своей категории без завершающего слеша", () => {
-    const path = productPath(["zemlyanye-raboty", "gusenichnogo-ekskavatora"], "cat-320");
+  it("строит адрес товара с префиксом аренды и городом", () => {
+    const path = productPath("jcb-3cx", "moskve");
 
-    expect(path).toBe("/catalog/zemlyanye-raboty/gusenichnogo-ekskavatora/cat-320");
+    expect(path).toBe("/arenda-jcb-3cx-v-moskve");
     expect(path).not.toMatch(/\/$/);
   });
 
-  it("не включает город в адрес", () => {
-    expect(productPath(["mini-ekskavatora"], "cat-320")).toBe("/catalog/mini-ekskavatora/cat-320");
+  it("не включает категорию в адрес", () => {
+    expect(productPath("cat-320", "moskve")).toBe("/arenda-cat-320-v-moskve");
   });
 });

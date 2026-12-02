@@ -4,10 +4,11 @@ import { requireAdmin } from "../../../../utils/admin-guard";
 import { readValidBody, throwConflict, throwFieldError, throwNotFound } from "../../../../utils/admin-request";
 import { toAdminProduct } from "../../../../utils/catalog-admin";
 import { isUniqueViolation } from "../../../../utils/leads";
+import { categorySlugExists, publishedProductSlugTaken } from "../../../../utils/product-slugs";
 
 /**
  * Новый товар. Опубликованный обязан иметь категорию; неопубликованный может быть без неё.
- * `(categoryId, slug)` и `(categoryId, brand, model)` уникальны.
+ * `(categoryId, brand, model)` уникальна, а опубликованный `slug` — общий на весь каталог.
  */
 export default defineEventHandler(async (event) => {
   requireAdmin(event);
@@ -18,22 +19,25 @@ export default defineEventHandler(async (event) => {
     const category = await prisma.category.findUnique({ where: { id: input.categoryId }, select: { id: true, parentId: true } });
     if (!category) throwNotFound("Категория не найдена");
     if (!category.parentId) throwFieldError("categoryId", "Товар можно назначить только во вложенную категорию");
-
-    const slug = input.slug ?? modelSlug(input.brand, input.model);
-    const clash = await prisma.category.findFirst({
-      where: { parentId: input.categoryId, slug },
-      select: { id: true },
-    });
-    if (clash) throwConflict("Адрес пересекается с подкатегорией");
   } else if (input.isPublished) {
     throw createError({ statusCode: 400, message: "Сначала назначьте категорию товару" });
+  }
+
+  const slug = input.slug ?? modelSlug(input.brand, input.model);
+  if (input.isPublished) {
+    if (await publishedProductSlugTaken(prisma, slug)) {
+      throwConflict("Товар с таким кодом уже опубликован — выберите другой код");
+    }
+    if (await categorySlugExists(prisma, slug)) {
+      throwConflict("Код уже занят категорией — выберите другой код");
+    }
   }
 
   try {
     const product = await prisma.product.create({
       data: {
         categoryId: input.categoryId ?? null,
-        slug: input.slug ?? modelSlug(input.brand, input.model),
+        slug,
         brand: input.brand,
         model: input.model,
         shortDesc: input.shortDesc ?? null,

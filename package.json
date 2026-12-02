@@ -20,6 +20,7 @@
     "images:prepare": "tsx scripts/prepare-images.ts",
     "catalog:import": "tsx scripts/import-catalog.ts",
     "catalog:deduplicate": "tsx scripts/deduplicate-catalog.ts",
+    "catalog:merge-duplicates": "tsx scripts/merge-duplicate-products.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",

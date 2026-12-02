@@ -28,7 +28,7 @@ describe("toCity", () => {
 });
 
 describe("toCategoryCard", () => {
-  const path = ["zemlyanye-raboty", "gusenichnogo-ekskavatora"];
+  const citySlug = "moskve";
 
   it("превращает Decimal в строку и сохраняет единицу цены", () => {
     expect(
@@ -42,7 +42,7 @@ describe("toCategoryCard", () => {
         priceUnit: "SHIFT",
         sortOrder: 30,
         _count: { children: 0, products: 3 },
-      }, path),
+      }, citySlug),
     ).toEqual({
       id: "cat-1",
       parentId: "root-1",
@@ -56,7 +56,7 @@ describe("toCategoryCard", () => {
       sortOrder: 30,
       childrenCount: 0,
       productsCount: 3,
-      href: "/catalog/zemlyanye-raboty/gusenichnogo-ekskavatora",
+      href: "/arenda-gusenichnogo-ekskavatora-v-moskve",
     });
   });
 
@@ -71,7 +71,7 @@ describe("toCategoryCard", () => {
         priceFrom: null,
         priceUnit: "SHIFT",
         gallery: ["/uploads/type-cover.webp", "/uploads/type-2.webp"],
-      }, ["mini-ekskavatora"]).image,
+      }, citySlug).image,
     ).toBe("/uploads/type-cover.webp");
   });
 
@@ -85,13 +85,13 @@ describe("toCategoryCard", () => {
         nameGenitive: "траншеекопателя",
         priceFrom: null,
         priceUnit: "PER_METER",
-      }, ["transheekopatel"]).priceFrom,
+      }, citySlug).priceFrom,
     ).toBeNull();
   });
 });
 
 describe("toProductCard", () => {
-  const categoryPath = ["zemlyanye-raboty", "gusenichnogo-ekskavatora"];
+  const citySlug = "moskve";
   const product = {
     id: "p1",
     slug: "cat-320",
@@ -112,11 +112,10 @@ describe("toProductCard", () => {
   };
 
   it("отдаёт цены строками, первое фото и характеристики без sortOrder", () => {
-    expect(toProductCard(product, categoryPath)).toEqual({
+    expect(toProductCard(product, citySlug)).toEqual({
       id: "p1",
       slug: "cat-320",
       categorySlug: "gusenichnogo-ekskavatora",
-      categoryPath: "zemlyanye-raboty/gusenichnogo-ekskavatora",
       categoryTitle: "Гусеничные экскаваторы",
       brand: "Caterpillar",
       model: "320",
@@ -129,12 +128,12 @@ describe("toProductCard", () => {
         { name: "Масса, т", value: "20" },
         { name: "Глубина копания, м", value: "6,7" },
       ],
-      href: "/catalog/zemlyanye-raboty/gusenichnogo-ekskavatora/cat-320",
+      href: "/arenda-cat-320-v-moskve",
     });
   });
 
   it("без фото и без цены за час отдаёт null — карточка рисует заглушку", () => {
-    const dto = toProductCard({ ...product, photos: [], pricePerHour: null }, categoryPath);
+    const dto = toProductCard({ ...product, photos: [], pricePerHour: null }, citySlug);
 
     expect(dto.photo).toBeNull();
     expect(dto.pricePerHour).toBeNull();
@@ -142,7 +141,7 @@ describe("toProductCard", () => {
 
   it("не подменяет отсутствующее описание и сохраняет весь список характеристик", () => {
     const specs = [...product.specs, { name: "Ширина, м", value: "1,7" }];
-    const dto = toProductCard({ ...product, shortDesc: null, specs }, categoryPath);
+    const dto = toProductCard({ ...product, shortDesc: null, specs }, citySlug);
     expect(dto.shortDesc).toBeNull();
     expect(dto.specs).toEqual(specs);
   });

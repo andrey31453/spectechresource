@@ -114,8 +114,8 @@ async function remove(category: AdminCategoryListItemDto) {
         </div>
         <h1 class="admin-page__title">Категории каталога</h1>
         <p class="admin-page__lead">
-          Категория — раздел каталога: корневой (<code>/catalog/код</code>) или вложенный в другую.
-          Товары и похожие категории открываются внутри категории.
+          Категория — раздел каталога: корневой или вложенный в другую. Публичный адрес
+          у всех плоский: <code>/arenda-код-v-город</code>. Товары и похожие категории открываются внутри категории.
         </p>
       </div>
       <div class="admin-page__actions">

@@ -42,7 +42,7 @@ const parentOptions = computed(() =>
       <input v-model="form.title" class="field__input" type="text" name="title" autocomplete="off">
     </AdminField>
 
-    <AdminField label="Код для адреса" :error="errors.slug" hint="gusenichnye-ekskavatory">
+    <AdminField label="Код для адреса" :error="errors.slug" hint="gusenichnye-ekskavatory → /arenda-gusenichnye-ekskavatory-v-город">
       <input v-model="form.slug" class="field__input" type="text" name="slug" autocomplete="off">
     </AdminField>
 

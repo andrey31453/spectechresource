@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AdminCategoryDto, AdminCategoryListItemDto, AdminProductDto } from "~/types/admin-catalog";
 import { categoryFormBody, categoryFormFrom, type CategoryForm } from "~/utils/admin-catalog-forms";
+import { cityUrlSlug } from "#shared/utils/catalog-urls";
 
 definePageMeta({ layout: "admin" });
 
@@ -30,8 +31,14 @@ if (!data.value?.category) {
   throw createError({ statusCode: 404, message: "Категория не найдена" });
 }
 
+const { data: site } = await useSite();
+
 const category = computed(() => data.value?.category ?? null);
 const categories = computed(() => data.value?.categories ?? []);
+const categoryUrl = computed(() => {
+  if (!category.value || !site.value) return null;
+  return categoryPath(category.value.slug, cityUrlSlug(site.value.city));
+});
 
 /** Подкатегории — категории, у которых родитель текущая. */
 const children = computed(() => categories.value.filter((item) => item.parentId === categoryId.value));
@@ -160,7 +167,7 @@ async function saveRelated() {
           </div>
           <h1 class="admin-page__title">{{ category?.title }}</h1>
           <p class="admin-page__lead">
-            Адрес: <code>/catalog/{{ category?.slug }}</code>. Ниже — поля категории, подкатегории, товары и перелинковка.
+            Адрес: <code>{{ categoryUrl ?? "—" }}</code>. Вложенность на адрес не влияет: он строится из кода категории и города.
           </p>
         </div>
         <div class="admin-page__actions">
@@ -193,7 +200,7 @@ async function saveRelated() {
         <div>
           <h2 class="admin-page__title">Подкатегории</h2>
           <p class="admin-page__lead">
-            Вложенные категории. Их адрес строится по дереву: <code>/catalog/{{ category?.slug }}/…</code>.
+            Вложенные категории нужны для группировки; каждая открывается по своему плоскому адресу <code>/arenda-код-v-город</code>.
           </p>
         </div>
         <div class="admin-page__actions">

@@ -2,9 +2,8 @@ import { ProductUpdateSchema } from "#shared/schemas/catalog";
 import { requireAdmin } from "../../../../utils/admin-guard";
 import { readValidBody, requirePathParam, throwConflict, throwFieldError, throwNotFound } from "../../../../utils/admin-request";
 import { toAdminProduct } from "../../../../utils/catalog-admin";
-import { saveSlugRedirect, productSlugRedirect } from "../../../../utils/catalog-slugs";
-import { buildCategoryIndex } from "../../../../utils/catalog-tree";
 import { isUniqueViolation } from "../../../../utils/leads";
+import { categorySlugExists, publishedProductSlugTaken } from "../../../../utils/product-slugs";
 
 /**
  * Правка товара. Характеристики приходят полным списком: если поле передано —
@@ -18,7 +17,7 @@ export default defineEventHandler(async (event) => {
 
   const existing = await prisma.product.findUnique({
     where: { id },
-    select: { id: true, slug: true, categoryId: true },
+    select: { id: true, slug: true, categoryId: true, isPublished: true },
   });
   if (!existing) throwNotFound("Товар не найден");
 
@@ -40,13 +39,14 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: "Сначала назначьте категорию товару" });
   }
 
-  // Адрес товара не должен совпадать с адресом подкатегории внутри его категории.
-  if (effectiveCategoryId) {
-    const clash = await prisma.category.findFirst({
-      where: { parentId: effectiveCategoryId, slug: effectiveSlug },
-      select: { id: true },
-    });
-    if (clash) throwConflict("Адрес пересекается с подкатегорией");
+  const effectivePublished = rest.isPublished ?? existing.isPublished;
+  if (effectivePublished) {
+    if (await publishedProductSlugTaken(prisma, effectiveSlug, id)) {
+      throwConflict("Товар с таким кодом уже опубликован — выберите другой код");
+    }
+    if (await categorySlugExists(prisma, effectiveSlug)) {
+      throwConflict("Код уже занят категорией — выберите другой код");
+    }
   }
 
   try {
@@ -77,24 +77,6 @@ export default defineEventHandler(async (event) => {
         },
       });
     });
-
-    // Старый адрес товара продолжает работать: 301 на новый (ADR-6).
-    // Путь считаем от старой категории к новой — товар мог переехать.
-    if (input.slug || input.categoryId !== undefined) {
-      const categories = await prisma.category.findMany({ select: { id: true, parentId: true, slug: true } });
-      const index = buildCategoryIndex(categories);
-      const oldCategory = existing.categoryId ? index.byId.get(existing.categoryId) : undefined;
-      const newCategory = product.categoryId ? index.byId.get(product.categoryId) : undefined;
-      await saveSlugRedirect(
-        prisma,
-        productSlugRedirect(
-          oldCategory ? index.pathOf(oldCategory) : [],
-          existing.slug,
-          newCategory ? index.pathOf(newCategory) : [],
-          product.slug,
-        ),
-      );
-    }
 
     return { product: toAdminProduct(product) };
   } catch (error) {

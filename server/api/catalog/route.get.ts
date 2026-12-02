@@ -1,7 +1,9 @@
 import type { PrismaClient } from "../../../generated/prisma/client";
+import { catalogSlugFromHref } from "../../../shared/utils/catalog-urls";
 import { renderMarkdown } from "../../utils/markdown";
 import { toCategoryCard, toFaq, toProductCard, categoryHref } from "../../utils/dto";
 import { buildCategoryIndex, loadPublishedCategories, type CategoryIndex, type CategoryRow } from "../../utils/catalog-tree";
+import { loadCityUrlSlug } from "../../utils/site-city";
 
 interface CategoryFull extends CategoryRow {
   title: string;
@@ -25,7 +27,7 @@ interface CategoryFull extends CategoryRow {
   seoText: string | null;
 }
 
-function breadcrumbs(category: CategoryFull, index: CategoryIndex<CategoryFull>) {
+function breadcrumbs(category: CategoryFull, index: CategoryIndex<CategoryFull>, citySlug: string) {
   const items: Array<{ name: string; path: string }> = [{ name: "Главная", path: "/" }];
   const chain: CategoryFull[] = [];
   const guard = new Set<string>();
@@ -35,10 +37,8 @@ function breadcrumbs(category: CategoryFull, index: CategoryIndex<CategoryFull>)
     chain.unshift(current);
     current = current.parentId ? index.byId.get(current.parentId) : undefined;
   }
-  const slugs: string[] = [];
   for (const item of chain) {
-    slugs.push(item.slug);
-    items.push({ name: item.title, path: categoryHref([...slugs]) });
+    items.push({ name: item.title, path: categoryHref(item.slug, citySlug) });
   }
   return items;
 }
@@ -59,7 +59,12 @@ async function loadFaq(prisma: PrismaClient, categoryId: string) {
   return toFaq(faq);
 }
 
-async function categoryDetail(prisma: PrismaClient, category: CategoryFull, index: CategoryIndex<CategoryFull>) {
+async function categoryDetail(
+  prisma: PrismaClient,
+  category: CategoryFull,
+  index: CategoryIndex<CategoryFull>,
+  citySlug: string,
+) {
   const [children, products, related, faq] = await Promise.all([
     prisma.category.findMany({
       where: { parentId: category.id, isPublished: true },
@@ -78,8 +83,6 @@ async function categoryDetail(prisma: PrismaClient, category: CategoryFull, inde
     }),
     loadFaq(prisma, category.id),
   ]);
-
-  const path = index.pathOf(category);
 
   return {
     id: category.id,
@@ -102,50 +105,67 @@ async function categoryDetail(prisma: PrismaClient, category: CategoryFull, inde
     seoTitle: category.seoTitle,
     seoDescription: category.seoDescription,
     seoTextHtml: category.seoText ? renderMarkdown(category.seoText) : null,
-    canonicalPath: categoryHref(path),
-    breadcrumbs: breadcrumbs(category, index),
-    children: children.map((child) => toCategoryCard({ ...child, _count: child._count }, index.pathOf(child))),
-    products: products.map((product) => toProductCard(product, path)),
-    related: related.map((link) => toCategoryCard(link.target, index.pathOf(link.target))),
+    canonicalPath: categoryHref(category.slug, citySlug),
+    breadcrumbs: breadcrumbs(category, index, citySlug),
+    children: children.map((child) => toCategoryCard({ ...child, _count: child._count }, citySlug)),
+    products: products.map((product) => toProductCard(product, citySlug)),
+    related: related.map((link) => toCategoryCard(link.target, citySlug)),
     faq,
   };
 }
 
-/** Резолв пути `/catalog/{parent}/{child}/…`: категория или товар в конце пути. */
+/**
+ * Резолв плоского адреса `/arenda-{slug}-v-{city}`:
+ * сначала категория, затем товар (коды уникальны в своих таблицах).
+ */
 export default defineEventHandler(async (event) => {
-  const raw = String(getQuery(event).path ?? "").trim();
-  const segments = raw.split("/").map((segment) => segment.trim()).filter(Boolean);
-  if (!segments.length) {
+  const raw = String(getQuery(event).path ?? "")
+    .trim()
+    .replace(/^\/+|\/+$/g, "");
+  if (!raw) {
     throw createError({ statusCode: 404, message: "Страница каталога не найдена" });
   }
 
   const prisma = usePrisma();
-  const categories = await loadPublishedCategories(prisma);
+  const [citySlug, categories] = await Promise.all([
+    loadCityUrlSlug(prisma),
+    loadPublishedCategories(prisma),
+  ]);
   const index = buildCategoryIndex(categories as CategoryFull[]);
 
-  const category = index.resolve(segments);
-  if (category) {
-    return { kind: "category" as const, category: await categoryDetail(prisma, category, index) };
-  }
-
-  const parentSegments = segments.slice(0, -1);
-  const productSlug = segments[segments.length - 1]!;
-  const parent = parentSegments.length ? index.resolve(parentSegments) : null;
-  if (!parent) {
+  const slug = catalogSlugFromHref(raw, citySlug);
+  if (!slug) {
     throw createError({ statusCode: 404, message: "Страница каталога не найдена" });
   }
 
-  const product = await prisma.product.findFirst({
-    where: { slug: productSlug, isPublished: true, categoryId: parent.id },
-    include: { specs: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }, category: { select: { slug: true, title: true } } },
+  const category = categories.find((item) => item.slug === slug) as CategoryFull | undefined;
+  if (category) {
+    return { kind: "category" as const, category: await categoryDetail(prisma, category, index, citySlug) };
+  }
+
+  // Если в данных остались дубли кода, берём первый по порядку — один товар = один адрес.
+  const products = await prisma.product.findMany({
+    where: { slug, isPublished: true, category: { isPublished: true } },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    include: {
+      specs: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+      category: { select: { id: true, slug: true, title: true } },
+    },
+    take: 1,
   });
+  const product = products[0];
   if (!product) {
+    throw createError({ statusCode: 404, message: "Товар не найден" });
+  }
+
+  const parent = product.categoryId ? index.byId.get(product.categoryId) : undefined;
+  if (!parent) {
     throw createError({ statusCode: 404, message: "Товар не найден" });
   }
 
   return {
     kind: "product" as const,
-    product: toProductCard(product, index.pathOf(parent)),
-    category: toCategoryCard(parent, index.pathOf(parent)),
+    product: toProductCard(product, citySlug),
+    category: toCategoryCard(parent, citySlug),
   };
 });

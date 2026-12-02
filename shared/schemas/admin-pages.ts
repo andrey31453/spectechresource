@@ -23,7 +23,7 @@ const RESERVED_SLUGS: readonly string[] = [
   "stoimost",
   "_nuxt",
 ];
-/** Посадочные вида техники жили по адресам `arenda-{вид}` — корневые страницы туда не пускаем. */
+/** Плоские адреса категорий и товаров начинаются с `arenda-` — страницы туда не пускаем. */
 const LANDING_PREFIX = "arenda-";
 
 const categoryIdsField = v.optional(
@@ -42,7 +42,7 @@ const pageSlug = v.pipe(
   ),
   v.check(
     (value) => !value.startsWith(LANDING_PREFIX),
-    "Адреса посадочных страниц начинаются с «arenda-» — выберите другой код",
+    "Адреса категорий начинаются с «arenda-» — выберите другой код",
   ),
 );
 

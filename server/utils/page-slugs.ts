@@ -3,7 +3,7 @@ import { saveSlugRedirect, type SlugRedirect } from "./catalog-slugs";
 
 /**
  * Смена кода статической страницы: старый корневой адрес должен отвечать 301 на новый,
- * а не 404 (ADR-6). Запись в `Redirect` и сброс кэша — те же, что у каталога.
+ * а не 404 (ADR-6). Запись в `Redirect` и сброс кэша — общий помощник `catalog-slugs`.
  */
 
 export function pageSlugRedirect(oldSlug: string, newSlug: string): SlugRedirect | null {

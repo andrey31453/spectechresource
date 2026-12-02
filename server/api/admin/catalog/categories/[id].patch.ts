@@ -2,9 +2,8 @@ import { CategoryUpdateSchema } from "#shared/schemas/catalog";
 import { requireAdmin } from "../../../../utils/admin-guard";
 import { readValidBody, requirePathParam, throwConflict, throwFieldError, throwNotFound } from "../../../../utils/admin-request";
 import { toAdminCategoryListItem } from "../../../../utils/catalog-admin";
-import { categorySlugRedirect, saveSlugRedirect } from "../../../../utils/catalog-slugs";
-import { buildCategoryIndex } from "../../../../utils/catalog-tree";
 import { isUniqueViolation } from "../../../../utils/leads";
+import { publishedProductSlugTaken } from "../../../../utils/product-slugs";
 
 /**
  * Правка категории. Приходят только изменённые поля (`partial`-схема),
@@ -23,11 +22,14 @@ export default defineEventHandler(async (event) => {
   if (!existing) throwNotFound("Категория не найдена");
 
   const effectiveParentId = input.parentId !== undefined ? input.parentId : existing.parentId;
-  const effectiveSlug = input.slug ?? existing.slug;
 
   if (input.parentId === null) {
     const product = await prisma.product.findFirst({ where: { categoryId: id }, select: { id: true } });
     if (product) throwConflict("Категорию с товарами нельзя сделать корневой");
+  }
+
+  if (input.slug && input.slug !== existing.slug && await publishedProductSlugTaken(prisma, input.slug)) {
+    throwConflict("Код уже занят товаром — выберите другой код");
   }
 
   if (effectiveParentId) {
@@ -46,13 +48,6 @@ export default defineEventHandler(async (event) => {
       guard.add(cursor.id);
       cursor = cursor.parentId ? byId.get(cursor.parentId) : undefined;
     }
-
-    // Адрес категории не должен совпадать с адресом товара в той же родительской категории.
-    const clash = await prisma.product.findFirst({
-      where: { categoryId: effectiveParentId, slug: effectiveSlug },
-      select: { id: true },
-    });
-    if (clash) throwConflict("Адрес уже занят товаром в этой категории");
   }
 
   try {
@@ -64,15 +59,6 @@ export default defineEventHandler(async (event) => {
         _count: { select: { children: true, products: true } },
       },
     });
-
-    // Старый адрес категории продолжает работать: 301 на новый (ADR-6).
-    if (input.slug) {
-      const all = await prisma.category.findMany({ select: { id: true, parentId: true, slug: true } });
-      const index = buildCategoryIndex(all);
-      const oldPath = index.pathOf({ id: existing.id, parentId: existing.parentId, slug: existing.slug });
-      const newPath = index.pathOf({ id: category.id, parentId: category.parentId, slug: category.slug });
-      await saveSlugRedirect(prisma, categorySlugRedirect(oldPath, newPath));
-    }
 
     return { category: toAdminCategoryListItem(category) };
   } catch (error) {

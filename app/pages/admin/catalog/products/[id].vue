@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AdminCategoryListItemDto, AdminProductDto } from "~/types/admin-catalog";
+import { cityUrlSlug } from "#shared/utils/catalog-urls";
 
 definePageMeta({ layout: "admin", key: route => route.path });
 useSeoMeta({ title: "Товар · админка", robots: "noindex, nofollow" });
@@ -23,22 +24,14 @@ async function saved() {
   await refresh();
 }
 
-/** Публичный адрес товара — путь его категории плюс код товара. */
+const { data: site } = await useSite();
+
+/** Публичный адрес товара: /arenda-{код}-{город}. */
 const publicUrl = computed(() => {
   const product = data.value?.product;
-  if (!product?.categoryId) return null;
+  if (!product || !site.value) return null;
 
-  const byId = new Map((data.value?.categories ?? []).map((item) => [item.id, item]));
-  const chain: string[] = [];
-  let current = byId.get(product.categoryId);
-
-  // Дерево не может быть бесконечным; на случай испорченных данных ограничиваемся 10 уровнями.
-  for (let depth = 0; current && depth < 10; depth += 1) {
-    chain.unshift(current.slug);
-    current = current.parentId ? byId.get(current.parentId) : undefined;
-  }
-
-  return productPath(chain, product.slug);
+  return productPath(product.slug, cityUrlSlug(site.value.city));
 });
 </script>
 

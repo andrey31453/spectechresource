@@ -1,30 +1,75 @@
 <script setup lang="ts">
-import type { PageDetailDto } from "~/types/catalog";
+import type { CategoryCardDto, CategoryDetailDto, PageDetailDto, ProductCardDto } from "~/types/catalog";
+import { catalogSlugFromHref, cityUrlSlug } from "#shared/utils/catalog-urls";
+
+type CatalogRouteResponse =
+  | { kind: "category"; category: CategoryDetailDto }
+  | { kind: "product"; product: ProductCardDto; category: CategoryCardDto };
 
 definePageMeta({ fullBleed: true });
 
 const route = useRoute();
-const slug = String(route.params.slug ?? "");
+const slug = computed(() => String(route.params.slug ?? ""));
 
 const { data: site } = await useSite();
-const { data: page, error } = await useFetch<PageDetailDto>(`/api/pages/${slug}`, {
-  key: `page-${slug}`,
-});
-throwIfError(error.value);
+const citySlug = computed(() => (site.value ? cityUrlSlug(site.value.city) : "moskve"));
+const isCatalog = computed(() =>
+  Boolean(citySlug.value) && catalogSlugFromHref(slug.value, citySlug.value) !== null,
+);
+
+const { data: catalog, error: catalogError } = await useAsyncData<CatalogRouteResponse | null>(
+  () => `catalog-page-${slug.value}`,
+  () => isCatalog.value
+    ? $fetch<CatalogRouteResponse>("/api/catalog/route", { query: { path: slug.value } })
+    : Promise.resolve(null),
+  { watch: [slug, isCatalog] },
+);
+
+const { data: page, error: pageError } = await useAsyncData<PageDetailDto | null>(
+  () => `page-${slug.value}`,
+  () => isCatalog.value ? Promise.resolve(null) : $fetch<PageDetailDto>(`/api/pages/${slug.value}`),
+  { watch: [slug, isCatalog] },
+);
+
+const category = computed(() => (catalog.value?.kind === "category" ? catalog.value.category : null));
+const product = computed(() => (catalog.value?.kind === "product" ? catalog.value.product : null));
+const productCategory = computed(() => (catalog.value?.kind === "product" ? catalog.value.category : null));
+
+if (isCatalog.value) throwIfError(catalogError.value);
+else throwIfError(pageError.value);
 
 const city = computed(() => site.value?.city ?? { slug: "moskva", name: "Москва", nameIn: "Москве" });
 const companyName = computed(() => site.value?.companyName ?? "ООО «СПЕЦТЕХРЕСУРС»");
 
 usePageSeo({
-  title: page.value?.seoTitle ?? `${page.value?.title ?? "Страница"} в ${city.value.nameIn} | ${companyName.value}`,
-  description: page.value?.seoDescription ?? page.value?.description ?? null,
-  path: page.value?.canonicalPath ?? `/${slug}`,
-  type: "article",
+  title: category.value
+    ? category.value.seoTitle
+      ?? `${category.value.h1 || category.value.title} в ${city.value.nameIn} | ${companyName.value}`
+    : product.value
+      ? `${product.value.brand} ${product.value.model} | ${companyName.value}`
+      : page.value?.seoTitle ?? `${page.value?.title ?? "Страница"} в ${city.value.nameIn} | ${companyName.value}`,
+  description: category.value?.seoDescription ?? category.value?.shortDesc
+    ?? product.value?.shortDesc
+    ?? page.value?.seoDescription ?? page.value?.description ?? null,
+  path: category.value?.canonicalPath ?? product.value?.href ?? page.value?.canonicalPath ?? `/${slug.value}`,
+  type: product.value ? "article" : category.value ? "website" : "article",
 });
 </script>
 
 <template>
-  <article v-if="page" :id="`page-${slug}`" data-lead-page class="bg-cement2 text-ink">
+  <div v-if="category" class="page-main">
+    <div class="container">
+      <CategoryLanding :category="category" :site="site" />
+    </div>
+  </div>
+
+  <div v-else-if="product" class="page-main">
+    <div class="container">
+      <ProductArticle :product="product" :category="productCategory" :site="site" :segment="slug" />
+    </div>
+  </div>
+
+  <article v-else-if="page" :id="`page-${slug}`" data-lead-page class="bg-cement2 text-ink">
     <PageBanner scope="page" :slug="slug" />
     <section class="bg-night text-snow">
       <div class="mx-auto max-w-site px-5 pb-16 pt-6 md:px-8 md:pb-24">

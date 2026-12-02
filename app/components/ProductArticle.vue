@@ -1,65 +1,34 @@
 <script setup lang="ts">
-import type { CategoryCardDto, CategoryDetailDto, ProductCardDto } from "~/types/catalog";
+import type { CategoryCardDto, ProductCardDto, SiteDto } from "~/types/catalog";
 import { formatMoney } from "~/utils/price";
 import { imageVariantUrl } from "#shared/utils/uploads";
 
-type CatalogRouteResponse =
-  | { kind: "category"; category: CategoryDetailDto }
-  | { kind: "product"; product: ProductCardDto; category: CategoryCardDto };
+const props = defineProps<{
+  product: ProductCardDto;
+  category: CategoryCardDto | null;
+  site: SiteDto | null;
+  segment: string;
+}>();
 
-const route = useRoute();
-const segments = computed(() => {
-  const raw = route.params.path;
-  const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
-  return list.map((part) => String(part)).filter(Boolean);
-});
-const path = computed(() => segments.value.join("/"));
-
-const { data, error } = await useAsyncData<CatalogRouteResponse>(
-  () => `catalog-route-${path.value}`,
-  () => $fetch<CatalogRouteResponse>("/api/catalog/route", { query: { path: path.value } }),
-  { watch: [path] },
-);
-throwIfError(error.value);
-
-const { data: site } = await useSite();
-
-const category = computed(() => (data.value?.kind === "category" ? data.value.category : null));
-const product = computed(() => (data.value?.kind === "product" ? data.value.product : null));
-const productCategory = computed(() => (data.value?.kind === "product" ? data.value.category : null));
-
-const productTitle = computed(() => (product.value ? `${product.value.brand} ${product.value.model}` : ""));
-const productPhotos = computed(() => [...new Set([product.value?.photo, ...(product.value?.photos ?? [])].filter((photo): photo is string => Boolean(photo)))]);
+const productTitle = computed(() => `${props.product.brand} ${props.product.model}`);
+const productPhotos = computed(() => [...new Set([props.product.photo, ...props.product.photos].filter((photo): photo is string => Boolean(photo)))]);
 const selectedPhoto = ref(0);
 const activePhoto = computed(() => productPhotos.value[selectedPhoto.value] ?? productPhotos.value[0]);
-watch(() => product.value?.id, () => { selectedPhoto.value = 0; });
+watch(() => props.product.id, () => { selectedPhoto.value = 0; });
 
 const productBreadcrumbs = computed(() => {
   const items: Array<{ name: string; path?: string }> = [
     { name: "Главная", path: "/" },
     { name: "Каталог", path: "/catalog" },
   ];
-  if (productCategory.value) items.push({ name: productCategory.value.title, path: productCategory.value.href });
-  if (product.value) items.push({ name: productTitle.value });
+  if (props.category) items.push({ name: props.category.title, path: props.category.href });
+  items.push({ name: productTitle.value });
   return items;
-});
-
-usePageSeo({
-  title: category.value?.seoTitle
-    ?? (category.value
-      ? `${category.value.h1 || category.value.title} | ${site.value?.companyName ?? "СПЕЦТЕХРЕСУРС"}`
-      : `${productTitle.value} | ${site.value?.companyName ?? "СПЕЦТЕХРЕСУРС"}`),
-  description: category.value?.seoDescription ?? category.value?.shortDesc ?? product.value?.shortDesc ?? null,
-  path: category.value?.canonicalPath ?? product.value?.href ?? `/${path.value}`,
-  type: category.value ? "website" : "article",
 });
 </script>
 
 <template>
-  <CategoryLanding v-if="category" :category="category" :site="site" />
-
   <article
-    v-else-if="product"
     class="text-coal [&_h1]:text-coal"
     data-lead-page
     data-product-page
@@ -67,7 +36,7 @@ usePageSeo({
     :data-product-id="product.id"
     :data-category-label="productTitle"
   >
-    <PageBanner scope="category" :slug="product.categorySlug ?? path" />
+    <PageBanner scope="category" :slug="product.categorySlug ?? segment" />
 
     <SiteBreadcrumbs :items="productBreadcrumbs" />
 
@@ -122,6 +91,5 @@ usePageSeo({
         <p class="mt-4! mb-0! max-w-3xl text-base leading-relaxed text-[#DADCE0]!">Расскажите, какие работы нужно выполнить: поможем выбрать подходящую машину, уточним наличие, стоимость и сроки подачи.</p>
       </div>
     </section>
-
   </article>
 </template>

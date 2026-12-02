@@ -108,7 +108,7 @@ async function remove() {
             </option>
           </select>
         </AdminField>
-        <AdminField label="Код товара в URL" :error="fieldErrors.slug" hint="Например, cat-320. Пустой при создании — из марки и модели.">
+        <AdminField label="Код товара в URL" :error="fieldErrors.slug" hint="Например, cat-320. Адрес: /arenda-cat-320-v-город. Пустой при создании — из марки и модели.">
           <input v-model="form.slug" class="field__input" type="text" name="slug" autocomplete="off">
         </AdminField>
         <AdminField label="Марка" :error="fieldErrors.brand" hint="JCB">
