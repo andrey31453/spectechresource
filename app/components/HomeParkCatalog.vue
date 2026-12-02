@@ -41,6 +41,22 @@ const tabIdle = "border-transparent bg-[#E3E4E8] text-coal! hover:bg-[#D0D4DC]";
             </div>
           </div>
         </article>
+        <article class="flex min-w-0 flex-col overflow-hidden rounded-lg bg-[#F3F4F8] [container-type:inline-size]" data-park-request>
+          <a href="#zayavka" aria-label="Нужна другая техника? Подберем под вашу задачу" class="relative block! aspect-[548.761/303.524] text-coal! no-underline! focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-black">
+            <svg viewBox="0 0 79.716 74.123" class="absolute top-[31.027%] left-[2.325%] h-auto w-[14.526%]" aria-hidden="true" focusable="false">
+              <path transform="matrix(1,0,0,-1,79.716,0)" d="M0 0H-29.103L-79.716-74.123H-50.613Z" fill="#ffdd00" />
+            </svg>
+            <span class="absolute top-[27.5%] left-[18.63%] text-[6.69cqw]! leading-[1.2]! font-bold! tracking-normal!">НУЖНА<br>ДРУГАЯ ТЕХНИКА?</span>
+            <span class="absolute top-[61.7%] left-[19.183%] whitespace-nowrap text-[5.467cqw]! leading-[1.2]! font-medium! tracking-normal!">Подберем под вашу задачу</span>
+          </a>
+          <div class="flex flex-1 flex-col bg-[#E3E4E8] px-[clamp(16px,1.56vw,30px)] py-4">
+            <h3 class="m-0! text-[clamp(20px,1.5625vw,30px)]! leading-tight! font-bold normal-case! tracking-normal! text-coal!">Другая техника</h3>
+            <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+              <p class="m-0! min-w-0 text-[clamp(16px,1.581vw,30.35px)]! leading-tight! text-ash! [font-family:var(--font-logo)] font-black italic">По запросу</p>
+              <a href="#zayavka" aria-label="Заказать другую технику" class="inline-flex! min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[20px] border border-flame bg-flame px-[clamp(12px,0.86vw,16.5px)] text-[clamp(14px,1.156vw,22.19px)]! leading-none text-coal! no-underline! transition-colors hover:bg-[#FFE45C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black motion-reduce:transition-none lg:h-[clamp(44px,2.758vw,52.95px)] [font-family:var(--font-logo)] font-black italic">Заказать</a>
+            </div>
+          </div>
+        </article>
       </div>
       <p v-if="!cards.length" class="text-ash!">Техника этого раздела пока не опубликована.</p>
     </div>
