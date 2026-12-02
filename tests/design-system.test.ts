@@ -24,7 +24,7 @@ describe("shared design system", () => {
     expect(catalog).toContain(':aria-pressed="selected === section.slug"');
     expect(catalog).not.toContain("flex-wrap");
   });
-  it("uses a subtle footer link background and stationary border-based button hover", () => {
+  it("uses a subtle footer link background and color-based button hover", () => {
     const footer = read("app/components/SiteFooter.vue");
     expect(footer).toContain("[&_a:hover]:bg-flame/10");
     expect(footer).toContain("[&_a:hover]:no-underline!");
@@ -38,9 +38,13 @@ describe("shared design system", () => {
     const landing = read("public/landing/style.css");
     expect(landing).not.toContain(".btn:hover{transform:");
     expect(landing).not.toContain(".btn--primary:hover{box-shadow:");
-    expect(landing).toContain(".btn--primary:hover{border-color:var(--color-snow)}");
+    expect(buttons).not.toContain("hover:border");
+    expect(buttons).toContain("hover:bg-flame2");
+    for (const path of ["app/pages/catalog/[...path].vue", "app/components/CtaBlock.vue", "app/components/HomeParkCatalog.vue", "app/components/LeadDrawer.vue", "app/components/TypePhotoGallery.vue"]) {
+      expect(read(path)).not.toContain("hover:border");
+    }
     const css = read("app/assets/css/tailwind.css");
-    expect(css).toMatch(/button\[type="submit"\]:hover:not\(:disabled\)\s*\{\s*border-color: var\(--color-snow\);/);
+    expect(css).toMatch(/button\[type="submit"\]:hover:not\(:disabled\)\s*\{\s*background-image: none;\s*background-color: var\(--color-flame2\);/);
   });
   it("uses the homepage palette and font globally instead of page-specific overrides", () => {
     const home = read("app/pages/index.vue");
@@ -259,9 +263,10 @@ describe("shared design system", () => {
     expect(page).toContain("rounded-card bg-white p-5 text-left text-[#193033]");
     expect(page).toContain("shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]");
     expect(page).toContain("border-b border-rail pb-4");
-    expect(page).toContain("Смена · 8 часов");
+    expect(page).toContain("Смена 8 часов");
     expect(page).toContain("Один час");
     expect(page).toContain("font-bold tabular-nums text-[#193033]");
+    expect(page).toContain("[font-family:var(--font-logo)]");
     expect(page).toContain("grid-cols-2 max-[359px]:grid-cols-1");
     expect(page).toContain(">Заказать технику</SiteButton>");
     expect(page).toContain("rounded-card border-t-4 border-[#FFD600] bg-[#193033] px-5 py-10 text-white");
@@ -278,6 +283,8 @@ describe("shared design system", () => {
     expect(page).toContain('@click="selectedPhoto = index"');
     expect(page).toContain(':aria-pressed="selectedPhoto === index"');
     expect(page).toContain("[&>div]:border-b");
+    expect(page).toContain("[&_dd]:font-medium!");
+    expect(page).toContain("[&_dt]:font-medium");
     expect(page).toContain("watch(() => product.value?.id");
     expect(page).toContain("object-cover");
     expect(page).not.toContain("Вся категория");

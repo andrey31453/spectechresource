@@ -69,7 +69,7 @@ const isActive = (path: string) => path === "/catalog"
         <span :class="[navStatic, 'gap-2']"><SiteIcon name="mockup-pin" class="h-[clamp(24px,2.1406vw,41.1px)] w-[clamp(16px,1.4036vw,26.95px)] shrink-0" />Москва</span>
         <details class="group relative xl:ml-[min(3.4333vw,65.92px)]" @click="handleMenuClick">
           <summary :class="[navItem, 'cursor-pointer list-none [&::-webkit-details-marker]:hidden', isActive('/catalog') ? 'text-black' : '']">Каталог</summary>
-          <div class="absolute left-0 top-full max-h-[70dvh] w-80 overflow-auto rounded-card border border-rail bg-white p-2 text-coal">
+          <div class="absolute left-0 top-full max-h-[70dvh] w-80 overflow-auto rounded-card border border-rail bg-white p-2 text-coal shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]">
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
           </div>
         </details>
@@ -87,7 +87,7 @@ const isActive = (path: string) => path === "/catalog"
         <a href="#zayavka" class="inline-flex h-[45px] shrink-0 items-center justify-center rounded-[20px] bg-flame px-[clamp(12px,1.365vw,26.2px)] text-[clamp(14px,1.375vw,26.39px)] leading-none font-normal whitespace-nowrap text-coal transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-flame xl:absolute xl:left-[min(79.5057vw,1526.51px)] xl:top-[min(5.9896vw,115px)] xl:h-[min(2.34375vw,45px)] xl:min-h-8 xl:w-[min(14.6354vw,281px)] xl:px-0">Запросить расчет</a>
         <details class="group relative lg:hidden" @click="handleMenuClick">
           <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-bold text-coal [&::-webkit-details-marker]:hidden">Меню <SiteIcon name="chevron" class="size-3 group-open:rotate-180" /></summary>
-          <nav class="absolute right-0 top-full max-h-[75dvh] w-[min(320px,calc(100vw-40px))] overflow-auto border border-rail bg-white px-5 py-3 text-coal" aria-label="Мобильное меню">
+          <nav class="absolute right-0 top-full max-h-[75dvh] w-[min(320px,calc(100vw-40px))] overflow-auto border border-rail bg-white px-5 py-3 text-coal shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]" aria-label="Мобильное меню">
             <NuxtLink to="/catalog" :class="[menuLink, isActive('/catalog') ? menuActive : '']">Каталог техники</NuxtLink>
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
             <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="[menuLink, isActive(service.href) ? menuActive : '']">{{ service.title }}</NuxtLink>

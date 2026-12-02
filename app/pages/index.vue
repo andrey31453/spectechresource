@@ -55,9 +55,6 @@ const city = computed(
 );
 const phone = computed(() => site.value?.phone ?? "+7 (495) 000-00-00");
 const phoneLink = computed(() => telHref(phone.value));
-const workingHours = computed(
-  () => site.value?.workingHours ?? "Пн–Вс, 08:00–20:00",
-);
 
 const categories = computed(() => home.value?.categories ?? []);
 const services = computed(() => home.value?.services ?? []);
@@ -107,19 +104,6 @@ const stepsLabel = computed(() => {
     : "Порядок заказа";
 });
 
-/** Все категории каталога одним списком: цена «от» на первом экране и в блоке техники. */
-const allTypes = computed(() =>
-  categories.value.flatMap((category) => [category, ...category.children]),
-);
-const parkTypeCount = computed(() => allTypes.value.length);
-const parkTypeLabel = computed(
-  () =>
-    `${parkTypeCount.value} ${pluralRu(parkTypeCount.value, ["вид", "вида", "видов"])}`,
-);
-const parkSectionsLabel = computed(
-  () =>
-    `${categories.value.length} ${pluralRu(categories.value.length, ["раздел", "раздела", "разделов"])}`,
-);
 
 /** Concrete published machines, one per category, with links to product pages. */
 const heroQuickPicks = computed(() => homeQuickPicks(home.value?.products ?? []).map(product => ({
@@ -431,7 +415,7 @@ onBeforeUnmount(() => {
             <p class="m-0 max-w-lg self-end text-sm leading-relaxed text-[#c7c7c7]">Выберите направление работ: от разработки грунта до перевозки техники. На странице услуги — задачи и подходящие машины.</p>
           </div>
           <div v-if="services.length" class="grid! gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <a v-for="(service, index) in services" :key="service.slug" :href="service.href" class="group flex min-w-0 flex-col rounded-lg border border-[#424242] bg-[#141414] p-6 text-white! no-underline! transition-colors hover:border-[#ffdc00] hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffe45c] motion-reduce:transition-none!" data-direction-card>
+            <a v-for="(service, index) in services" :key="service.slug" :href="service.href" class="group flex min-w-0 flex-col rounded-lg bg-[#141414] p-6 text-white! no-underline! transition-colors hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffe45c] motion-reduce:transition-none!" data-direction-card>
               <span class="flex items-center justify-between text-xs font-bold text-[#ffdc00]">{{ String(index + 1).padStart(2, '0') }}<SiteIcon name="arrow" class="h-5 w-5" /></span>
               <h3 class="mt-7 mb-3 text-xl font-bold text-white">{{ service.title }}</h3>
               <p v-if="service.description" class="mt-0 mb-0 text-sm leading-relaxed text-[#d0d0d0]">{{ service.description }}</p>
@@ -579,48 +563,12 @@ onBeforeUnmount(() => {
             <div class="rounded-xl border border-[#dfe4ea] bg-white p-6">
               <p class="m-0 text-base font-bold text-[#20272d]">Обсудим вашу закупку</p>
               <p class="mt-3 mb-5 text-sm leading-relaxed text-[#4e555b]">Укажите номер закупки и срок подачи в комментарии к заявке.</p>
-              <a href="#zayavka" data-tender-cta class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-transparent bg-[#ffdc00] px-5 py-3 text-sm font-bold text-[#171b1f]! no-underline! transition-colors hover:border-[#171b1f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a6200] motion-reduce:transition-none">Обсудить тендер</a>
+              <a href="#zayavka" data-tender-cta class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-transparent bg-[#ffdc00] px-5 py-3 text-sm font-bold text-[#171b1f]! no-underline! transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a6200] motion-reduce:transition-none">Обсудить тендер</a>
             </div>
           </aside>
         </div>
       </section>
 
-      <section id="o-kompanii" class="band on-light">
-        <div class="shell">
-          <div class="max-w-4xl">
-            <div class="about__intro">
-              <span class="kicker">О компании</span>
-              <h2 class="h2 about__title mt-4">
-                <span class="about__brand"
-                  >СПЕЦ<span class="brand__accent">ТЕХ</span>РЕСУРС</span
-                >
-                — техника, которая работает
-              </h2>
-              <p class="lead mt-4">
-                {{ parkTypeLabel }} техники в {{ parkSectionsLabel }}: экскаваторы,
-                автокраны, самосвалы, катки, погрузчики и сваебойные установки.
-                Работаем в {{ city.nameIn }} и области. Диспетчер на связи
-                {{ workingHours }}.
-              </p>
-
-              <a class="btn btn--ink about__cta" href="#pokazateli"
-                >Парк и база<svg
-                  class="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg
-              ></a>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <div class="bg-white">
       <section id="garantii" data-palette="graphite" class="band grid-bg">
@@ -888,8 +836,7 @@ onBeforeUnmount(() => {
           <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <div v-for="item in stats" :key="item.label" class="stat reveal">
               <div class="stat__value">
-                {{ item.value
-                }}<template v-if="item.unit"> {{ item.unit }}</template>
+                {{ item.unit ? `${item.value}\u00a0${item.unit}` : item.value }}
               </div>
               <p class="stat__label">{{ item.label }}</p>
             </div>
@@ -981,6 +928,22 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style scoped>
+main > .bg-white {
+  background: #f9fafc;
+}
+#poryadok :deep(.stepcard),
+#poryadok :deep(.stepcard:hover) {
+  background: #343b42;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  transition: background-color .2s;
+}
+#smena :deep(#mat-panel-smena),
+#smena :deep(.matpanel),
+#pokazateli :deep(.stat) {
+  border: 0;
+}
 :is(#uslugi, #podbor, #poryadok, #garantii, #cta) {
   border-radius: 32px;
   overflow: hidden;
@@ -1016,7 +979,6 @@ onBeforeUnmount(() => {
 }
 #formaty :deep(.linecard .btn:hover) {
   background: #293d46;
-  border-color: #293d46;
   color: #fff;
 }
 /* Documents retain their original decoration; the footer is outside main. */
@@ -1085,9 +1047,12 @@ main > .on-light :deep(:is(.btn--primary, .tabs__tab[aria-selected="true"])) {
   border-color: #ffdc00;
   color: #333;
 }
-main > .on-light :deep(:is(.btn, .tabs__tab):hover) {
-  border-color: #333;
+main > .on-light :deep(:is(.btn, .tabs__tab:not([aria-selected="true"])):hover) {
+  background: #d0d4dc;
   color: #333;
+}
+main > .on-light :deep(.btn--primary:hover) {
+  background: #ffe45c;
 }
 main > .on-light :deep(:is(a, button):focus-visible) {
   outline: 2px solid #333;
@@ -1124,6 +1089,9 @@ main > .on-light :deep(.tbl th) {
 #tendery :deep([data-tender-cta]) {
   background: #f5c842;
   color: #293d46 !important;
+}
+#tendery :deep([data-tender-cta]:hover) {
+  background: #ffe45c;
 }
 #dokumenty :deep(.tabs__panel) {
   padding: clamp(20px, 2.1vw, 40px);
@@ -1167,7 +1135,6 @@ main > .on-light :deep(.tbl th) {
 }
 [data-palette="oil"] :deep([data-direction-card]:hover) {
   background: #343b42 !important;
-  border-color: #f5c842 !important;
 }
 [data-palette] :deep(.kicker),
 [data-palette] :deep(.text-flame),
@@ -1192,14 +1159,42 @@ main > .on-light :deep(.tbl th) {
 }
 [data-palette] :deep([data-direction-card]:hover),
 [data-palette] :deep(.chip:hover) {
-  border-color: #f5c842 !important;
-  background: #293d46 !important;
+  background: #607780 !important;
+}
+#uslugi :deep([data-direction-card]) {
+  border: 0 !important;
+}
+#podbor :deep(.chip) {
+  position: relative;
+  overflow: visible;
+  border: 1px solid #78828a !important;
+  background: #343b42 !important;
+  color: #f4f5f6 !important;
+}
+#podbor :deep(.chip::before) {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  width: 46px;
+  height: 2px;
+  background: #ffdc00;
+}
+#podbor :deep(.chip:hover) {
+  background: #607780 !important;
+}
+#podbor :deep(.chip *) {
+  color: #f4f5f6 !important;
 }
 [data-palette] :deep(.btn--primary),
 [data-palette="oil"] :deep(.btn--ink) {
   background: #f5c842 !important;
   border-color: #f5c842 !important;
   color: #293d46 !important;
+}
+[data-palette] :deep(.btn--primary:hover),
+[data-palette="oil"] :deep(.btn--ink:hover) {
+  background: #ffe45c !important;
 }
 [data-palette="oil"]::before {
   background-image: linear-gradient(90deg, rgb(96 119 128 / 25%) 1px, transparent 1px), linear-gradient(rgb(96 119 128 / 25%) 1px, transparent 1px);

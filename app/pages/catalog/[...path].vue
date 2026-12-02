@@ -83,7 +83,7 @@ usePageSeo({
         Фото уточняйте у менеджера
       </div>
       <div v-if="productPhotos.length > 1" class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Выбор фотографии техники" data-product-thumbnails>
-        <button v-for="(photo, index) in productPhotos" :key="photo" type="button" :aria-label="`Показать фото ${index + 1}: ${productTitle}`" :aria-pressed="selectedPhoto === index" class="h-16 w-20 shrink-0 overflow-hidden rounded-field border-2 bg-[#F2F3F5] p-0 transition-colors hover:border-[#193033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033] motion-reduce:transition-none sm:h-20 sm:w-24" :class="selectedPhoto === index ? 'border-[#FFD600]' : 'border-transparent'" @click="selectedPhoto = index">
+        <button v-for="(photo, index) in productPhotos" :key="photo" type="button" :aria-label="`Показать фото ${index + 1}: ${productTitle}`" :aria-pressed="selectedPhoto === index" class="h-16 w-20 shrink-0 overflow-hidden rounded-field border-2 bg-[#F2F3F5] p-0 transition-colors hover:[&_img]:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033] motion-reduce:transition-none sm:h-20 sm:w-24" :class="selectedPhoto === index ? 'border-[#FFD600]' : 'border-transparent'" @click="selectedPhoto = index">
           <img :src="imageVariantUrl(photo, 'small')" alt="" width="160" height="120" loading="lazy" class="h-full w-full object-cover">
         </button>
       </div>
@@ -94,21 +94,21 @@ usePageSeo({
           <p class="m-0! border-b border-rail pb-4 text-base font-semibold text-[#193033]!">Стоимость аренды</p>
           <dl v-if="product.pricePerShift || product.pricePerHour" class="m-0 mt-4 grid gap-4" :class="product.pricePerShift && product.pricePerHour ? 'grid-cols-2 max-[359px]:grid-cols-1' : 'grid-cols-1'" data-product-prices>
             <div v-if="product.pricePerShift" class="min-w-0">
-              <dt class="text-xs leading-snug text-ash">Смена · 8 часов</dt>
-              <dd class="m-0 mt-1 whitespace-nowrap text-[clamp(21px,2.2vw,30px)] leading-tight font-bold tabular-nums text-[#193033]"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerShift) }} ₽</dd>
+              <dt class="text-xs leading-snug text-ash">Смена 8 часов</dt>
+              <dd :aria-label="`от ${formatMoney(product.pricePerShift)} рублей`" class="m-0 mt-1 whitespace-nowrap text-[clamp(17px,1.6vw,23px)] leading-tight font-bold tabular-nums text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerShift)?.replaceAll('0', 'O') }} ₽</span></dd>
             </div>
             <div v-if="product.pricePerHour" class="min-w-0">
               <dt class="text-xs leading-snug text-ash">Один час</dt>
-              <dd class="m-0 mt-1 whitespace-nowrap text-[clamp(21px,2.2vw,30px)] leading-tight font-bold tabular-nums text-[#193033]"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerHour) }} ₽</dd>
+              <dd :aria-label="`от ${formatMoney(product.pricePerHour)} рублей`" class="m-0 mt-1 whitespace-nowrap text-[clamp(17px,1.6vw,23px)] leading-tight font-bold tabular-nums text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerHour)?.replaceAll('0', 'O') }} ₽</span></dd>
             </div>
           </dl>
           <p v-else class="mt-4! mb-0! text-2xl font-bold text-[#193033]!">Цена по запросу</p>
-          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="mt-5 min-h-12 w-full rounded-card! border-[#FFD600]! bg-[#FFD600]! text-[#193033]! font-bold! hover:border-[#193033]! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033]" with-arrow>Заказать технику</SiteButton>
+          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="mt-5 min-h-12 w-full rounded-card! border-[#FFD600]! bg-[#FFD600]! text-[#193033]! font-bold! [font-family:var(--font-logo)] hover:bg-flame2! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033]" with-arrow>Заказать технику</SiteButton>
         </div>
 
         <div v-if="product.specs.length" class="rounded-card bg-[#F2F3F5] p-5 text-coal sm:p-6" data-product-specs>
           <h2 class="mb-4 text-lg font-semibold text-coal!">Характеристики</h2>
-          <ModelSpecs :specs="product.specs" class="m-0 gap-0! text-[#193033] [&>div]:border-b [&>div]:border-[#193033]/15 [&>div]:py-3 [&>div:last-child]:border-b-0 [&_dt]:text-ash" />
+          <ModelSpecs :specs="product.specs" class="m-0 gap-0! text-[#193033] [&>div]:border-b [&>div]:border-[#193033]/15 [&>div]:py-3 [&>div:last-child]:border-b-0 [&_dt]:font-medium [&_dd]:font-medium! [&_dt]:text-ash" />
         </div>
       </div>
     </div>

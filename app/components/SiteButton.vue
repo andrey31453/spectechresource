@@ -39,27 +39,27 @@ const base =
 const experimentalVariants: Record<Variant, Record<Tone, string>> = {
   primary: {
     light:
-      "border border-transparent bg-linear-to-br from-brand-bright via-brand to-brand-dark text-white shadow-[0_14px_32px_-16px_rgb(15_92_156/0.85)] hover:border-snow",
-    dark: "border border-transparent bg-linear-to-br from-brand-bright via-brand to-brand-dark text-white shadow-[0_14px_32px_-16px_rgb(15_92_156/0.85)] hover:border-ink",
-    "on-brand": "border border-transparent bg-white text-brand-dark hover:border-brand-dark",
+      "border border-transparent bg-linear-to-br from-brand-bright via-brand to-brand-dark text-white shadow-[0_14px_32px_-16px_rgb(15_92_156/0.85)] hover:bg-none hover:bg-brand-dark",
+    dark: "border border-transparent bg-linear-to-br from-brand-bright via-brand to-brand-dark text-white shadow-[0_14px_32px_-16px_rgb(15_92_156/0.85)] hover:bg-none hover:bg-brand-dark",
+    "on-brand": "border border-transparent bg-white text-brand-dark hover:bg-brand-soft",
   },
   ghost: {
-    light: "border border-white/30 text-snow hover:border-brand-light hover:text-brand-light",
-    dark: "border border-line text-ink hover:border-brand hover:text-brand",
-    "on-brand": "border border-white/50 text-white hover:border-white",
+    light: "border border-white/30 text-snow hover:bg-white/10 hover:text-brand-light",
+    dark: "border border-line text-ink hover:bg-brand-soft hover:text-brand-dark",
+    "on-brand": "border border-white/50 text-white hover:bg-white/10",
   },
 };
 
 const variants: Record<Variant, Record<Tone, string>> = {
   primary: {
-    light: "border border-flame bg-flame text-ink hover:border-snow",
-    dark: "border border-flame bg-flame text-ink hover:border-ink",
-    "on-brand": "border border-ink bg-ink text-paper hover:border-paper",
+    light: "border border-flame bg-flame text-ink hover:bg-flame2",
+    dark: "border border-flame bg-flame text-ink hover:bg-flame2",
+    "on-brand": "border border-ink bg-ink text-paper hover:bg-coal",
   },
   ghost: {
-    light: "border border-mist bg-transparent text-snow hover:border-flame",
-    dark: "border border-cement-line bg-transparent text-ink hover:border-ember-ink",
-    "on-brand": "border border-ink bg-transparent text-ink hover:border-paper",
+    light: "border border-mist bg-transparent text-snow hover:bg-white/10 hover:text-flame2",
+    dark: "border border-cement-line bg-transparent text-ink hover:bg-brand-soft hover:text-brand-dark",
+    "on-brand": "border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper",
   },
 };
 const route = useRoute();

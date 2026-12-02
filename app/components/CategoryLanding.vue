@@ -44,6 +44,7 @@ const title = computed(() => props.category.h1 || props.category.title);
 
     <CtaBlock
       v-if="site"
+      oil
       :phone="site.phone"
       :title="`Нужна ${category.title.toLowerCase()}?`"
       :category-slug="category.slug"

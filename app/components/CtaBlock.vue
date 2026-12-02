@@ -16,6 +16,7 @@ const props = withDefaults(
     /** Мелкая сноска под полосой (например, дисклеймер о ценах). */
     note?: string;
     bleed?: boolean;
+    oil?: boolean;
     telegram?: string | null;
     whatsapp?: string | null;
     maxMessenger?: string | null;
@@ -28,6 +29,7 @@ const props = withDefaults(
     kicker: "Свяжитесь с нами",
     note: "",
     bleed: false,
+    oil: false,
     telegram: null,
     whatsapp: null,
     maxMessenger: null,
@@ -48,11 +50,12 @@ const messengers = computed(() =>
 <template>
   <section
     class="relative isolate overflow-hidden bg-flame"
-    :class="bleed ? '' : 'mt-10 rounded-card'"
+    :class="[bleed ? '' : 'mt-10 rounded-card', oil ? 'bg-[#193033]! [&_h2]:text-white! [&_p]:text-white!' : '']"
   >
     <div
       aria-hidden="true"
-      class="absolute inset-0 bg-flame"
+      class="absolute inset-0"
+      :class="oil ? 'bg-[#193033]' : 'bg-flame'"
     />
     <div
       aria-hidden="true"
@@ -70,8 +73,9 @@ const messengers = computed(() =>
         <div>
           <span
             class="inline-flex items-center gap-3 font-mono text-[11px] font-semibold tracking-[0.22em] text-ink uppercase"
+            :class="oil ? 'text-white!' : ''"
           >
-            <span aria-hidden="true" class="h-0.5 w-6 bg-ink" />
+            <span aria-hidden="true" class="h-0.5 w-6" :class="oil ? 'bg-flame' : 'bg-ink'" />
             {{ kicker }}
           </span>
           <h2
@@ -93,7 +97,7 @@ const messengers = computed(() =>
               :key="item.label"
               :href="item.href"
               rel="noopener"
-              class="inline-flex min-h-10 items-center rounded-field border border-ink/40 px-4 text-sm font-semibold text-ink transition-colors hover:border-ink hover:no-underline"
+              class="inline-flex min-h-10 items-center rounded-field border border-ink/40 px-4 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-paper hover:no-underline"
             >
               {{ item.label }}
             </a>
@@ -104,11 +108,11 @@ const messengers = computed(() =>
           <slot name="form" />
         </div>
         <div v-else class="flex flex-wrap gap-3 lg:justify-end">
-          <SiteButton :href="telHref(phone)" variant="primary" tone="on-brand">
+          <SiteButton :href="telHref(phone)" variant="primary" :tone="oil ? 'light' : 'on-brand'">
             <SiteIcon name="phone" class="h-4 w-4" />
             {{ phone }}
           </SiteButton>
-          <SiteButton href="#zayavka" :data-category-slug="categorySlug" :data-category-label="categoryLabel" variant="ghost" tone="on-brand" with-arrow>
+          <SiteButton href="#zayavka" :data-category-slug="categorySlug" :data-category-label="categoryLabel" variant="ghost" :tone="oil ? 'light' : 'on-brand'" with-arrow>
             Оставить заявку
           </SiteButton>
         </div>

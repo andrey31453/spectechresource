@@ -6,6 +6,11 @@
  */
 @import "tailwindcss";
 
+html body a:any-link,
+html body a:any-link:hover {
+  text-decoration: none !important;
+}
+
 /* Шрифты макета STR_site (docs/STR_site_Folder/extracted/hero-spec.txt): файлы отдаются
  * статикой из `public/fonts`. Golos Text VF — переменный (wght 100..900), им набран весь
  * интерфейс; TT Lakes Neue Expanded Black Italic — дисплейный, только логотип, цены и «Заказать». */
@@ -246,7 +251,8 @@
   }
 
   .stars-lead-form form button[type="submit"]:hover:not(:disabled) {
-    border-color: var(--color-snow);
+    background-image: none;
+    background-color: var(--color-flame2);
   }
 
   .stars-lead-form form a {

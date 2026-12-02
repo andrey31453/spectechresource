@@ -69,7 +69,7 @@ onBeforeUnmount(close);
         v-for="(photo, index) in photos"
         :key="`${photo}-${index}`"
         type="button"
-        class="h-[120px] w-[180px] shrink-0 cursor-zoom-in overflow-hidden rounded-card border-2 border-line bg-line p-0 hover:border-ember-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-ink sm:h-[160px] sm:w-[240px]"
+        class="h-[120px] w-[180px] shrink-0 cursor-zoom-in overflow-hidden rounded-card border-2 border-line bg-line p-0 hover:[&_img]:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-ink sm:h-[160px] sm:w-[240px]"
         :aria-label="`Открыть фото ${index + 1}: ${label}`"
         aria-haspopup="dialog"
         @click="openPhoto(index, $event)"

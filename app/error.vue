@@ -31,8 +31,8 @@ function goHome() {
         }}
       </p>
       <p style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap">
-        <button type="button" class="button" @click="goHome">На главную</button>
-        <NuxtLink to="/catalog" class="button button--ghost">Каталог техники</NuxtLink>
+        <SiteButton type="button" @click="goHome">На главную</SiteButton>
+        <SiteButton to="/catalog" variant="ghost">Каталог техники</SiteButton>
       </p>
     </div>
   </div>

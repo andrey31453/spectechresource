@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
             <p class="m-0 text-xs font-bold tracking-[.18em] text-ember-ink uppercase">Заявка</p>
             <h2 id="lead-drawer-title" class="mt-2 mb-0 text-2xl font-extrabold">Подберём технику</h2>
           </div>
-          <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full border border-cement-line text-2xl leading-none hover:border-ember-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-ink" aria-label="Закрыть форму" @click="close">×</button>
+          <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full border border-cement-line text-2xl leading-none transition-colors hover:bg-brand-soft hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-ink" aria-label="Закрыть форму" @click="close">×</button>
         </div>
         <p v-if="context.categoryLabel" class="mb-5 rounded-field bg-flame/15 px-3 py-2 text-sm font-semibold">Техника: {{ context.categoryLabel }}</p>
         <LeadForm
