@@ -124,7 +124,12 @@ describe("consolidated homepage content", () => {
   it("uses a light always-open single-column homepage FAQ and a single-column shared FAQ", () => {
     const faq = home.slice(home.indexOf('<section id="faq"'), home.indexOf('</main>'));
     expect(faq).toContain('id="faq" class="band on-light"');
-    expect(faq).toContain("grid grid-cols-1 gap-4");
+    expect(faq).toContain("grid-cols-1 gap-4");
+    expect(faq).toContain("max-h-[min(60vh,600px)]");
+    expect(faq).toContain("overflow-y-auto");
+    expect(faq).toContain('[scrollbar-gutter:stable]');
+    expect(faq).toContain('role="region" aria-labelledby="faq-title" tabindex="0" data-faq-scroll');
+    expect(faq).toContain('id="faq-title"');
     expect(faq).not.toContain("data-palette");
     expect(faq).not.toContain("<details");
     expect(faq).not.toContain("<summary");

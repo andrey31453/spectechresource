@@ -919,12 +919,12 @@ onBeforeUnmount(() => {
       <section id="faq" class="band on-light">
         <div class="shell">
           <span class="kicker">Вопросы и ответы</span>
-          <h2 class="h2 mt-4">Частые вопросы об аренде</h2>
+          <h2 id="faq-title" class="h2 mt-4">Частые вопросы об аренде</h2>
           <p class="lead mt-4 max-w-4xl">
             Собрали то, что чаще всего спрашивают до подписания договора: про
             смену, топливо, доставку, документы и замену техники.
           </p>
-          <div class="mt-10 grid grid-cols-1 gap-4">
+          <div class="mt-10 grid max-h-[min(60vh,600px)] grid-cols-1 gap-4 overflow-y-auto pr-3 [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#333333]" role="region" aria-labelledby="faq-title" tabindex="0" data-faq-scroll>
             <article
               v-for="item in faq"
               :key="item.question"
@@ -1031,6 +1031,31 @@ main > .bg-white {
 }
 #faq::before {
   display: none;
+}
+[data-faq-scroll] {
+  scrollbar-color: #ffdc00 #e3e4e8;
+  scrollbar-width: thin;
+}
+@supports selector(::-webkit-scrollbar) {
+  [data-faq-scroll] {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+  [data-faq-scroll]::-webkit-scrollbar {
+    width: 10px;
+  }
+  [data-faq-scroll]::-webkit-scrollbar-track {
+    border-radius: 999px;
+    background: #e3e4e8;
+  }
+  [data-faq-scroll]::-webkit-scrollbar-thumb {
+    border: 2px solid #e3e4e8;
+    border-radius: 999px;
+    background: #ffdc00;
+  }
+  [data-faq-scroll]::-webkit-scrollbar-thumb:hover {
+    background: #ffe45c;
+  }
 }
 #smena :deep(.matpanel) {
   background: #edeff5;
