@@ -256,8 +256,14 @@ describe("shared design system", () => {
     expect(page).toContain("data-product-page");
     expect(page).toContain("data-product-panel");
     expect(page).toContain("data-product-price-panel");
-    expect(page).toContain('class="rounded-card bg-[#DADCE0] p-5 text-right text-coal sm:p-6" data-product-price-panel');
-    expect(page).toContain("grid justify-items-end gap-4");
+    expect(page).toContain("rounded-card bg-white p-5 text-left text-[#193033]");
+    expect(page).toContain("shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]");
+    expect(page).toContain("border-b border-rail pb-4");
+    expect(page).toContain("Смена · 8 часов");
+    expect(page).toContain("Один час");
+    expect(page).toContain("font-bold tabular-nums text-[#193033]");
+    expect(page).toContain("grid-cols-2 max-[359px]:grid-cols-1");
+    expect(page).toContain(">Заказать технику</SiteButton>");
     expect(page).toContain("rounded-card border-t-4 border-[#FFD600] bg-[#193033] px-5 py-10 text-white");
     const contact = page.slice(page.indexOf('<section v-if="site"'));
     expect(contact).toContain("Подберём технику под вашу задачу</h2>");
@@ -276,14 +282,7 @@ describe("shared design system", () => {
     expect(page).toContain("object-cover");
     expect(page).not.toContain("Вся категория");
     expect(page).not.toContain("site.priceDisclaimer");
-    expect(page).toContain('class="mt-6 flex justify-end"');
-    expect(page).toContain("Смена 8 часов</dt>");
-    expect(page).toContain("Час</dt>");
-    for (const field of ["pricePerShift", "pricePerHour"]) {
-      expect(page).toContain(`formatMoney(product.${field})?.replaceAll('0', 'O')`);
-      expect(page).toContain(`:aria-label="\`от \${formatMoney(product.${field})} рублей\`"`);
-    }
-    expect(page).toContain("rounded-[20px]!");
+    expect(page).toContain('>Заказать технику</SiteButton>');
     expect(page).not.toContain("text-muted");
   });
   it("offers contextual help and the shared lead form when models are unavailable", () => {

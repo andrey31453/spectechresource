@@ -90,22 +90,20 @@ usePageSeo({
       </div>
 
       <div class="min-w-0 space-y-5" data-product-panel>
-        <div class="rounded-card bg-[#DADCE0] p-5 text-right text-coal sm:p-6" data-product-price-panel>
-        <p class="m-0! text-sm font-semibold text-coal!">Стоимость аренды</p>
-        <dl v-if="product.pricePerShift || product.pricePerHour" class="m-0 mt-5 grid justify-items-end gap-4 [&_dd]:text-[clamp(24px,2.2vw,32px)] [&_dd]:text-[#193033]" data-product-prices>
-          <div v-if="product.pricePerShift">
-            <dt class="text-xs leading-tight text-ash">Смена 8 часов</dt>
-            <dd :aria-label="`от ${formatMoney(product.pricePerShift)} рублей`" class="m-0 whitespace-nowrap text-2xl leading-tight font-black italic text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-normal not-italic text-ash">от </span>{{ formatMoney(product.pricePerShift)?.replaceAll('0', 'O') }} ₽</span></dd>
-          </div>
-          <div v-if="product.pricePerHour">
-            <dt class="text-xs leading-tight text-ash">Час</dt>
-            <dd :aria-label="`от ${formatMoney(product.pricePerHour)} рублей`" class="m-0 whitespace-nowrap text-2xl leading-tight font-black italic text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-normal not-italic text-ash">от </span>{{ formatMoney(product.pricePerHour)?.replaceAll('0', 'O') }} ₽</span></dd>
-          </div>
-        </dl>
-        <p v-else class="mt-4 text-2xl font-black italic text-[#193033]! [font-family:var(--font-logo)]">Цена по запросу</p>
-        <div class="mt-6 flex justify-end">
-          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="min-h-12 w-full rounded-[20px]! border-[#FFD600]! bg-[#FFD600]! text-[#193033]! [font-family:var(--font-logo)] font-black! italic hover:border-white! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD600] sm:w-auto" with-arrow>Заказать</SiteButton>
-        </div>
+        <div class="rounded-card bg-white p-5 text-left text-[#193033] shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)] sm:p-6" data-product-price-panel>
+          <p class="m-0! border-b border-rail pb-4 text-base font-semibold text-[#193033]!">Стоимость аренды</p>
+          <dl v-if="product.pricePerShift || product.pricePerHour" class="m-0 mt-4 grid gap-4" :class="product.pricePerShift && product.pricePerHour ? 'grid-cols-2 max-[359px]:grid-cols-1' : 'grid-cols-1'" data-product-prices>
+            <div v-if="product.pricePerShift" class="min-w-0">
+              <dt class="text-xs leading-snug text-ash">Смена · 8 часов</dt>
+              <dd class="m-0 mt-1 whitespace-nowrap text-[clamp(21px,2.2vw,30px)] leading-tight font-bold tabular-nums text-[#193033]"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerShift) }} ₽</dd>
+            </div>
+            <div v-if="product.pricePerHour" class="min-w-0">
+              <dt class="text-xs leading-snug text-ash">Один час</dt>
+              <dd class="m-0 mt-1 whitespace-nowrap text-[clamp(21px,2.2vw,30px)] leading-tight font-bold tabular-nums text-[#193033]"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerHour) }} ₽</dd>
+            </div>
+          </dl>
+          <p v-else class="mt-4! mb-0! text-2xl font-bold text-[#193033]!">Цена по запросу</p>
+          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="mt-5 min-h-12 w-full rounded-card! border-[#FFD600]! bg-[#FFD600]! text-[#193033]! font-bold! hover:border-[#193033]! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033]" with-arrow>Заказать технику</SiteButton>
         </div>
 
         <div v-if="product.specs.length" class="rounded-card bg-[#F2F3F5] p-5 text-coal sm:p-6" data-product-specs>
@@ -119,7 +117,7 @@ usePageSeo({
 
     <section v-if="site" class="mt-10 rounded-card border-t-4 border-[#FFD600] bg-[#193033] px-5 py-10 text-white md:px-8" data-product-contact>
       <div>
-        <p class="m-0! text-xs font-semibold tracking-widest text-white! uppercase">Свяжитесь с нами</p>
+        <p class="m-0! flex items-center gap-3 text-xs font-semibold tracking-widest text-white! uppercase"><span aria-hidden="true" class="h-0.5 w-6 shrink-0 bg-[#FFD600]" />Свяжитесь с нами</p>
         <h2 class="mt-3! mb-0! text-[clamp(24px,2.5vw,32px)]! leading-tight! font-bold text-white!">Подберём технику под вашу задачу</h2>
         <p class="mt-4! mb-0! max-w-3xl text-base leading-relaxed text-[#DADCE0]!">Расскажите, какие работы нужно выполнить: поможем выбрать подходящую машину, уточним наличие, стоимость и сроки подачи.</p>
       </div>
