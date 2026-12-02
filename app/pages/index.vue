@@ -955,8 +955,8 @@ main > .bg-white {
 #poryadok :deep(.stepcard),
 #poryadok :deep(.stepcard:hover) {
   position: relative;
-  background: #343b42;
-  border: 1px solid #78828a;
+  background: #343832;
+  border: 1px solid #777b70;
   border-radius: var(--radius-card);
   box-shadow: none;
   transform: none;
@@ -1137,20 +1137,20 @@ main > .on-light :deep(.tbl th) {
 [data-palette] {
   --color-flame: #f5c842;
   --color-flame2: #f5c842;
-  --color-snow: #f4f5f6;
-  --color-mist: #f4f5f6;
-  --color-night: #343b42;
-  --color-void: #343b42;
-  --color-panel: #343b42;
-  --color-panel2: #343b42;
-  --color-line: #78828a;
-  --color-line-dark: #78828a;
-  --color-line2: #78828a;
-  --grad-ink: linear-gradient(#343b42, #343b42);
+  --color-snow: #f4f3ed;
+  --color-mist: #f4f3ed;
+  --color-night: #343832;
+  --color-void: #343832;
+  --color-panel: #343832;
+  --color-panel2: #343832;
+  --color-line: #777b70;
+  --color-line-dark: #777b70;
+  --color-line2: #777b70;
+  --grad-ink: linear-gradient(#343832, #343832);
   --grad-flame: linear-gradient(#f5c842, #f5c842);
-  --grad-flame-soft: linear-gradient(112deg, rgb(120 130 138 / 12%), transparent);
-  background: #343b42 !important;
-  color: #f4f5f6 !important;
+  --grad-flame-soft: linear-gradient(112deg, rgb(119 123 112 / 12%), transparent);
+  background: #343832 !important;
+  color: #f4f3ed !important;
 }
 [data-palette="oil"] {
   --color-snow: #f4f5f2;
@@ -1193,15 +1193,24 @@ main > .on-light :deep(.tbl th) {
 [data-palette] :deep(.chip:hover) {
   background: #607780 !important;
 }
+[data-palette="graphite"] :deep(.linecard),
+[data-palette="graphite"] :deep(.panel),
+[data-palette="graphite"] :deep(.chip),
+[data-palette="graphite"] :deep(.acc) {
+  background: #343832 !important;
+  border-color: #777b70 !important;
+  color: #f4f3ed !important;
+  box-shadow: none;
+}
 #uslugi :deep([data-direction-card]) {
   border: 0 !important;
 }
 #podbor :deep(.chip) {
   position: relative;
   overflow: visible;
-  border: 1px solid #78828a !important;
-  background: #343b42 !important;
-  color: #f4f5f6 !important;
+  border: 1px solid #777b70 !important;
+  background: #343832 !important;
+  color: #f4f3ed !important;
 }
 #podbor :deep(.chip::before) {
   content: "";
@@ -1216,7 +1225,7 @@ main > .on-light :deep(.tbl th) {
   background: #607780 !important;
 }
 #podbor :deep(.chip *) {
-  color: #f4f5f6 !important;
+  color: #f4f3ed !important;
 }
 [data-palette] :deep(.btn--primary),
 [data-palette="oil"] :deep(.btn--ink) {

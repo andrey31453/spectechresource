@@ -32,7 +32,7 @@ describe("consolidated homepage content", () => {
       expect(home).toContain(`id="${id}" data-palette="graphite"`);
     }
     expect(home).toContain('id="cta" data-palette="oil"');
-    for (const color of ["#293d46", "#343b42", "#f5c842", "#607780", "#78828a", "#f4f5f2", "#f4f5f6"]) expect(home).toContain(color);
+    for (const color of ["#293d46", "#343832", "#f5c842", "#607780", "#777b70", "#f4f5f2", "#f4f3ed"]) expect(home).toContain(color);
     expect(read("app/components/SiteFooter.vue")).not.toContain("data-palette");
   });
   it("replaces individual machines with type card grids and removes the duplicate category overview", () => {
