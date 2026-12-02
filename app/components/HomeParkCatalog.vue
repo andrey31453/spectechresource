@@ -17,7 +17,7 @@ const tabIdle = "border-transparent bg-[#E3E4E8] text-coal! hover:bg-[#D0D4DC]";
 </script>
 
 <template>
-  <section id="tehnika" class="scroll-mt-24 bg-[#F9FAFC] py-[clamp(32px,2.34vw,45px)] text-coal" aria-labelledby="park-title">
+  <section id="tehnika" class="scroll-mt-24 bg-[#F9FAFC] pt-[clamp(32px,2.34vw,45px)] pb-14 text-coal md:pb-[84px]" aria-labelledby="park-title">
     <div class="w-full px-[clamp(20px,5.47vw,105px)]">
       <h2 id="park-title" class="m-0! text-[clamp(28px,3.06vw,58.66px)]! leading-none! font-medium! text-black!">Каталог спецтехники</h2>
       <div class="mt-[clamp(24px,1.82vw,35px)] mb-[clamp(24px,2.35vw,45px)] grid! grid-cols-2 gap-[clamp(8px,1.29vw,24.75px)] md:grid-cols-3 lg:grid-cols-[repeat(var(--park-tabs),minmax(0,1fr))]" :style="{ '--park-tabs': sections.length + 1 }" role="group" aria-label="Разделы техники">
