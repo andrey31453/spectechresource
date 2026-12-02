@@ -144,15 +144,24 @@ describe("shared design system", () => {
     expect(inline).toContain('/href="#(glyph-[^"]+)"/g');
     expect(inline).toContain("height: clamp(52px, 7.468875vw, 143.4024px)");
   });
-  it("keeps the complete original vector logo and the mockup header coordinates", () => {
+  it("keeps the complete original vector logo and distributes the header across its full width", () => {
     const logo = read("app/assets/brand/logo-str.svg");
     expect(logo).toContain('viewBox="104.2363 32.0712 226.7637 143.4025"');
     expect(logo).not.toMatch(/<image\b/);
     expect(logo).toContain('fill="currentColor"');
     const header = read("app/components/SiteHeader.vue");
-    expect(header).toContain("xl:top-[min(1.6704vw,32.071px)]");
-    expect(header).toContain("xl:left-[min(79.5057vw,1526.51px)]");
-    expect(header).toContain("xl:top-[min(5.9896vw,115px)]");
+    expect(header).toContain("px-[clamp(20px,2vw,40px)]");
+    expect(header).toContain("hidden flex-1 items-center justify-evenly gap-4 lg:flex");
+    expect(header).not.toContain("xl:absolute");
+    expect(header).not.toContain("xl:ml-");
+  });
+  it("keeps the mobile header actions until they move into the menu", () => {
+    const header = read("app/components/SiteHeader.vue");
+    expect(header).toContain("min-[450px]:flex xl:hidden");
+    expect(header).toContain("min-[550px]:inline-flex");
+    expect(header).toMatch(/<summary[^>]*rounded-\[20px\][^>]*aria-label="Меню"[^>]*><SiteIcon name="menu"/);
+    expect(header).toContain('<span class="sr-only">Меню</span>');
+    expect(header).toMatch(/min-\[550px\]:hidden">Запросить расчет/);
   });
   it("keeps the corrected header details and single-line banner action", () => {
     const header = read("app/components/SiteHeader.vue");

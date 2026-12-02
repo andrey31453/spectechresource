@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { CategoryCardDto, ServiceCardDto, SiteDto } from "~/types/catalog";
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   site: SiteDto;
   categories: CategoryCardDto[];
   services?: ServiceCardDto[];
   active?: boolean;
 } >(), { services: () => [], active: true });
+const displayPhone = computed(() => props.site.phone.replace(/^\+7\s*/, '8 ').replace(/(\d{3})-(\d{2})-(\d{2})$/, '$1 $2 $3'));
 
 const menuLink = "flex min-h-11 items-center px-4 py-2 text-sm text-coal transition-colors hover:text-black hover:no-underline focus-visible:outline-flame";
 const menuActive = "bg-black/5 text-black!";
@@ -62,32 +63,34 @@ const isActive = (path: string) => path === "/catalog"
     :class="['relative', active ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-full opacity-0']"
     :inert="!active"
   >
-    <div class="relative flex h-full items-center justify-between gap-[clamp(12px,1.6vw,30px)] px-[clamp(20px,5.47vw,105px)]">
-      <SiteBrand class="shrink-0 xl:absolute xl:left-[min(5.429vw,104.236px)] xl:top-[min(1.6704vw,32.071px)]" />
+    <div class="relative flex h-full items-center justify-between gap-[clamp(12px,1.6vw,30px)] px-[clamp(20px,2vw,40px)]">
+      <SiteBrand class="shrink-0" />
 
-      <nav class="hidden items-center gap-[clamp(16px,3.4vw,64px)] lg:flex xl:absolute xl:left-[min(21.5625vw,414px)] xl:top-[min(6.1328vw,117.75px)] xl:gap-0" aria-label="Основное меню">
+      <nav class="hidden flex-1 items-center justify-evenly gap-4 lg:flex" aria-label="Основное меню">
         <span :class="[navStatic, 'gap-2']"><SiteIcon name="mockup-pin" class="h-[clamp(24px,2.1406vw,41.1px)] w-[clamp(16px,1.4036vw,26.95px)] shrink-0" />Москва</span>
-        <details class="group relative xl:ml-[min(3.4333vw,65.92px)]" @click="handleMenuClick">
+        <details class="group relative" @click="handleMenuClick">
           <summary :class="[navItem, 'cursor-pointer list-none [&::-webkit-details-marker]:hidden', isActive('/catalog') ? 'text-black' : '']">Каталог</summary>
           <div class="absolute left-0 top-full max-h-[70dvh] w-80 overflow-auto rounded-card border border-rail bg-white p-2 text-coal shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]">
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
           </div>
         </details>
-        <NuxtLink to="/#o-kompanii" class="xl:ml-[min(2.4354vw,46.76px)]" :class="[navItem, isActive('/o-kompanii') ? 'text-black' : '']">О компании</NuxtLink>
+        <NuxtLink to="/#o-kompanii" :class="[navItem, isActive('/o-kompanii') ? 'text-black' : '']">О компании</NuxtLink>
       </nav>
 
-      <div class="flex shrink-0 items-center gap-[clamp(12px,1.8vw,35px)] xl:contents">
-        <div class="hidden flex-col items-start xl:absolute xl:left-[min(58.1875vw,1117.2px)] xl:top-[min(6.076vw,116.66px)] xl:flex">
-          <a :href="telHref(site.phone)" class="text-[clamp(20px,2.32vw,44.49px)] leading-none font-bold whitespace-nowrap text-coal hover:text-black hover:no-underline focus-visible:outline-flame">{{ site.phone.replace(/^\+7\s*/, '8 ').replace(/(\d{3})-(\d{2})-(\d{2})$/, '$1 $2 $3') }}</a>
+      <div class="flex shrink-0 items-center gap-[clamp(12px,1.8vw,35px)]">
+        <div class="hidden flex-col items-start xl:flex">
+          <a :href="telHref(site.phone)" class="text-[clamp(20px,2.32vw,44.49px)] leading-none font-bold whitespace-nowrap text-coal hover:text-black hover:no-underline focus-visible:outline-flame">{{ displayPhone }}</a>
           <span class="mt-[min(0.36vw,6.91px)] flex items-center gap-1.5 text-[clamp(12px,1.18vw,22.49px)] leading-none font-medium text-coal">
             <span class="size-2 shrink-0 rounded-full bg-[#0AE254]" aria-hidden="true" />
             <span class="opacity-50">Мы онлайн</span>
           </span>
         </div>
-        <a href="#zayavka" class="inline-flex h-[45px] shrink-0 items-center justify-center rounded-[20px] bg-flame px-[clamp(12px,1.365vw,26.2px)] text-[clamp(14px,1.375vw,26.39px)] leading-none font-normal whitespace-nowrap text-coal transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-flame xl:absolute xl:left-[min(79.5057vw,1526.51px)] xl:top-[min(5.9896vw,115px)] xl:h-[min(2.34375vw,45px)] xl:min-h-8 xl:w-[min(14.6354vw,281px)] xl:px-0">Запросить расчет</a>
+        <a :href="telHref(site.phone)" class="hidden min-h-11 items-center text-[clamp(15px,1.6vw,20px)] leading-none font-bold whitespace-nowrap text-coal hover:text-black hover:no-underline focus-visible:outline-flame min-[450px]:flex xl:hidden">{{ displayPhone }}</a>
+        <a href="#zayavka" class="hidden h-[45px] shrink-0 items-center justify-center rounded-[20px] bg-flame px-[clamp(12px,1.365vw,26.2px)] text-[clamp(14px,1.375vw,26.39px)] leading-none font-normal whitespace-nowrap text-coal transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-flame min-[550px]:inline-flex xl:h-[min(2.34375vw,45px)] xl:min-h-8 xl:w-[min(14.6354vw,281px)] xl:px-0">Запросить расчет</a>
         <details class="group relative lg:hidden" @click="handleMenuClick">
-          <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-bold text-coal [&::-webkit-details-marker]:hidden">Меню <SiteIcon name="chevron" class="size-3 group-open:rotate-180" /></summary>
+          <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-[20px] border border-rail text-coal transition-colors hover:border-coal/40 hover:bg-black/5 focus-visible:outline-flame [&::-webkit-details-marker]:hidden" aria-label="Меню"><SiteIcon name="menu" class="size-5" :stroke-width="2" /><span class="sr-only">Меню</span></summary>
           <nav class="absolute right-0 top-full max-h-[75dvh] w-[min(320px,calc(100vw-40px))] overflow-auto border border-rail bg-white px-5 py-3 text-coal shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]" aria-label="Мобильное меню">
+            <a href="#zayavka" class="mb-2 flex min-h-11 items-center justify-center rounded-[20px] bg-flame px-4 text-sm font-medium text-coal transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-flame min-[550px]:hidden">Запросить расчет</a>
             <NuxtLink to="/catalog" :class="[menuLink, isActive('/catalog') ? menuActive : '']">Каталог техники</NuxtLink>
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
             <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="[menuLink, isActive(service.href) ? menuActive : '']">{{ service.title }}</NuxtLink>
@@ -95,7 +98,7 @@ const isActive = (path: string) => path === "/catalog"
             <NuxtLink to="/#smena" :class="menuLink">Условия аренды</NuxtLink>
             <NuxtLink to="/#o-kompanii" :class="menuLink">О компании</NuxtLink>
             <NuxtLink to="/kontakty" :class="[menuLink, isActive('/kontakty') ? 'text-black' : '']">Контакты</NuxtLink>
-            <a :href="telHref(site.phone)" :class="menuLink">{{ site.phone }}</a>
+            <a :href="telHref(site.phone)" :class="menuLink">{{ displayPhone }}</a>
           </nav>
         </details>
       </div>

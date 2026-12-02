@@ -31,6 +31,11 @@ withDefaults(
     <template v-else-if="name === 'chevron'">
       <path d="m6 9.5 6 6 6-6" />
     </template>
+    <template v-else-if="name === 'menu'">
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </template>
     <template v-else-if="name === 'check'">
       <path d="m4.5 12.5 5 5 10-11" />
     </template>
