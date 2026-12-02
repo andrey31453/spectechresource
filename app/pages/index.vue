@@ -879,7 +879,7 @@ onBeforeUnmount(() => {
                     /></svg
                   >Оставить заявку</a
                 >
-                <a class="btn btn--ink" :href="phoneLink">{{ phone }}</a>
+                <a class="btn btn--ink btn--phone" :href="phoneLink">{{ phone }}</a>
               </div>
             </div>
           </div>
@@ -1301,6 +1301,15 @@ main > .on-light :deep(.tbl th) {
 [data-palette] :deep(.btn--primary:hover),
 [data-palette="oil"] :deep(.btn--ink:hover) {
   background: #ffe45c !important;
+}
+[data-palette="oil"] :deep(.btn--phone) {
+  background: #607780 !important;
+  border-color: #607780 !important;
+  color: #ffffff !important;
+}
+[data-palette="oil"] :deep(.btn--phone:hover) {
+  background: #4e6670 !important;
+  border-color: #4e6670 !important;
 }
 [data-palette="oil"]::before {
   background-image: linear-gradient(90deg, rgb(96 119 128 / 25%) 1px, transparent 1px), linear-gradient(rgb(96 119 128 / 25%) 1px, transparent 1px);
