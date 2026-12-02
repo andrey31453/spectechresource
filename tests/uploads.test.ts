@@ -120,12 +120,14 @@ describe("лимиты и размеры", () => {
 describe("ссылки на загруженные файлы", () => {
   const urlA = `/uploads/2026/11/${UUID}.jpg`;
   const urlB = `/uploads/2026/11/11111111-2222-4333-8444-555555555555.webp`;
+  const urlC = "/uploads/2026/11/22222222-3333-4444-8555-666666666666.webp";
 
   const references: UploadReferences = {
     categories: [{ title: "Земляные работы", image: urlA, gallery: [urlB, " "] }],
     products: [{ brand: "JCB", model: "3CX", photos: [urlA, ` ${urlB} `] }],
     pages: [{ title: "Доставка", image: " https://cdn.example.ru/delivery.png " }],
     banners: [],
+    thankLetters: [{ title: "Благодарственное письмо", image: urlC }],
   };
 
   it("собирает используемые адреса без пустых строк", () => {
@@ -134,8 +136,9 @@ describe("ссылки на загруженные файлы", () => {
     expect(urls.has(urlA)).toBe(true);
     expect(urls.has(urlB)).toBe(true);
     expect(urls.has("https://cdn.example.ru/delivery.png")).toBe(true);
+    expect(urls.has(urlC)).toBe(true);
     expect(urls.has("")).toBe(false);
-    expect(urls.size).toBe(3);
+    expect(urls.size).toBe(4);
   });
 
   it("объясняет, где используется файл", () => {
@@ -147,12 +150,17 @@ describe("ссылки на загруженные файлы", () => {
       "категория «Земляные работы»",
       "товар «JCB 3CX»",
     ]);
+    expect(uploadUsages(references, urlC)).toEqual(["письмо «Благодарственное письмо»"]);
     expect(uploadUsages(references, `/uploads/2026/11/${UUID}.gif`)).toEqual([]);
   });
 
   it("пути для сверки с диском берутся только из наших адресов", () => {
     const paths = referencedUploadPaths(referencedUploadUrls(references));
 
-    expect([...paths].sort()).toEqual([`2026/11/${UUID}.jpg`, `2026/11/11111111-2222-4333-8444-555555555555.webp`]);
+    expect([...paths].sort()).toEqual([
+      `2026/11/${UUID}.jpg`,
+      "2026/11/11111111-2222-4333-8444-555555555555.webp",
+      "2026/11/22222222-3333-4444-8555-666666666666.webp",
+    ]);
   });
 });

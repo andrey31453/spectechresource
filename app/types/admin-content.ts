@@ -48,6 +48,33 @@ export interface AdminTrustStatDto {
   isPublished: boolean;
 }
 
+export interface AdminReviewDto {
+  id: string;
+  author: string;
+  company: string | null;
+  position: string | null;
+  text: string;
+  rating: number;
+  source: string | null;
+  reviewDate: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  updatedAt: string;
+}
+
+export interface AdminThankLetterDto {
+  id: string;
+  title: string;
+  company: string;
+  person: string | null;
+  excerpt: string | null;
+  image: string | null;
+  letterDate: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  updatedAt: string;
+}
+
 /** Справочники для выбора привязки FAQ. */
 export interface AdminPageRefDto {
   id: string;
@@ -66,6 +93,8 @@ export interface AdminContentDto {
   advantages: AdminAdvantageDto[];
   steps: AdminWorkStepDto[];
   stats: AdminTrustStatDto[];
+  reviews: AdminReviewDto[];
+  letters: AdminThankLetterDto[];
   pages: AdminPageRefDto[];
   categories: AdminCategoryOptionDto[];
 }

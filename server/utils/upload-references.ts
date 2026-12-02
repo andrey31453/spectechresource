@@ -14,6 +14,7 @@ export interface UploadReferences {
   categories: Array<{ title: string; image: string | null; gallery: string[] }>;
   products: Array<{ brand: string; model: string; photos: string[] }>;
   pages: Array<{ title: string; image: string | null }>;
+  thankLetters?: Array<{ title: string; image: string | null }>;
 }
 
 /** Все адреса, на которые ссылается БД. */
@@ -33,6 +34,9 @@ export function referencedUploadUrls(references: UploadReferences): Set<string> 
   }
   for (const page of references.pages) {
     if (page.image) urls.add(page.image.trim());
+  }
+  for (const letter of references.thankLetters ?? []) {
+    if (letter.image) urls.add(letter.image.trim());
   }
 
   urls.delete("");
@@ -59,6 +63,9 @@ export function uploadUsages(references: UploadReferences, url: string): string[
   }
   for (const page of references.pages) {
     if (page.image?.trim() === target) usages.push(`страница «${page.title}»`);
+  }
+  for (const letter of references.thankLetters ?? []) {
+    if (letter.image?.trim() === target) usages.push(`письмо «${letter.title}»`);
   }
 
   return usages;
@@ -89,14 +96,15 @@ export async function loadUploadReferences(
   const categoriesWhere = url ? { OR: [{ image: url }, { gallery: { has: url } }] } : {};
   const photosWhere = url ? { photos: { has: url } } : {};
 
-  const [categories, products, pages, banners] = await Promise.all([
+  const [categories, products, pages, banners, thankLetters] = await Promise.all([
     prisma.category.findMany({ where: categoriesWhere, select: { title: true, image: true, gallery: true } }),
     prisma.product.findMany({ where: photosWhere, select: { brand: true, model: true, photos: true } }),
     prisma.page.findMany({ where: imageWhere, select: { title: true, image: true } }),
     prisma.banner.findMany({ where: url ? { OR: [{ image: url }, { markerImage: url }] } : {}, select: { title: true, image: true, markerImage: true } }),
+    prisma.thankLetter.findMany({ where: imageWhere, select: { title: true, image: true } }),
   ]);
 
-  return { categories, products, pages, banners };
+  return { categories, products, pages, banners, thankLetters };
 }
 
 /** Где используется файл: пустой массив — «сирота», удалять можно. */

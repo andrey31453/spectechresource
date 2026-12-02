@@ -8,9 +8,13 @@ import { loadCityUrlSlug } from "../utils/site-city";
  */
 export default defineEventHandler(async () => {
   const prisma = usePrisma();
-  const [categories, citySlug] = await Promise.all([
+  const [categories, citySlug, about] = await Promise.all([
     loadPublishedCategories(prisma),
     loadCityUrlSlug(prisma),
+    prisma.page.findFirst({
+      where: { slug: "o-kompanii", isPublished: true },
+      select: { slug: true, title: true },
+    }),
   ]);
 
   const services = await prisma.page.findMany({
@@ -48,5 +52,6 @@ export default defineEventHandler(async () => {
       image: service.image,
       href: `/${service.slug}`,
     })),
+    about: about ? { slug: about.slug, title: about.title, href: `/${about.slug}` } : null,
   };
 });

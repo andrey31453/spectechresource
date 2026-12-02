@@ -5,6 +5,7 @@ const props = defineProps<{ site: SiteDto }>();
 const { data: content } = await useFetch<NavDto>("/api/nav", { key: "site-nav" });
 const categories = computed(() => content.value?.categories ?? []);
 const services = computed(() => content.value?.services ?? []);
+const aboutHref = computed(() => content.value?.about?.href ?? "/#o-kompanii");
 const categoryOptions = computed(() =>
   categories.value.flatMap(category => [
     { slug: category.slug, title: category.title },
@@ -73,6 +74,7 @@ const requisites = computed(() =>
           <p v-if="requisites.length" class="mt-6 mb-0 text-xs leading-relaxed text-mist">{{ requisites.join(' · ') }}</p>
           <div data-footer-bottom class="mt-10 w-full pt-6 lg:mt-auto">
             <nav aria-label="Ссылки в подвале" class="flex flex-wrap gap-x-4 gap-y-2 pt-5">
+              <NuxtLink :to="aboutHref" :class="link">О компании</NuxtLink>
               <NuxtLink to="/catalog" :class="link">Каталог</NuxtLink>
               <NuxtLink to="/stoimost" :class="link">Стоимость</NuxtLink>
               <NuxtLink to="/kontakty" :class="link">Контакты</NuxtLink>

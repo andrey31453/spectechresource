@@ -85,7 +85,8 @@ describe("shared design system", () => {
     expect(header).toContain("h-[clamp(72px,11.2vw,215px)]");
     expect(header).toContain("Москва");
     expect(header).toMatch(/<SiteIcon name="mockup-pin"[^>]*\/>Москва/);
-    expect(header).toContain('to="/#o-kompanii"');
+    expect(header).toContain(':to="aboutLink"');
+    expect(header).toContain('aboutHref');
     expect(header).toContain("Запросить расчет");
     expect(header).toContain('href="#zayavka"');
     expect(header).toContain('to="/stoimost"');

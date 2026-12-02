@@ -240,7 +240,7 @@ model WorkStep {
 
 /// Цифры доверия: «120 единиц в парке», «12 лет на рынке».
 model TrustStat {
-  id          String  @id @default(cuid())
+  id          String @id @default(cuid())
   value       String // «120» — строка, чтобы писать «12+» и «4,9»
   unit        String? // «ед.», «лет», «%»
   label       String // «единиц техники в парке»
@@ -248,6 +248,43 @@ model TrustStat {
   isPublished Boolean @default(true)
 
   @@map("trust_stats")
+}
+
+/// Отзыв о компании: карточка в блоке «Отзывы» на странице «О компании».
+model Review {
+  id          String   @id @default(cuid())
+  author      String // «Алексей Петров»
+  company     String? // «ООО «СтройМонтаж»»
+  position    String? // «руководитель проекта»
+  text        String // текст отзыва
+  rating      Int      @default(5) // 1–5
+  source      String? // «Яндекс Карты», «2ГИС», «письмо»
+  reviewDate  String? // «октябрь 2025»
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@map("reviews")
+}
+
+/// Благодарственное письмо: скан или карточка в блоке «Благодарственные письма».
+model ThankLetter {
+  id          String   @id @default(cuid())
+  title       String // «За качественную подготовку площадки»
+  company     String // от кого: «АО «ГлавСтройИнвест»»
+  person      String? // подписант
+  excerpt     String? // краткий текст письма
+  image       String? // скан или фото
+  letterDate  String? // «12 октября 2025»
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@map("thank_letters")
 }
 
 // ────────────────────────── Контент и настройки ──────────────────────────

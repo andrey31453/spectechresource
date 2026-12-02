@@ -1,6 +1,8 @@
 import { renderMarkdown } from "../../utils/markdown";
-import { categoryHref, toFaq, toProductCard } from "../../utils/dto";
+import { categoryHref, toFaq, toProductCard, toReview, toThankLetter } from "../../utils/dto";
 import { loadCityUrlSlug } from "../../utils/site-city";
+
+const ABOUT_SLUG = "o-kompanii";
 
 /** Страница сайта (в т.ч. бывшая услуга): markdown, привязанная техника, FAQ. */
 export default defineEventHandler(async (event) => {
@@ -43,6 +45,30 @@ export default defineEventHandler(async (event) => {
   }
 
   const citySlug = await loadCityUrlSlug(prisma);
+  const isAbout = page.slug === ABOUT_SLUG;
+
+  const [reviews, letters, advantages, stats] = isAbout
+    ? await Promise.all([
+        prisma.review.findMany({
+          where: { isPublished: true },
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        }),
+        prisma.thankLetter.findMany({
+          where: { isPublished: true },
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        }),
+        prisma.advantage.findMany({
+          where: { isPublished: true },
+          orderBy: { sortOrder: "asc" },
+          select: { title: true, text: true, icon: true },
+        }),
+        prisma.trustStat.findMany({
+          where: { isPublished: true },
+          orderBy: { sortOrder: "asc" },
+          select: { value: true, unit: true, label: true },
+        }),
+      ])
+    : [[], [], [], []];
 
   return {
     slug: page.slug,
@@ -64,6 +90,10 @@ export default defineEventHandler(async (event) => {
       ),
     },
     faq: toFaq(faq),
+    reviews: reviews.map(toReview),
+    letters: letters.map(toThankLetter),
+    advantages,
+    stats,
     updatedAt: page.updatedAt.toISOString(),
     canonicalPath: `/${page.slug}`,
   };

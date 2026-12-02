@@ -69,6 +69,8 @@ usePageSeo({
     </div>
   </div>
 
+  <AboutCompany v-else-if="page && page.slug === 'o-kompanii'" :page="page" :site="site" />
+
   <article v-else-if="page" :id="`page-${slug}`" data-lead-page class="bg-cement2 text-ink">
     <PageBanner scope="page" :slug="slug" />
     <section class="bg-night text-snow">

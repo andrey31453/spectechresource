@@ -61,6 +61,7 @@ const services = computed(() => home.value?.services ?? []);
 const steps = computed(() => home.value?.steps ?? []);
 const stats = computed(() => home.value?.stats ?? []);
 const faq = computed(() => home.value?.faq ?? []);
+const aboutHref = computed(() => home.value?.about?.href ?? null);
 
 /**
  * Демонстрационные фотографии техники — заменяются снимками из карточек каталога,
@@ -286,7 +287,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div>
-    <SiteHeader v-if="site" :site="site" :categories="headerTypes" :services="services" />
+    <SiteHeader v-if="site" :site="site" :categories="headerTypes" :services="services" :about-href="aboutHref" />
     <main id="main">
       <PageBanner scope="home">
         <HomeExperimentalLanding variant="dark" section="hero" embedded />

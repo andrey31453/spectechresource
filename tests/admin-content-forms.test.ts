@@ -1,14 +1,27 @@
 import { describe, expect, it } from "vitest";
-import type { AdminAdvantageDto, AdminFaqDto, AdminTrustStatDto, AdminWorkStepDto } from "~/types/admin-content";
+import type {
+  AdminAdvantageDto,
+  AdminFaqDto,
+  AdminReviewDto,
+  AdminThankLetterDto,
+  AdminTrustStatDto,
+  AdminWorkStepDto,
+} from "~/types/admin-content";
 import {
   advantageFormBody,
   advantageFormFrom,
   emptyAdvantageForm,
   emptyFaqForm,
+  emptyReviewForm,
+  emptyThankLetterForm,
   emptyTrustStatForm,
   emptyWorkStepForm,
   faqFormBody,
   faqFormFrom,
+  reviewFormBody,
+  reviewFormFrom,
+  thankLetterFormBody,
+  thankLetterFormFrom,
   trustStatFormBody,
   trustStatFormFrom,
   workStepFormBody,
@@ -165,5 +178,94 @@ describe("формы простых блоков", () => {
     });
 
     expect(emptyTrustStatForm().value).toBe("");
+  });
+
+  it("отзыв: null-поля пустеют, оценка сохраняется числом", () => {
+    const review: AdminReviewDto = {
+      id: "review-1",
+      author: "Алексей Петров",
+      company: null,
+      position: null,
+      text: "Подали вовремя.",
+      rating: 4,
+      source: null,
+      reviewDate: null,
+      sortOrder: 20,
+      isPublished: true,
+      updatedAt: "2026-12-02T10:00:00.000Z",
+    };
+
+    const form = reviewFormFrom(review);
+    expect(form.company).toBe("");
+    expect(form.rating).toBe(4);
+
+    expect(
+      reviewFormBody({
+        author: " Алексей ",
+        company: " ООО «СтройМонтаж» ",
+        position: "",
+        text: " Хорошо. ",
+        rating: 5,
+        source: "",
+        reviewDate: "октябрь 2025",
+        sortOrder: 10,
+        isPublished: true,
+      }),
+    ).toEqual({
+      author: "Алексей",
+      company: "ООО «СтройМонтаж»",
+      position: null,
+      text: "Хорошо.",
+      rating: 5,
+      source: null,
+      reviewDate: "октябрь 2025",
+      sortOrder: 10,
+      isPublished: true,
+    });
+
+    expect(emptyReviewForm().rating).toBe(5);
+  });
+
+  it("письмо: скан и подписант необязательны, пустые поля — null", () => {
+    const letter: AdminThankLetterDto = {
+      id: "letter-1",
+      title: "За сроки",
+      company: "ООО «СтройМонтаж»",
+      person: null,
+      excerpt: null,
+      image: "/uploads/letter.webp",
+      letterDate: "октябрь 2025",
+      sortOrder: 10,
+      isPublished: true,
+      updatedAt: "2026-12-02T10:00:00.000Z",
+    };
+
+    const form = thankLetterFormFrom(letter);
+    expect(form.person).toBe("");
+    expect(form.image).toBe("/uploads/letter.webp");
+
+    expect(
+      thankLetterFormBody({
+        title: " За сроки ",
+        company: " ООО «СтройМонтаж» ",
+        person: "",
+        excerpt: " ",
+        image: "",
+        letterDate: "",
+        sortOrder: 10,
+        isPublished: false,
+      }),
+    ).toEqual({
+      title: "За сроки",
+      company: "ООО «СтройМонтаж»",
+      person: null,
+      excerpt: null,
+      image: null,
+      letterDate: null,
+      sortOrder: 10,
+      isPublished: false,
+    });
+
+    expect(emptyThankLetterForm().image).toBe("");
   });
 });

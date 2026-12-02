@@ -142,3 +142,45 @@ export function toSite(settings: {
 export function toFaq(items: Array<{ question: string; answer: string }>) {
   return items.map((item) => ({ question: item.question, answer: item.answer }));
 }
+
+export function toReview(item: {
+  id: string;
+  author: string;
+  company: string | null;
+  position: string | null;
+  text: string;
+  rating: number;
+  source: string | null;
+  reviewDate: string | null;
+}) {
+  return {
+    id: item.id,
+    author: item.author,
+    company: item.company,
+    position: item.position,
+    text: item.text,
+    rating: item.rating,
+    source: item.source,
+    reviewDate: item.reviewDate,
+  };
+}
+
+export function toThankLetter(item: {
+  id: string;
+  title: string;
+  company: string;
+  person: string | null;
+  excerpt: string | null;
+  image: string | null;
+  letterDate: string | null;
+}) {
+  return {
+    id: item.id,
+    title: item.title,
+    company: item.company,
+    person: item.person,
+    excerpt: item.excerpt,
+    image: item.image,
+    letterDate: item.letterDate,
+  };
+}

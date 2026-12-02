@@ -5,8 +5,9 @@ const props = withDefaults(defineProps<{
   site: SiteDto;
   categories: CategoryCardDto[];
   services?: ServiceCardDto[];
+  aboutHref?: string | null;
   active?: boolean;
-} >(), { services: () => [], active: true });
+} >(), { services: () => [], aboutHref: null, active: true });
 const displayPhone = computed(() => props.site.phone.replace(/^\+7\s*/, '8 ').replace(/(\d{3})-(\d{2})-(\d{2})$/, '$1 $2 $3'));
 
 const menuLink = "flex min-h-11 items-center px-4 py-2 text-sm text-coal transition-colors hover:text-black hover:no-underline focus-visible:outline-flame";
@@ -54,6 +55,8 @@ onBeforeUnmount(() => {
 const isActive = (path: string) => path === "/catalog"
   ? route.path === "/catalog" || route.path.startsWith("/catalog/")
   : route.path === path || (path !== "/" && route.path.startsWith(`${path}/`));
+const aboutLink = computed(() => props.aboutHref || "/#o-kompanii");
+const aboutActive = computed(() => (props.aboutHref ? isActive(props.aboutHref) : false));
 /** Категории и товары живут в корне под /arenda-…, а не под /catalog. */
 const catalogActive = computed(() =>
   route.path === "/catalog"
@@ -80,13 +83,13 @@ const catalogActive = computed(() =>
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
           </div>
         </details>
-        <NuxtLink to="/#o-kompanii" :class="[navItem, isActive('/o-kompanii') ? 'text-black' : '']">О компании</NuxtLink>
+        <NuxtLink :to="aboutLink" :class="[navItem, aboutActive ? 'text-black' : '']">О компании</NuxtLink>
       </nav>
 
       <div class="flex shrink-0 items-center gap-[clamp(12px,1.8vw,35px)]">
-        <div class="hidden flex-col items-start xl:flex">
-          <a :href="telHref(site.phone)" class="text-[clamp(20px,2.32vw,44.49px)] leading-none font-bold whitespace-nowrap text-coal hover:text-black hover:no-underline focus-visible:outline-flame">{{ displayPhone }}</a>
-          <span class="mt-[min(0.36vw,6.91px)] flex items-center gap-1.5 text-[clamp(12px,1.18vw,22.49px)] leading-none font-medium text-coal">
+        <div class="relative hidden xl:block">
+          <a :href="telHref(site.phone)" class="block text-[clamp(20px,2.32vw,44.49px)] leading-none font-bold whitespace-nowrap text-coal hover:text-black hover:no-underline focus-visible:outline-flame">{{ displayPhone }}</a>
+          <span class="absolute left-0 top-full mt-[min(0.36vw,6.91px)] flex items-center gap-1.5 text-[clamp(12px,1.18vw,22.49px)] leading-none font-medium text-coal">
             <span class="size-2 shrink-0 rounded-full bg-[#0AE254]" aria-hidden="true" />
             <span class="opacity-50">Мы онлайн</span>
           </span>
@@ -102,7 +105,7 @@ const catalogActive = computed(() =>
             <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="[menuLink, isActive(service.href) ? menuActive : '']">{{ service.title }}</NuxtLink>
             <NuxtLink to="/stoimost" :class="[menuLink, isActive('/stoimost') ? 'text-black' : '']">Стоимость</NuxtLink>
             <NuxtLink to="/#smena" :class="menuLink">Условия аренды</NuxtLink>
-            <NuxtLink to="/#o-kompanii" :class="menuLink">О компании</NuxtLink>
+            <NuxtLink :to="aboutLink" :class="menuLink">О компании</NuxtLink>
             <NuxtLink to="/kontakty" :class="[menuLink, isActive('/kontakty') ? 'text-black' : '']">Контакты</NuxtLink>
             <a :href="telHref(site.phone)" :class="menuLink">{{ displayPhone }}</a>
           </nav>

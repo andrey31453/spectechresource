@@ -1,6 +1,8 @@
 import type {
   AdminAdvantageDto,
   AdminFaqDto,
+  AdminReviewDto,
+  AdminThankLetterDto,
   AdminTrustStatDto,
   AdminWorkStepDto,
   FaqScopeName,
@@ -163,6 +165,114 @@ export function trustStatFormBody(form: TrustStatForm) {
     value: form.value.trim(),
     unit: emptyToNull(form.unit),
     label: form.label.trim(),
+    sortOrder: form.sortOrder,
+    isPublished: form.isPublished,
+  };
+}
+
+// ──────────────────────────────── Отзывы ────────────────────────────────
+
+export interface ReviewForm {
+  author: string;
+  company: string;
+  position: string;
+  text: string;
+  rating: number;
+  source: string;
+  reviewDate: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export function emptyReviewForm(): ReviewForm {
+  return {
+    author: "",
+    company: "",
+    position: "",
+    text: "",
+    rating: 5,
+    source: "",
+    reviewDate: "",
+    sortOrder: 10,
+    isPublished: true,
+  };
+}
+
+export function reviewFormFrom(item: AdminReviewDto): ReviewForm {
+  return {
+    author: item.author,
+    company: text(item.company),
+    position: text(item.position),
+    text: item.text,
+    rating: item.rating,
+    source: text(item.source),
+    reviewDate: text(item.reviewDate),
+    sortOrder: item.sortOrder,
+    isPublished: item.isPublished,
+  };
+}
+
+export function reviewFormBody(form: ReviewForm) {
+  return {
+    author: form.author.trim(),
+    company: emptyToNull(form.company),
+    position: emptyToNull(form.position),
+    text: form.text.trim(),
+    rating: form.rating,
+    source: emptyToNull(form.source),
+    reviewDate: emptyToNull(form.reviewDate),
+    sortOrder: form.sortOrder,
+    isPublished: form.isPublished,
+  };
+}
+
+// ──────────────────────── Благодарственные письма ────────────────────────
+
+export interface ThankLetterForm {
+  title: string;
+  company: string;
+  person: string;
+  excerpt: string;
+  image: string;
+  letterDate: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export function emptyThankLetterForm(): ThankLetterForm {
+  return {
+    title: "",
+    company: "",
+    person: "",
+    excerpt: "",
+    image: "",
+    letterDate: "",
+    sortOrder: 10,
+    isPublished: true,
+  };
+}
+
+export function thankLetterFormFrom(item: AdminThankLetterDto): ThankLetterForm {
+  return {
+    title: item.title,
+    company: item.company,
+    person: text(item.person),
+    excerpt: text(item.excerpt),
+    image: text(item.image),
+    letterDate: text(item.letterDate),
+    sortOrder: item.sortOrder,
+    isPublished: item.isPublished,
+  };
+}
+
+export function thankLetterFormBody(form: ThankLetterForm) {
+  return {
+    title: form.title.trim(),
+    company: form.company.trim(),
+    person: emptyToNull(form.person),
+    excerpt: emptyToNull(form.excerpt),
+    image: emptyToNull(form.image),
+    letterDate: emptyToNull(form.letterDate),
     sortOrder: form.sortOrder,
     isPublished: form.isPublished,
   };

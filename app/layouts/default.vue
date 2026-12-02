@@ -14,6 +14,7 @@ const { data: navContent } = await useAsyncData<NavDto>(
   "site-nav", () => $fetch<NavDto>("/api/nav"), { deep: false },
 );
 const services = computed(() => navContent.value?.services ?? []);
+const aboutHref = computed(() => navContent.value?.about?.href ?? null);
 
 if (site.value) {
   const {
@@ -43,7 +44,7 @@ if (site.value) {
 
 <template>
   <div class="flex min-h-screen flex-col bg-sand text-ink has-[[data-category-page]]:bg-[#F9FAFC] has-[[data-product-page]]:bg-white">
-    <SiteHeader v-if="site" :site="site" :categories="navCategories" :services="services" />
+    <SiteHeader v-if="site" :site="site" :categories="navCategories" :services="services" :about-href="aboutHref" />
 
     <main v-if="fullBleed" class="flex-1">
       <slot />

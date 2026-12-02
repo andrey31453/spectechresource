@@ -5,6 +5,10 @@ import {
   AdvantageUpdateSchema,
   FaqCreateSchema,
   FaqUpdateSchema,
+  ReviewCreateSchema,
+  ReviewUpdateSchema,
+  ThankLetterCreateSchema,
+  ThankLetterUpdateSchema,
   TrustStatCreateSchema,
   WorkStepCreateSchema,
   faqTargetIssue,
@@ -192,5 +196,94 @@ describe("схемы простых блоков", () => {
     expect(fields(TrustStatCreateSchema, { value: "12", unit: "x".repeat(21), label: "лет" })).toContain(
       "unit",
     );
+  });
+});
+
+describe("схема отзыва", () => {
+  const valid = {
+    author: "Алексей Петров",
+    text: "Подали машину вовремя.",
+    rating: 5,
+    sortOrder: 10,
+    isPublished: true,
+  };
+
+  it("принимает отзыв и подставляет пустые необязательные поля", () => {
+    const parsed = v.safeParse(ReviewCreateSchema, { author: "  Алексей  ", text: "  Хорошо.  " });
+
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.output.author).toBe("Алексей");
+    expect(parsed.output.text).toBe("Хорошо.");
+    expect(parsed.output.company).toBeNull();
+    expect(parsed.output.rating).toBe(5);
+    expect(parsed.output.isPublished).toBe(true);
+  });
+
+  it("оценка — целое от 1 до 5", () => {
+    for (const rating of [0, 6, 4.5]) {
+      expect(fields(ReviewCreateSchema, { ...valid, rating })).toContain("rating");
+    }
+
+    const parsed = v.safeParse(ReviewCreateSchema, { ...valid, rating: 4 });
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.output.rating).toBe(4);
+  });
+
+  it("автор и текст обязательны, PATCH частичный", () => {
+    expect(fields(ReviewCreateSchema, { ...valid, author: " " })).toContain("author");
+    expect(fields(ReviewCreateSchema, { ...valid, text: "" })).toContain("text");
+
+    const patch = v.safeParse(ReviewUpdateSchema, { rating: 3 });
+    expect(patch.success).toBe(true);
+    if (!patch.success) return;
+    expect(patch.output).toEqual({ rating: 3 });
+  });
+});
+
+describe("схема благодарственного письма", () => {
+  it("требует заголовок и компанию", () => {
+    const parsed = v.safeParse(ThankLetterCreateSchema, {
+      title: "За сроки",
+      company: "ООО «СтройМонтаж»",
+    });
+
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.output.person).toBeNull();
+    expect(parsed.output.image).toBeNull();
+    expect(parsed.output.sortOrder).toBe(10);
+
+    expect(fields(ThankLetterCreateSchema, { title: "", company: "ООО" })).toContain("title");
+    expect(fields(ThankLetterCreateSchema, { title: "Письмо", company: "" })).toContain("company");
+  });
+
+  it("адрес скана — только публичный путь или HTTP(S)", () => {
+    expect(
+      fields(ThankLetterCreateSchema, {
+        title: "За сроки",
+        company: "ООО «СтройМонтаж»",
+        image: "javascript:alert(1)",
+      }),
+    ).toContain("image");
+
+    for (const image of ["/uploads/2026/11/22222222-3333-4444-8555-666666666666.webp", "https://cdn.example.ru/letter.webp"]) {
+      expect(
+        fields(ThankLetterCreateSchema, {
+          title: "За сроки",
+          company: "ООО «СтройМонтаж»",
+          image,
+        }),
+      ).not.toContain("image");
+    }
+  });
+
+  it("PATCH не добавляет отсутствующие поля", () => {
+    const parsed = v.safeParse(ThankLetterUpdateSchema, { sortOrder: 20 });
+
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.output).toEqual({ sortOrder: 20 });
   });
 });

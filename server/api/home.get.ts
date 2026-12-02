@@ -11,7 +11,7 @@ export default defineEventHandler(async () => {
     loadCityUrlSlug(prisma),
   ]);
 
-  const [products, services, advantages, steps, stats, faq, counts] = await Promise.all([
+  const [products, services, advantages, steps, stats, faq, counts, about] = await Promise.all([
     prisma.product.findMany({
       where: { isPublished: true, category: { isPublished: true } },
       orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }, { brand: "asc" }],
@@ -31,6 +31,10 @@ export default defineEventHandler(async () => {
       select: { question: true, answer: true },
     }),
     prisma.category.groupBy({ by: ["parentId"], where: { isPublished: true }, _count: { _all: true } }),
+    prisma.page.findFirst({
+      where: { slug: "o-kompanii", isPublished: true },
+      select: { slug: true, title: true },
+    }),
   ]);
 
   const childCount = new Map(counts.map((row) => [row.parentId, row._count._all]));
@@ -62,5 +66,6 @@ export default defineEventHandler(async () => {
     steps: steps.map((item) => ({ title: item.title, text: item.text })),
     stats: stats.map((item) => ({ value: item.value, unit: item.unit, label: item.label })),
     faq: toFaq(faq),
+    about: about ? { slug: about.slug, title: about.title, href: `/${about.slug}` } : null,
   };
 });

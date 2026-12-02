@@ -21,6 +21,8 @@ const TABS = [
   { key: "advantages", label: "Преимущества" },
   { key: "steps", label: "Порядок работы" },
   { key: "stats", label: "Цифры доверия" },
+  { key: "reviews", label: "Отзывы" },
+  { key: "letters", label: "Благодарности" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -36,6 +38,8 @@ const counts = computed<Record<TabKey, number>>(() => ({
   advantages: content.value?.advantages.length ?? 0,
   steps: content.value?.steps.length ?? 0,
   stats: content.value?.stats.length ?? 0,
+  reviews: content.value?.reviews.length ?? 0,
+  letters: content.value?.letters.length ?? 0,
 }));
 </script>
 
@@ -84,7 +88,17 @@ const counts = computed<Record<TabKey, number>>(() => ({
         :items="content.steps"
         @saved="refresh"
       />
-      <AdminTrustStatsSection v-else :items="content.stats" @saved="refresh" />
+      <AdminTrustStatsSection
+        v-else-if="tab === 'stats'"
+        :items="content.stats"
+        @saved="refresh"
+      />
+      <AdminReviewsSection
+        v-else-if="tab === 'reviews'"
+        :items="content.reviews"
+        @saved="refresh"
+      />
+      <AdminThankLettersSection v-else :items="content.letters" @saved="refresh" />
     </template>
   </div>
 </template>

@@ -4,7 +4,7 @@ import { formatPrice } from "~/utils/price";
 
 const { data: site } = await useSite();
 const { data: home } = await useAsyncData<HomeDto>("prices-page", () => $fetch<HomeDto>("/api/home"), {
-  default: () => ({ categories: [], products: [], services: [], advantages: [], steps: [], stats: [], faq: [] }),
+  default: () => ({ categories: [], products: [], services: [], advantages: [], steps: [], stats: [], faq: [], about: null }),
 });
 
 const categoriesBySlug = computed(() => {

@@ -11,6 +11,7 @@
  */
 import "dotenv/config";
 import { modelSlug } from "../shared/utils/model-slug";
+import { aboutPageSeed, aboutReviewSeed, aboutThankLetterSeed, contractPageSeed } from "./about-page-data";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 
@@ -562,15 +563,13 @@ const workSteps = [
 ];
 
 // ДЕМО: цифры-заглушки, заменить реальными значениями заказчика.
-// Порядок значим: первые три записи выводятся в первом экране (120 ед., 4 часа, 12 лет —
-// бриф §3.2), все шесть — в блоке «Парк и база» (§3.8).
+// Количество техники — опубликованные позиции каталога на 02.12.2026 (292).
+// Цифры «120 единиц» и «39 видов» заказчик не подтвердил — они скрыты.
 const trustStats = [
-  { value: "120", unit: "ед.", label: "техники в парке", sortOrder: 10 },
   { value: "4", unit: "часа", label: "средняя подача", sortOrder: 20 },
   { value: "12", unit: "лет", label: "на рынке аренды", sortOrder: 30 },
-  { value: "39", unit: null, label: "видов техники", sortOrder: 40 },
-  { value: "8", unit: null, label: "разделов каталога", sortOrder: 50 },
-  { value: "6", unit: null, label: "механиков и машинистов в смене", sortOrder: 60 },
+  { value: "292", unit: "ед.", label: "техники в каталоге", sortOrder: 50 },
+  { value: "36", unit: null, label: "механиков и машинистов в смене", sortOrder: 60 },
 ];
 
 const faqSeed: Array<{
@@ -1434,6 +1433,30 @@ async function main() {
     }
   }
 
+  // Ранее засеянные цифры парка заказчик не подтвердил — скрываем их в существующих БД.
+  await prisma.trustStat.updateMany({
+    where: {
+      OR: [
+        { value: "120", label: "техники в парке" },
+        { value: "39", label: "видов техники" },
+      ],
+    },
+    data: { isPublished: false },
+  });
+
+  const [reviewCount, thankLetterCount] = await Promise.all([
+    prisma.review.count(),
+    prisma.thankLetter.count(),
+  ]);
+
+  if (reviewCount === 0) {
+    await prisma.review.createMany({ data: aboutReviewSeed });
+  }
+
+  if (thankLetterCount === 0) {
+    await prisma.thankLetter.createMany({ data: aboutThankLetterSeed });
+  }
+
   // 8. Услуги — теперь это страницы сайта, показываемые в блоке «Услуги» на главной.
   for (const [index, s] of services.entries()) {
     const row = await prisma.page.upsert({
@@ -1454,6 +1477,20 @@ async function main() {
       await prisma.page.update({ where: { slug: s.slug }, data: { image: s.image } });
     }
   }
+
+  // 8.1. Страница «О компании» — постоянный раздел, контент правится в админке.
+  //     Сид создаёт страницу один раз и не затирает правки: update пустой.
+  await prisma.page.upsert({
+    where: { slug: aboutPageSeed.slug },
+    update: {},
+    create: aboutPageSeed,
+  });
+
+  await prisma.page.upsert({
+    where: { slug: contractPageSeed.slug },
+    update: {},
+    create: contractPageSeed,
+  });
 
   // 9. Политика ПДн — ДЕМО-текст, заменить юридическим текстом заказчика
   const pageSlug = "politika-obrabotki-personalnyh-dannyh";

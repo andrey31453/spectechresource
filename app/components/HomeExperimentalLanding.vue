@@ -13,7 +13,7 @@ const { data: home } = await useAsyncData<HomeDto>(
   () => $fetch<HomeDto>("/api/home"),
   {
     default: () => ({
-      categories: [], products: [], services: [], advantages: [], steps: [], stats: [], faq: [],
+      categories: [], products: [], services: [], advantages: [], steps: [], stats: [], faq: [], about: null,
     }),
   },
 );

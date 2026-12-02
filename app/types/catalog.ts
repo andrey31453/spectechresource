@@ -102,6 +102,7 @@ export interface HomeCategoryDto extends CategoryCardDto {
 export interface NavDto {
   categories: HomeCategoryDto[];
   services: ServiceCardDto[];
+  about: { slug: string; title: string; href: string } | null;
 }
 
 export interface HomeDto {
@@ -112,6 +113,28 @@ export interface HomeDto {
   steps: Array<{ title: string; text: string | null }>;
   stats: Array<{ value: string; unit: string | null; label: string }>;
   faq: FaqDto[];
+  about: { slug: string; title: string; href: string } | null;
+}
+
+export interface ReviewDto {
+  id: string;
+  author: string;
+  company: string | null;
+  position: string | null;
+  text: string;
+  rating: number;
+  source: string | null;
+  reviewDate: string | null;
+}
+
+export interface ThankLetterDto {
+  id: string;
+  title: string;
+  company: string;
+  person: string | null;
+  excerpt: string | null;
+  image: string | null;
+  letterDate: string | null;
 }
 
 /** Бывшая услуга — теперь страница `/ {slug}`. */
@@ -129,6 +152,10 @@ export interface PageDetailDto {
     products: ProductCardDto[];
   };
   faq: FaqDto[];
+  reviews: ReviewDto[];
+  letters: ThankLetterDto[];
+  advantages: Array<{ title: string; text: string | null; icon: string | null }>;
+  stats: Array<{ value: string; unit: string | null; label: string }>;
   updatedAt: string;
   canonicalPath: string;
 }

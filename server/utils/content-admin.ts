@@ -161,6 +161,87 @@ export function toAdminWorkStep(item: {
   };
 }
 
+export interface AdminReviewDto {
+  id: string;
+  author: string;
+  company: string | null;
+  position: string | null;
+  text: string;
+  rating: number;
+  source: string | null;
+  reviewDate: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  updatedAt: string;
+}
+
+export function toAdminReview(item: {
+  id: string;
+  author: string;
+  company: string | null;
+  position: string | null;
+  text: string;
+  rating: number;
+  source: string | null;
+  reviewDate: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  updatedAt: Date;
+}): AdminReviewDto {
+  return {
+    id: item.id,
+    author: item.author,
+    company: item.company,
+    position: item.position,
+    text: item.text,
+    rating: item.rating,
+    source: item.source,
+    reviewDate: item.reviewDate,
+    sortOrder: item.sortOrder,
+    isPublished: item.isPublished,
+    updatedAt: item.updatedAt.toISOString(),
+  };
+}
+
+export interface AdminThankLetterDto {
+  id: string;
+  title: string;
+  company: string;
+  person: string | null;
+  excerpt: string | null;
+  image: string | null;
+  letterDate: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  updatedAt: string;
+}
+
+export function toAdminThankLetter(item: {
+  id: string;
+  title: string;
+  company: string;
+  person: string | null;
+  excerpt: string | null;
+  image: string | null;
+  letterDate: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  updatedAt: Date;
+}): AdminThankLetterDto {
+  return {
+    id: item.id,
+    title: item.title,
+    company: item.company,
+    person: item.person,
+    excerpt: item.excerpt,
+    image: item.image,
+    letterDate: item.letterDate,
+    sortOrder: item.sortOrder,
+    isPublished: item.isPublished,
+    updatedAt: item.updatedAt.toISOString(),
+  };
+}
+
 export interface AdminTrustStatDto {
   id: string;
   value: string;
