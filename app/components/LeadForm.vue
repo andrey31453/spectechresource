@@ -273,17 +273,20 @@ function resetForm() {
         </label>
         <label v-if="categories.length" class="block">
           <span class="text-xs font-semibold text-muted">Техника</span>
-          <select
-            :id="`lead-${place}-equipment`"
-            v-model="selectedCategorySlug"
-            name="categorySlug"
-            :class="[fieldClass, 'border-light']"
-          >
-            <option value="">Не знаю — нужна консультация</option>
-            <option v-for="category in categories" :key="category.slug" :value="category.slug">
-              {{ category.title }}
-            </option>
-          </select>
+          <div class="relative">
+            <select
+              :id="`lead-${place}-equipment`"
+              v-model="selectedCategorySlug"
+              name="categorySlug"
+              :class="[fieldClass, 'appearance-none border-light pr-10']"
+            >
+              <option value="">Не знаю — нужна консультация</option>
+              <option v-for="category in categories" :key="category.slug" :value="category.slug">
+                {{ category.title }}
+              </option>
+            </select>
+            <span aria-hidden="true" class="lead-select-chevron pointer-events-none absolute top-1/2 right-3.5 size-0 -translate-y-1/2 border-x-[5px] border-t-[6px] border-x-transparent border-t-current text-ash" />
+          </div>
         </label>
 
         <label class="block">

@@ -244,6 +244,10 @@ html body a:any-link:hover {
     color: var(--color-mist);
   }
 
+  .stars-lead-form form .lead-select-chevron {
+    color: var(--color-mist) !important;
+  }
+
   .stars-lead-form form button[type="submit"] {
     background-image: linear-gradient(112deg, #ffe45c 0%, #ffdc00 42%, #d9b800 100%);
     color: #14100a;
