@@ -41,7 +41,9 @@
   не содержит категорию. Код не должен совпадать с кодом категории — иначе категория
   перекрывает товар. Проверка — `publishedProductSlugTaken` и `categorySlugExists`.
   Дубли в существующих данных слиты скриптом `npm run catalog:merge-duplicates -- --apply`
-  (только локальная БД; на production — отдельная подтверждённая операция с бэкапом).
+  (только локальная БД). На production та же операция — workflow
+  `Merge production duplicate product URLs` с фразой `MERGE DUPLICATE PRODUCTS`
+  и резервной копией БД (`deploy/merge-duplicate-products.ts`).
 - Код страницы не может начинаться с `arenda-` или совпадать с зарезервированными
   разделами сайта (`shared/schemas/admin-pages.ts`).
 - Хлебные крошки и sitemap используют плоские адреса; родитель категории остаётся

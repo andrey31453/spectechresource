@@ -1,0 +1,39 @@
+name: Sync production about content
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type SYNC ABOUT CONTENT
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'SYNC ABOUT CONTENT'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+      - name: Back up and sync about page content
+        env:
+          SSHPASS: ${{ secrets.SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ssh-keyscan -t ed25519 -T 10 129.101.113.247 > "$RUNNER_TEMP/known_hosts"
+          ssh-keygen -lf "$RUNNER_TEMP/known_hosts" | grep -F 'SHA256:hJAv4KrOs02WdM9uNhrFwD5TFAdOBwvbBlEZH8VyECs'
+          opts=(-o PreferredAuthentications=password -o PubkeyAuthentication=no -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o ConnectTimeout=20)
+          remote=root@129.101.113.247
+          sshpass -e ssh "${opts[@]}" "$remote" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          cd /opt/spectech/current
+          set -a
+          source /opt/spectech/shared/app.env
+          set +a
+          runuser -u postgres -- pg_dump -Fc spectech > "/opt/spectech/backups/about-content-$(date +%s).dump"
+          CONFIRM_ABOUT='SYNC ABOUT CONTENT' npx tsx deploy/sync-about-content.ts
+          REMOTE
