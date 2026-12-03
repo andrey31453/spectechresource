@@ -4,19 +4,41 @@ import { describe, expect, it } from "vitest";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("shared design system", () => {
-  it("keeps the mockup catalog composition with rounded cards and real category filters", () => {
+  it("keeps the minimal catalog composition with white cards and yellow hover", () => {
     const catalog = read("app/components/HomeParkCatalog.vue");
-    expect(catalog).toContain("overflow-hidden rounded-lg");
+    expect(catalog).toContain("max-w-site");
+    expect(catalog).toContain("rounded-lg bg-white shadow-[");
+    expect(catalog).toContain("hover:shadow-[");
+    expect(catalog).toContain("hover:bg-flame");
     expect(catalog).toContain("bg-[#E3E4E8]");
     expect(catalog).toContain("bg-[#F9FAFC]");
-    expect(catalog).toContain("bg-[#EDEFF5]");
     expect(catalog).not.toContain("linear-gradient");
     expect(catalog).toContain("object-contain");
+    expect(catalog).toContain("object-bottom");
+    expect(catalog).toContain("h-[clamp(220px,23vw,300px)]");
+    expect(catalog).toContain("Нужна другая техника?");
+    const requestCard = catalog.slice(catalog.lastIndexOf('<article'));
+    expect(requestCard).not.toContain('data-park-order-panel');
+    expect(requestCard).not.toContain('Заказать');
+    expect(requestCard.match(/<a\s/g)).toHaveLength(1);
+    expect(requestCard).toContain("hover:bg-flame");
+    expect(requestCard).toContain("hover:scale-[1.03]");
+    expect(requestCard).toContain("motion-reduce:scale-100!");
+    expect(requestCard).toContain("grid-cols-[17.82cqw_minmax(0,1fr)]");
+    expect(requestCard).toContain("gap-y-3 pr-3 pl-[6px] text-left");
+    expect(requestCard).toContain("col-start-1 row-start-1");
+    expect(requestCard).toContain("col-start-2 row-start-1");
+    expect(requestCard).toContain("col-start-2 row-start-2");
     expect(catalog).not.toContain("object-cover");
     expect(catalog).not.toContain("Полный парк:");
     expect(catalog).toContain("sections.length + 1");
     expect(catalog).not.toContain("PRICE_UNIT_LABEL");
-    expect(catalog).toContain("normal-case! tracking-normal!");
+    expect(catalog).toContain("w-[120%]");
+    expect(catalog).toContain("data-park-order-panel");
+    expect(catalog).toContain("invisible absolute top-full");
+    expect(catalog).toContain("bg-coal!");
+    expect(catalog).toContain("group-focus-within:visible");
+    expect(catalog).toContain("uppercase");
     expect(catalog).toContain("replaceAll('0', 'O')");
     expect(catalog).toContain(':aria-label="card.priceFrom ?');
     expect(catalog).toContain(':data-category-slug="card.slug"');
