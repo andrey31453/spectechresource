@@ -64,6 +64,27 @@ describe("shared design system", () => {
     expect(tokens).toContain('--color-accent: #ffdc00;');
     expect(tokens).toContain('--color-sand: #f7f3ed;');
   });
+  it("uses the mockup yellow #ffdc00 as the only yellow, with #ffe45c as its hover", () => {
+    const tokens = read("app/assets/css/tailwind.css");
+    expect(tokens).toContain("--color-flame: #ffdc00;");
+    expect(tokens).toContain("--color-flame2: #ffe45c;");
+    expect(tokens).not.toContain("--color-volt");
+    const files = [
+      "app/assets/css/tailwind.css",
+      "app/assets/css/main.css",
+      "app/pages/index.vue",
+      "app/components/AboutCompany.vue",
+      "app/components/ProductArticle.vue",
+      "app/components/LeadDrawer.vue",
+      "app/components/BannerGallery.vue",
+      "app/components/HomeParkCatalog.vue",
+      "public/landing/style.css",
+    ];
+    for (const path of files) {
+      const css = read(path);
+      expect(css, path).not.toMatch(/#f5c842|#ffd600|#ffdd00|#d9b800/i);
+    }
+  });
   it("owns the complete footer and its star styles independently of the homepage", () => {
     const footer = read("app/components/SiteFooter.vue");
     expect(footer.match(/<footer\b/g)).toHaveLength(1);
@@ -272,7 +293,7 @@ describe("shared design system", () => {
     expect(page).toContain("[font-family:var(--font-logo)]");
     expect(page).toContain("grid-cols-2 max-[359px]:grid-cols-1");
     expect(page).toContain(">Заказать технику</SiteButton>");
-    expect(page).toContain("rounded-card border-t-4 border-[#FFD600] bg-[#193033] px-5 py-10 text-white");
+    expect(page).toContain("rounded-card border-t-4 border-flame bg-[#193033] px-5 py-10 text-white");
     const contact = page.slice(page.indexOf('<section v-if="site"'));
     expect(contact).toContain("Подберём технику под вашу задачу</h2>");
     expect(contact).not.toContain("<SiteButton");
@@ -302,7 +323,7 @@ describe("shared design system", () => {
     expect(drawer).not.toContain("bg-sand");
     expect(drawer).toContain("data-lead-selection");
     expect(drawer).toContain("Выбранная техника");
-    expect(drawer).toContain("border-l-4 border-[#FFD600] bg-[#193033]");
+    expect(drawer).toContain("border-l-4 border-flame bg-[#193033]");
     expect(drawer).toContain("[&_input:not([type=checkbox])]:bg-white");
     expect(read("app/pages/index.vue")).toContain("#dokumenty :deep(.bg-scheme)");
   });

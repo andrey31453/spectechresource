@@ -169,7 +169,7 @@ watch(() => letterPhotos.value.map((photo) => photo.id).join(","), closeLetter);
 onBeforeUnmount(closeLetter);
 
 const kickerLight = "flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#333] before:block before:h-0.5 before:w-[26px] before:bg-[#ffdc00] before:content-['']";
-const kickerDark = "flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#f5c842] before:block before:h-0.5 before:w-[26px] before:bg-[#f5c842] before:content-['']";
+const kickerDark = "flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ffdc00] before:block before:h-0.5 before:w-[26px] before:bg-[#ffdc00] before:content-['']";
 
 if (props.page.faq.length) {
   useJsonLd("about-faq", {
@@ -188,7 +188,7 @@ if (props.page.faq.length) {
   <article id="page-o-kompanii" data-lead-page class="[--color-ink:#333] [--color-ink2:#4b535c] [--color-steel:#4b535c] [--color-ember-ink:#7a6200] [--color-cement-line:#e3e4e8] [--color-sand:#f9fafc] [--color-sand2:#edeff5] [--color-cement:#e3e4e8] [--color-cement2:#f9fafc] [--color-surface:#fff] [--color-light:#e3e4e8] [--color-brand:#7a6200] [--color-brand-soft:#fff9e0] [--color-brand-dark:#5c4a00] [--color-muted:#4b535c] [--color-line:#e3e4e8] bg-white text-ink">
     <section class="bg-night text-snow">
       <div class="mx-auto max-w-site px-5 pb-16 pt-6 md:px-8 md:pb-24">
-        <div class="[--muted:#c7d0d6] [--accent:#c7d0d6] [--accent-dark:#f5c842] [&_a]:text-fog [&_span]:text-fog [&_nav]:mb-10">
+        <div class="[--muted:#c7d0d6] [--accent:#c7d0d6] [--accent-dark:#ffdc00] [&_a]:text-fog [&_span]:text-fog [&_nav]:mb-10">
           <SiteBreadcrumbs :items="[{ name: 'Главная', path: '/' }, { name: page.title }]" />
         </div>
 
@@ -213,7 +213,7 @@ if (props.page.faq.length) {
                 <dt class="sr-only">{{ stat.label }}</dt>
                 <dd class="m-0">
                   <span class="block text-3xl font-semibold leading-none text-snow md:text-4xl">{{ stat.value }}</span>
-                  <span v-if="stat.unit" class="mt-1 block text-sm font-medium text-flame2">{{ stat.unit }}</span>
+                  <span v-if="stat.unit" class="mt-1 block text-sm font-medium text-flame">{{ stat.unit }}</span>
                   <span class="mt-2 block text-sm leading-snug text-fog">{{ stat.label }}</span>
                 </dd>
               </div>
@@ -258,7 +258,7 @@ if (props.page.faq.length) {
     </section>
 
     <div class="bg-white">
-    <section class="[--color-night:#343832] [--color-void:#343832] [--color-panel:#293d46] [--color-line-dark:#777b70] [--color-fog:#d8dad4] [--color-mist:#c7d0d6] [--color-snow:#f4f3ed] [--color-flame:#f5c842] [--color-flame2:#f5c842] [--color-ink:#293d46] about-grid-graphite bg-night text-snow rounded-[32px] md:rounded-[80px] overflow-hidden">
+    <section class="[--color-night:#343832] [--color-void:#343832] [--color-panel:#293d46] [--color-line-dark:#777b70] [--color-fog:#d8dad4] [--color-mist:#c7d0d6] [--color-snow:#f4f3ed] [--color-flame:#ffdc00] [--color-flame2:#ffe45c] [--color-ink:#293d46] about-grid-graphite bg-night text-snow rounded-[32px] md:rounded-[80px] overflow-hidden">
       <div class="mx-auto grid max-w-site gap-8 px-5 py-12 md:px-8 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-12">
         <div class="min-w-0">
           <p class="mb-4" :class="kickerDark">Документы</p>
@@ -271,7 +271,7 @@ if (props.page.faq.length) {
           </p>
           <ul class="mb-7 grid gap-3 sm:grid-cols-2">
             <li v-for="point in contractPoints" :key="point" class="flex items-start gap-3 text-sm leading-relaxed text-fog">
-              <SiteIcon name="check" class="mt-0.5 size-4 shrink-0 text-flame2" />
+              <SiteIcon name="check" class="mt-0.5 size-4 shrink-0 text-flame" />
               <span>{{ point }}</span>
             </li>
           </ul>
@@ -282,7 +282,7 @@ if (props.page.faq.length) {
         </div>
 
         <div class="rounded-card border border-line-dark bg-panel p-6 md:p-8">
-          <SiteIcon name="docs" class="mb-5 size-9 text-flame2" />
+          <SiteIcon name="docs" class="mb-5 size-9 text-flame" />
           <h3 class="mb-3 text-xl font-semibold leading-tight text-snow">Что входит в комплект</h3>
           <ul class="m-0 space-y-3 text-sm leading-relaxed text-fog">
             <li>Договор аренды техники с экипажем и спецификация.</li>
@@ -322,7 +322,7 @@ if (props.page.faq.length) {
     </section>
 
     <div class="bg-white">
-    <section class="[--color-night:#293d46] [--color-void:#293d46] [--color-line-dark:#607780] [--color-fog:#c7d0d6] [--color-mist:#c7d0d6] [--color-snow:#f4f5f2] [--color-flame:#f5c842] [--color-flame2:#f5c842] [--color-ink:#293d46] about-grid-oil bg-night text-snow rounded-[32px] md:rounded-[80px] overflow-hidden shadow-[0_28px_70px_-32px_rgba(41,61,70,0.65)]">
+    <section class="[--color-night:#293d46] [--color-void:#293d46] [--color-line-dark:#607780] [--color-fog:#c7d0d6] [--color-mist:#c7d0d6] [--color-snow:#f4f5f2] [--color-flame:#ffdc00] [--color-flame2:#ffe45c] [--color-ink:#293d46] about-grid-oil bg-night text-snow rounded-[32px] md:rounded-[80px] overflow-hidden shadow-[0_28px_70px_-32px_rgba(41,61,70,0.65)]">
       <div class="mx-auto flex max-w-site flex-col items-start justify-between gap-3 px-5 py-4 md:px-8 md:py-5 lg:flex-row lg:items-center">
         <div class="max-w-2xl">
           <p class="mb-2" :class="kickerDark">Следующий шаг</p>
@@ -441,7 +441,7 @@ if (props.page.faq.length) {
     <div class="bg-white">
     <section class="overflow-hidden rounded-[32px] bg-[#fff9e0] md:rounded-[80px]">
       <div class="mx-auto grid max-w-site gap-6 px-5 py-8 md:px-8 md:py-12 lg:grid-cols-2">
-        <div class="[--color-ink2:#d8dad4] [--color-steel:#c7d0d6] [--color-ember-ink:#f5c842] [--color-cement-line:#777b70] [--color-cement2:#2b2e29] [--color-mist:#c7d0d6] [--color-snow:#f4f3ed] [--color-flame:#f5c842] [--color-flame2:#f5c842] rounded-card border border-cement-line bg-[#343832] p-5 text-[#f4f3ed] md:p-6">
+        <div class="[--color-ink2:#d8dad4] [--color-steel:#c7d0d6] [--color-ember-ink:#ffdc00] [--color-cement-line:#777b70] [--color-cement2:#2b2e29] [--color-mist:#c7d0d6] [--color-snow:#f4f3ed] [--color-flame:#ffdc00] [--color-flame2:#ffe45c] rounded-card border border-cement-line bg-[#343832] p-5 text-[#f4f3ed] md:p-6">
           <p class="mb-4" :class="kickerDark">Реквизиты</p>
           <h2 class="mb-6 text-2xl font-semibold leading-tight md:text-3xl">{{ companyName }}</h2>
           <dl v-if="requisites.length" class="m-0 divide-y divide-cement-line">
@@ -462,7 +462,7 @@ if (props.page.faq.length) {
           </p>
         </div>
 
-        <div class="[--color-ink2:#d8dad4] [--color-steel:#c7d0d6] [--color-ember-ink:#f5c842] [--color-cement-line:#777b70] [--color-cement2:#2b2e29] [--color-mist:#c7d0d6] [--color-snow:#f4f3ed] [--color-flame:#f5c842] [--color-flame2:#f5c842] rounded-card border border-cement-line bg-[#343832] p-5 text-[#f4f3ed] md:p-6">
+        <div class="[--color-ink2:#d8dad4] [--color-steel:#c7d0d6] [--color-ember-ink:#ffdc00] [--color-cement-line:#777b70] [--color-cement2:#2b2e29] [--color-mist:#c7d0d6] [--color-snow:#f4f3ed] [--color-flame:#ffdc00] [--color-flame2:#ffe45c] rounded-card border border-cement-line bg-[#343832] p-5 text-[#f4f3ed] md:p-6">
           <p class="mb-4" :class="kickerDark">Контакты</p>
           <h2 class="mb-6 text-2xl font-semibold leading-tight md:text-3xl">Свяжитесь с нами</h2>
           <ul class="m-0 space-y-4 text-sm leading-relaxed text-ink2">

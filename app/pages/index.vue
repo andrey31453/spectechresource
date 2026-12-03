@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
             <p class="m-0 max-w-lg self-end text-sm leading-relaxed text-[#c7c7c7]">Выберите направление работ: от разработки грунта до перевозки техники. На странице услуги — задачи и подходящие машины.</p>
           </div>
           <div v-if="services.length" class="grid! gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <a v-for="(service, index) in services" :key="service.slug" :href="service.href" class="group flex min-w-0 flex-col rounded-lg bg-[#141414] p-6 text-white! no-underline! transition-colors hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffe45c] motion-reduce:transition-none!" data-direction-card>
+            <a v-for="(service, index) in services" :key="service.slug" :href="service.href" class="group flex min-w-0 flex-col rounded-lg bg-[#141414] p-6 text-white! no-underline! transition-colors hover:bg-[#242424] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame motion-reduce:transition-none!" data-direction-card>
               <span class="flex items-center justify-between text-xs font-bold text-[#ffdc00]">{{ String(index + 1).padStart(2, '0') }}<SiteIcon name="arrow" class="h-5 w-5" /></span>
               <h3 class="mt-7 mb-3 text-xl font-bold text-white">{{ service.title }}</h3>
               <p v-if="service.description" class="mt-0 mb-0 text-sm leading-relaxed text-[#d0d0d0]">{{ service.description }}</p>
@@ -1102,8 +1102,8 @@ main > .on-light {
   --color-snow: #333;
   --color-mist: #4b535c;
   --color-flame: #ffdc00;
-  --color-flame2: #ffdc00;
-  --grad-flame: linear-gradient(#ffdc00, #ffdc00);
+  --color-flame2: #ffe45c;
+  --grad-flame: linear-gradient(#ffe45c, #ffdc00);
   color: #333;
   background: #f9fafc;
 }
@@ -1175,7 +1175,7 @@ main > .on-light :deep(.tbl th) {
   color: #f4f5f2;
 }
 #tendery :deep(svg) {
-  color: #f5c842;
+  color: #ffdc00;
 }
 #tendery > div:last-child {
   background: #607780;
@@ -1186,7 +1186,7 @@ main > .on-light :deep(.tbl th) {
   color: #fff;
 }
 #tendery :deep([data-tender-cta]) {
-  background: #f5c842;
+  background: #ffdc00;
   color: #293d46 !important;
 }
 #tendery :deep([data-tender-cta]:hover) {
@@ -1202,8 +1202,8 @@ main > .on-light :deep(.tbl th) {
   background: transparent;
 }
 [data-palette] {
-  --color-flame: #f5c842;
-  --color-flame2: #f5c842;
+  --color-flame: #ffdc00;
+  --color-flame2: #ffe45c;
   --color-snow: #f4f3ed;
   --color-mist: #f4f3ed;
   --color-night: #343832;
@@ -1214,7 +1214,7 @@ main > .on-light :deep(.tbl th) {
   --color-line-dark: #777b70;
   --color-line2: #777b70;
   --grad-ink: linear-gradient(#343832, #343832);
-  --grad-flame: linear-gradient(#f5c842, #f5c842);
+  --grad-flame: linear-gradient(#ffe45c, #ffdc00);
   --grad-flame-soft: linear-gradient(112deg, rgb(119 123 112 / 12%), transparent);
   background: #343832 !important;
   color: #f4f3ed !important;
@@ -1238,7 +1238,7 @@ main > .on-light :deep(.tbl th) {
 [data-palette] :deep(.text-flame),
 [data-palette] :deep(.text-flame2),
 [data-palette] :deep(.text-\[\#ffdc00\]) {
-  color: #f5c842 !important;
+  color: #ffdc00 !important;
 }
 [data-palette] :deep(.lead),
 [data-palette] :deep(.muted),
@@ -1295,8 +1295,8 @@ main > .on-light :deep(.tbl th) {
 }
 [data-palette] :deep(.btn--primary),
 [data-palette="oil"] :deep(.btn--ink) {
-  background: #f5c842 !important;
-  border-color: #f5c842 !important;
+  background: #ffdc00 !important;
+  border-color: #ffdc00 !important;
   color: #293d46 !important;
 }
 [data-palette] :deep(.btn--primary:hover),
@@ -1318,7 +1318,7 @@ main > .on-light :deep(.tbl th) {
 [data-palette] :deep(a:focus-visible),
 [data-palette] :deep(button:focus-visible),
 [data-palette] :deep(summary:focus-visible) {
-  outline: 2px solid #f5c842;
+  outline: 2px solid #ffdc00;
   outline-offset: 4px;
 }
 </style>

@@ -40,7 +40,6 @@ html body a:any-link:hover {
   --color-flame2: #ffe45c;
   --color-ember: #7a6200;
   --color-ember-ink: #7a6200;
-  --color-volt: #c9f24a;
   --color-sand: #f7f3ed;
   --color-sand2: #e4dbd1;
   --color-paper: #fffdf9;
@@ -185,7 +184,7 @@ html body a:any-link:hover {
     width: 64px;
     height: 2px;
     content: "";
-    background: var(--color-flame2);
+    background: var(--color-flame);
   }
 
   .stars-lead-form form p.text-ink,
@@ -249,7 +248,7 @@ html body a:any-link:hover {
   }
 
   .stars-lead-form form button[type="submit"] {
-    background-image: linear-gradient(112deg, #ffe45c 0%, #ffdc00 42%, #d9b800 100%);
+    background-image: linear-gradient(112deg, var(--color-flame2) 0%, var(--color-flame) 42%, var(--color-flame) 100%);
     color: #14100a;
     box-shadow: 0 12px 30px -16px rgb(255 220 0 / 85%);
   }
@@ -260,19 +259,19 @@ html body a:any-link:hover {
   }
 
   .stars-lead-form form a {
-    color: var(--color-flame2);
+    color: var(--color-flame);
   }
 
   .stars-lead-form form .bg-brand-soft {
-    background: rgb(201 242 74 / 10%);
+    background: rgb(255 220 0 / 10%);
   }
 
   .stars-lead-form form .text-brand {
-    color: var(--color-flame2);
+    color: var(--color-flame);
   }
 
   .stars-lead-form form .text-brand-dark {
-    color: var(--color-flame2);
+    color: var(--color-flame);
   }
 
   .stars-lead-form form .bg-red-50 {

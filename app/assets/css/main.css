@@ -918,7 +918,7 @@
 .admin-shell__link:hover,
 .admin-shell__link:focus-visible,
 .admin-shell__link.router-link-active {
-  color: var(--color-flame2);
+  color: var(--color-flame);
 }
 
 .admin-shell__main, .admin-page, .admin-subcard, .field {

@@ -72,8 +72,8 @@ onBeforeUnmount(() => {
           </div>
           <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full border border-rail bg-[#EDEFF5] text-2xl leading-none transition-colors hover:bg-[#DADCE0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033]" aria-label="Закрыть форму" @click="close">×</button>
         </div>
-        <div v-if="context.categoryLabel" class="mb-5 rounded-card border-l-4 border-[#FFD600] bg-[#193033] px-4 py-4" data-lead-selection>
-          <p class="m-0 text-xs font-semibold tracking-wide text-[#FFD600] uppercase">Выбранная техника</p>
+        <div v-if="context.categoryLabel" class="mb-5 rounded-card border-l-4 border-flame bg-[#193033] px-4 py-4" data-lead-selection>
+          <p class="m-0 text-xs font-semibold tracking-wide text-flame uppercase">Выбранная техника</p>
           <p class="mt-2 mb-0 text-lg leading-snug font-semibold text-white">Техника: {{ context.categoryLabel }}</p>
         </div>
         <LeadForm

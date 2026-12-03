@@ -20,7 +20,7 @@ const failedImages = ref<Record<string, boolean>>({});
           <p :aria-label="card.priceFrom ? `от ${formatMoney(card.priceFrom)} рублей` : 'По запросу'" class="m-0! min-w-0 text-[clamp(16px,1.581vw,30.35px)]! leading-tight! text-ash!">
             <span aria-hidden="true" class="block [font-family:var(--font-logo)] font-black italic">{{ card.priceFrom ? `от ${formatMoney(card.priceFrom)?.replaceAll('0', 'O')} ₽` : 'По запросу' }}</span>
           </p>
-          <a href="#zayavka" :data-category-slug="card.slug" :data-category-label="card.title" :aria-label="`Заказать: ${card.title}`" class="inline-flex! min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[20px] border border-flame bg-flame px-[clamp(12px,0.86vw,16.5px)] text-[clamp(14px,1.156vw,22.19px)]! leading-none text-coal! no-underline! transition-colors hover:bg-[#FFE45C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black motion-reduce:transition-none lg:h-[clamp(44px,2.758vw,52.95px)] [font-family:var(--font-logo)] font-black italic">Заказать</a>
+          <a href="#zayavka" :data-category-slug="card.slug" :data-category-label="card.title" :aria-label="`Заказать: ${card.title}`" class="inline-flex! min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[20px] border border-flame bg-flame px-[clamp(12px,0.86vw,16.5px)] text-[clamp(14px,1.156vw,22.19px)]! leading-none text-coal! no-underline! transition-colors hover:bg-flame2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black motion-reduce:transition-none lg:h-[clamp(44px,2.758vw,52.95px)] [font-family:var(--font-logo)] font-black italic">Заказать</a>
         </div>
       </div>
     </article>

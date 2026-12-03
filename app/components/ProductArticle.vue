@@ -52,7 +52,7 @@ const productBreadcrumbs = computed(() => {
         Фото уточняйте у менеджера
       </div>
       <div v-if="productPhotos.length > 1" class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Выбор фотографии техники" data-product-thumbnails>
-        <button v-for="(photo, index) in productPhotos" :key="photo" type="button" :aria-label="`Показать фото ${index + 1}: ${productTitle}`" :aria-pressed="selectedPhoto === index" class="h-16 w-20 shrink-0 overflow-hidden rounded-field border-2 bg-[#F2F3F5] p-0 transition-colors hover:[&_img]:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033] motion-reduce:transition-none sm:h-20 sm:w-24" :class="selectedPhoto === index ? 'border-[#FFD600]' : 'border-transparent'" @click="selectedPhoto = index">
+        <button v-for="(photo, index) in productPhotos" :key="photo" type="button" :aria-label="`Показать фото ${index + 1}: ${productTitle}`" :aria-pressed="selectedPhoto === index" class="h-16 w-20 shrink-0 overflow-hidden rounded-field border-2 bg-[#F2F3F5] p-0 transition-colors hover:[&_img]:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033] motion-reduce:transition-none sm:h-20 sm:w-24" :class="selectedPhoto === index ? 'border-flame' : 'border-transparent'" @click="selectedPhoto = index">
           <img :src="imageVariantUrl(photo, 'small')" alt="" width="160" height="120" loading="lazy" class="h-full w-full object-cover">
         </button>
       </div>
@@ -72,7 +72,7 @@ const productBreadcrumbs = computed(() => {
             </div>
           </dl>
           <p v-else class="mt-4! mb-0! text-2xl font-bold text-[#193033]!">Цена по запросу</p>
-          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="mt-5 min-h-12 w-full rounded-card! border-[#FFD600]! bg-[#FFD600]! text-[#193033]! font-bold! [font-family:var(--font-logo)] hover:bg-flame2! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033]" with-arrow>Заказать технику</SiteButton>
+          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="mt-5 min-h-12 w-full rounded-card! border-flame! bg-flame! text-[#193033]! font-bold! [font-family:var(--font-logo)] hover:bg-flame2! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033]" with-arrow>Заказать технику</SiteButton>
         </div>
 
         <div v-if="product.specs.length" class="rounded-card bg-[#F2F3F5] p-5 text-coal sm:p-6" data-product-specs>
@@ -84,9 +84,9 @@ const productBreadcrumbs = computed(() => {
 
     <TypePhotoGallery v-if="product.photos.length > 1" :photos="product.photos" :label="productTitle" />
 
-    <section v-if="site" class="mt-10 rounded-card border-t-4 border-[#FFD600] bg-[#193033] px-5 py-10 text-white md:px-8" data-product-contact>
+    <section v-if="site" class="mt-10 rounded-card border-t-4 border-flame bg-[#193033] px-5 py-10 text-white md:px-8" data-product-contact>
       <div>
-        <p class="m-0! flex items-center gap-3 text-xs font-semibold tracking-widest text-white! uppercase"><span aria-hidden="true" class="h-0.5 w-6 shrink-0 bg-[#FFD600]" />Свяжитесь с нами</p>
+        <p class="m-0! flex items-center gap-3 text-xs font-semibold tracking-widest text-white! uppercase"><span aria-hidden="true" class="h-0.5 w-6 shrink-0 bg-flame" />Свяжитесь с нами</p>
         <h2 class="mt-3! mb-0! text-[clamp(24px,2.5vw,32px)]! leading-tight! font-bold text-white!">Подберём технику под вашу задачу</h2>
         <p class="mt-4! mb-0! max-w-3xl text-base leading-relaxed text-[#DADCE0]!">Расскажите, какие работы нужно выполнить: поможем выбрать подходящую машину, уточним наличие, стоимость и сроки подачи.</p>
       </div>
