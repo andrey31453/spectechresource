@@ -25,13 +25,13 @@ const tabActive = "border-flame bg-flame text-coal!";
 const tabIdle = "border-transparent bg-[#E3E4E8] text-coal! hover:bg-[#D0D4DC]";
 
 const cardShell =
-  "group relative flex min-w-0 flex-col rounded-lg bg-white shadow-[0_2px_4px_rgba(27,31,36,0.08),0_14px_32px_rgba(27,31,36,0.12)] transition-[background-color,box-shadow,scale] duration-200 hover:bg-flame hover:shadow-[0_6px_16px_rgba(27,31,36,0.12),0_24px_56px_rgba(27,31,36,0.18)] hover:z-10 focus-within:z-10 focus-within:bg-flame [@media(hover:hover)]:hover:scale-[1.03] motion-reduce:scale-100! motion-reduce:transition-none";
+  "group relative flex min-w-0 flex-col rounded-lg bg-white shadow-[0_2px_4px_rgba(27,31,36,0.10),0_14px_32px_rgba(27,31,36,0.15)] transition-[background-color,box-shadow,scale] duration-200 hover:bg-flame hover:shadow-[0_6px_16px_rgba(27,31,36,0.15),0_24px_56px_rgba(27,31,36,0.225)] hover:z-10 focus-within:z-10 focus-within:bg-flame [@media(hover:hover)]:hover:scale-[1.03] motion-reduce:scale-100! motion-reduce:transition-none";
 const cardTitle =
   "m-0! px-[clamp(14px,1.2vw,22px)] pt-[clamp(16px,1.4vw,26px)] text-center text-[clamp(17px,1.2vw,20px)]! leading-snug! font-bold! tracking-[0.02em]! text-coal! uppercase [overflow-wrap:anywhere]";
 const cardPhoto =
-  "mt-[clamp(10px,1.2vw,18px)] flex h-[clamp(220px,23vw,300px)] shrink-0 items-end justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coal";
+  "mt-[clamp(10px,1.2vw,18px)] flex min-h-[clamp(220px,23vw,300px)] min-w-0 w-full flex-1 items-end justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coal";
 const cardFoot =
-  "mt-auto flex items-center justify-between gap-3 px-6 pt-[clamp(12px,1.2vw,18px)] pb-[clamp(14px,1.2vw,22px)]";
+  "flex shrink-0 items-center justify-between gap-3 px-6 pt-[clamp(12px,1.2vw,18px)] pb-[clamp(14px,1.2vw,22px)]";
 const cardPrice =
   "m-0! min-w-0 text-[clamp(17.25px,1.2075vw,21.85px)]! leading-tight! text-ash! [font-family:var(--font-logo)] font-black italic";
 const cardPanel =
@@ -46,7 +46,7 @@ const cardButton =
     class="scroll-mt-24 bg-[#F9FAFC] pt-[clamp(32px,2.34vw,45px)] pb-14 text-coal md:pb-[84px]"
     aria-labelledby="park-title"
   >
-    <div class="mx-auto w-full max-w-site px-[clamp(30px,4.5vw,72px)]">
+    <div class="mx-auto w-full max-w-site px-[clamp(30px,4.5vw,72px)] md:px-[64px] lg:px-[clamp(30px,4.5vw,72px)]">
       <h2
         id="park-title"
         class="m-0! text-[clamp(28px,3.06vw,58.66px)]! leading-none! font-medium! text-black!"
@@ -79,7 +79,7 @@ const cardButton =
         </button>
       </div>
       <div
-        class="grid! grid-cols-1 gap-x-[clamp(30px,4.5vw,72px)] gap-y-[clamp(20px,2.2vw,40px)] md:grid-cols-2 lg:grid-cols-3"
+        class="grid! auto-rows-fr grid-cols-[minmax(0,280px)] justify-center gap-x-[clamp(80px,8vw,128px)] gap-y-[44px] md:justify-normal md:grid-cols-2 lg:grid-cols-3"
         data-park-grid
       >
         <article
@@ -108,7 +108,7 @@ const cardButton =
               height="400"
               loading="lazy"
               decoding="async"
-              class="block h-full w-[120%] max-w-[calc(100vw-4px)] shrink-0 object-contain object-bottom"
+              class="block h-auto! w-[132%]! max-w-[calc(100vw-4px)] shrink-0 object-contain object-bottom"
               @error="failedImages[card.id] = true"
             />
             <span
@@ -146,7 +146,7 @@ const cardButton =
           </div>
         </article>
         <article
-          class="group relative flex min-w-0 rounded-lg bg-[#F3F4F8] shadow-[0_2px_4px_rgba(27,31,36,0.08),0_14px_32px_rgba(27,31,36,0.12)] transition-[background-color,box-shadow,scale] duration-200 hover:bg-flame hover:shadow-[0_6px_16px_rgba(27,31,36,0.12),0_24px_56px_rgba(27,31,36,0.18)] hover:z-10 focus-within:z-10 focus-within:bg-flame [@media(hover:hover)]:hover:scale-[1.03] motion-reduce:scale-100! motion-reduce:transition-none [container-type:inline-size]"
+          class="group relative flex min-w-0 rounded-lg bg-white shadow-[0_2px_4px_rgba(27,31,36,0.10),0_14px_32px_rgba(27,31,36,0.15)] transition-[background-color,box-shadow,scale] duration-200 hover:bg-flame hover:shadow-[0_6px_16px_rgba(27,31,36,0.15),0_24px_56px_rgba(27,31,36,0.225)] hover:z-10 focus-within:z-10 focus-within:bg-flame [@media(hover:hover)]:hover:scale-[1.03] motion-reduce:scale-100! motion-reduce:transition-none [container-type:inline-size]"
           data-park-request
         >
           <a

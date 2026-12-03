@@ -7,6 +7,7 @@ describe("shared design system", () => {
   it("keeps the minimal catalog composition with white cards and yellow hover", () => {
     const catalog = read("app/components/HomeParkCatalog.vue");
     expect(catalog).toContain("max-w-site");
+    expect(catalog).toContain("auto-rows-fr");
     expect(catalog).toContain("rounded-lg bg-white shadow-[");
     expect(catalog).toContain("hover:shadow-[");
     expect(catalog).toContain("hover:bg-flame");
@@ -15,13 +16,15 @@ describe("shared design system", () => {
     expect(catalog).not.toContain("linear-gradient");
     expect(catalog).toContain("object-contain");
     expect(catalog).toContain("object-bottom");
-    expect(catalog).toContain("h-[clamp(220px,23vw,300px)]");
+    expect(catalog).toContain("min-h-[clamp(220px,23vw,300px)]");
+    expect(catalog).toContain("h-auto! w-[132%]!");
     expect(catalog).toContain("Нужна другая техника?");
     const requestCard = catalog.slice(catalog.lastIndexOf('<article'));
     expect(requestCard).not.toContain('data-park-order-panel');
     expect(requestCard).not.toContain('Заказать');
     expect(requestCard.match(/<a\s/g)).toHaveLength(1);
     expect(requestCard).toContain("hover:bg-flame");
+    expect(requestCard).toContain("bg-white");
     expect(requestCard).toContain("hover:scale-[1.03]");
     expect(requestCard).toContain("motion-reduce:scale-100!");
     expect(requestCard).toContain("grid-cols-[17.82cqw_minmax(0,1fr)]");
@@ -33,14 +36,14 @@ describe("shared design system", () => {
     expect(catalog).not.toContain("Полный парк:");
     expect(catalog).toContain("sections.length + 1");
     expect(catalog).not.toContain("PRICE_UNIT_LABEL");
-    expect(catalog).toContain("w-[120%]");
+    expect(catalog).toContain("w-[132%]");
     expect(catalog).toContain("data-park-order-panel");
     expect(catalog).toContain("invisible absolute top-full");
     expect(catalog).toContain("bg-coal!");
     expect(catalog).toContain("group-focus-within:visible");
     expect(catalog).toContain("uppercase");
-    expect(catalog).toContain("replaceAll('0', 'O')");
-    expect(catalog).toContain(':aria-label="card.priceFrom ?');
+    expect(catalog).toMatch(/replaceAll\(["']0["'],\s*["']O["']\)/);
+    expect(catalog).toMatch(/:aria-label="\s*card\.priceFrom\s*\?/);
     expect(catalog).toContain(':data-category-slug="card.slug"');
     expect(catalog).toContain('role="group"');
     expect(catalog).toContain(':aria-pressed="selected === section.slug"');
