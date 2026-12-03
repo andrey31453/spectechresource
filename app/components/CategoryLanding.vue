@@ -25,19 +25,12 @@ const title = computed(() => props.category.h1 || props.category.title);
 
     <section v-if="category.children.length" class="section" data-category-children>
       <h2>Подкатегории</h2>
-      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <li v-for="child in category.children" :key="child.id">
-          <NuxtLink :to="child.href" class="card">
-            <span class="card__title">{{ child.title }}</span>
-            <span class="card__meta">{{ formatPriceFrom(child.priceFrom, child.priceUnit) }}</span>
-          </NuxtLink>
-        </li>
-      </ul>
+      <CategoryParkCards :categories="category.children" />
     </section>
 
     <section class="section" data-category-products>
       <h2>Техника этой категории</h2>
-      <CatalogModelsGrid :products="category.products" wide :category-slug="category.slug" :category-label="category.title" />
+      <CatalogModelsGrid :products="category.products" :categories="category.children" :category-slug="category.slug" :category-label="category.title" />
     </section>
 
     <TypePhotoGallery :photos="category.gallery" :label="category.title" />

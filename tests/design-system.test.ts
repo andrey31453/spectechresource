@@ -212,18 +212,18 @@ describe("shared design system", () => {
     expect(css).toContain("body.landing-page");
     expect(read("app/assets/css/main.css")).not.toMatch(/body:not\(\.landing-page\) \.grid\s*\{/);
   });
-  it("uses a wider shared card grid on category pages without a sidebar", () => {
+  it("uses the home catalog card grid on category pages without a sidebar", () => {
     const landing = read("app/components/CategoryLanding.vue");
-    expect(landing).toContain('<CatalogModelsGrid :products="category.products" wide');
+    expect(landing).toContain('<CategoryParkCards :categories="category.children"');
+    expect(landing).toContain('<CatalogModelsGrid :products="category.products" :categories="category.children"');
     expect(landing).not.toContain("<aside");
-    expect(read("app/components/CatalogModelsGrid.vue")).toContain("wide ? 'lg:grid-cols-3 xl:grid-cols-4' : 'xl:grid-cols-3'");
+    expect(read("app/components/CategoryParkCards.vue")).toContain("md:grid-cols-2 lg:grid-cols-3");
+    expect(read("app/components/CatalogModelsGrid.vue")).toContain("md:grid-cols-2 lg:grid-cols-3");
   });
-  it("uses cover for product cards and keeps contain as the carousel default", () => {
-    const carousel = read("app/components/CatalogPhotoCarousel.vue");
-    expect(carousel).toContain('fit?: "contain" | "cover"');
-    expect(carousel).toContain('{ fit: "contain" }');
-    expect(carousel).toContain("fit === 'cover' ? 'object-cover' : 'object-contain'");
-    expect(read("app/components/CatalogModelsGrid.vue")).toMatch(/<CatalogPhotoCarousel[^>]*fit="cover"/);
+  it("keeps product and subcategory images contained like the home catalog", () => {
+    expect(read("app/components/CatalogModelsGrid.vue")).toContain("object-contain");
+    expect(read("app/components/CatalogModelsGrid.vue")).not.toContain("object-cover");
+    expect(read("app/components/CategoryParkCards.vue")).toContain("object-contain");
     expect(read("app/components/HomeParkCatalog.vue")).toContain("object-contain");
   });
   it("pairs a contained category image with its short description without disclaimers", () => {
@@ -235,21 +235,14 @@ describe("shared design system", () => {
     expect(landing).not.toContain("Наличие конкретной модели");
     expect(landing).not.toContain("site.priceDisclaimer");
   });
-  it("places price units above non-wrapping amounts and handles missing prices", () => {
+  it("shows one home-catalog price per product card and handles missing prices", () => {
     const grid = read("app/components/CatalogModelsGrid.vue");
-    expect(grid).toContain("data-product-prices");
-    for (const field of ["pricePerShift", "pricePerHour"]) {
-      expect(grid).toContain(`formatMoney(product.${field})?.replaceAll('0', 'O')`);
-      expect(grid).toContain(`:aria-label="\`от \${formatMoney(product.${field})} рублей\`"`);
-    }
-    expect(grid).toContain("Смена 8 часов</dt>");
-    expect(grid).toContain("Час</dt>");
-    expect(grid).toContain('v-if="product.pricePerShift"');
-    expect(grid).toContain('v-if="product.pricePerHour"');
-    expect(grid).toContain("whitespace-nowrap text-lg");
-    expect(grid).toContain("Цена по запросу</p>");
-    expect(grid).not.toContain("₽ / смена");
-    expect(grid).not.toContain("₽ / час");
+    expect(grid).toContain("const value = product.pricePerShift ?? product.pricePerHour");
+    expect(grid).toContain('formatMoney(value)?.replaceAll("0", "O")');
+    expect(grid).toContain("₽/${short}");
+    expect(grid).toContain('label: "По запросу"');
+    expect(grid).toContain('aria: "Цена по запросу"');
+    expect(grid).toContain("whitespace-nowrap");
   });
   it("uses the home catalog palette on category pages and product cards", () => {
     expect(read("app/layouts/default.vue")).toContain("has-[[data-category-page]]:bg-[#F9FAFC]");
@@ -260,9 +253,9 @@ describe("shared design system", () => {
     expect(grid).toContain("bg-[#E3E4E8] text-coal");
     expect(grid).toContain("text-ash");
     expect(grid).not.toContain("text-muted");
-    const carousel = read("app/components/CatalogPhotoCarousel.vue");
-    expect(carousel).toContain("bg-[#EDEFF5] text-coal");
-    expect(carousel).toContain("hover:bg-flame");
+    const cards = read("app/components/CategoryParkCards.vue");
+    expect(cards).toContain("bg-[#EDEFF5]");
+    expect(cards).toContain("bg-[#E3E4E8]");
   });
   it("styles product detail pages like the home catalog with accessible undotted prices", () => {
     const page = read("app/components/ProductArticle.vue");

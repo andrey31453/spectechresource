@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Decimalish } from "~~/server/utils/dto";
-import { money, toCategoryCard, toCity, toFaq, toProductCard, toSite } from "~~/server/utils/dto";
+import { money, toCategoryCard, toCity, toFaq, toProductCard, toProductListCard, toSite } from "~~/server/utils/dto";
 
 /** Prisma-`Decimal` в тестах не нужен: контракт `money` — любой объект с `toFixed`. */
 const decimal = (value: string): Decimalish => ({ toFixed: () => value });
@@ -144,6 +144,41 @@ describe("toProductCard", () => {
     const dto = toProductCard({ ...product, shortDesc: null, specs }, citySlug);
     expect(dto.shortDesc).toBeNull();
     expect(dto.specs).toEqual(specs);
+  });
+});
+
+describe("toProductListCard", () => {
+  const citySlug = "moskve";
+  const product = {
+    id: "p1",
+    slug: "cat-320",
+    brand: "Caterpillar",
+    model: "320",
+    shortDesc: "Разработка котлованов",
+    pricePerShift: decimal("28000.00"),
+    pricePerHour: decimal("4000.00"),
+    photos: ["/uploads/model-cover.webp", "/uploads/model-2.webp"],
+    category: { slug: "gusenichnogo-ekskavatora", title: "Гусеничные экскаваторы" },
+  };
+
+  it("отдаёт только поля карточки списка без specs и полной галереи", () => {
+    expect(toProductListCard(product, citySlug)).toEqual({
+      id: "p1",
+      slug: "cat-320",
+      categorySlug: "gusenichnogo-ekskavatora",
+      categoryTitle: "Гусеничные экскаваторы",
+      brand: "Caterpillar",
+      model: "320",
+      shortDesc: "Разработка котлованов",
+      pricePerShift: "28000.00",
+      pricePerHour: "4000.00",
+      photo: "/uploads/model-cover.webp",
+      href: "/arenda-cat-320-v-moskve",
+    });
+  });
+
+  it("без фото отдаёт null, не сериализуя пустой массив", () => {
+    expect(toProductListCard({ ...product, photos: [] }, citySlug).photo).toBeNull();
   });
 });
 

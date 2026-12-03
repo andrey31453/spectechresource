@@ -99,6 +99,36 @@ export function toProductCard(
   };
 }
 
+/** Список товаров категории: без `specs` и полной галереи — они нужны только на карточке товара. */
+export function toProductListCard(
+  product: {
+    id: string;
+    slug: string;
+    brand: string;
+    model: string;
+    shortDesc: string | null;
+    pricePerShift: Decimalish | null;
+    pricePerHour: Decimalish | null;
+    photos: string[];
+    category?: { slug: string; title: string } | null;
+  },
+  citySlug: string,
+) {
+  return {
+    id: product.id,
+    slug: product.slug,
+    categorySlug: product.category?.slug ?? null,
+    categoryTitle: product.category?.title ?? null,
+    brand: product.brand,
+    model: product.model,
+    shortDesc: product.shortDesc,
+    pricePerShift: money(product.pricePerShift),
+    pricePerHour: money(product.pricePerHour),
+    photo: product.photos[0] ?? null,
+    href: productHref(product.slug, citySlug),
+  };
+}
+
 export function toSite(settings: {
   companyName: string;
   phone: string;

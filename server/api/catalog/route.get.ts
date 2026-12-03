@@ -1,8 +1,8 @@
 import type { PrismaClient } from "../../../generated/prisma/client";
 import { catalogSlugFromHref } from "../../../shared/utils/catalog-urls";
 import { renderMarkdown } from "../../utils/markdown";
-import { toCategoryCard, toFaq, toProductCard, categoryHref } from "../../utils/dto";
-import { buildCategoryIndex, loadPublishedCategories, type CategoryIndex, type CategoryRow } from "../../utils/catalog-tree";
+import { minimumShiftPrices, toCategoryCard, toFaq, toProductCard, toProductListCard, categoryHref } from "../../utils/dto";
+import { buildCategoryIndex, descendantCategoryIds, loadPublishedCategories, type CategoryIndex, type CategoryRow } from "../../utils/catalog-tree";
 import { loadCityUrlSlug } from "../../utils/site-city";
 
 interface CategoryFull extends CategoryRow {
@@ -65,6 +65,7 @@ async function categoryDetail(
   index: CategoryIndex<CategoryFull>,
   citySlug: string,
 ) {
+  const categoryIds = descendantCategoryIds(index.categories, category.id);
   const [children, products, related, faq] = await Promise.all([
     prisma.category.findMany({
       where: { parentId: category.id, isPublished: true },
@@ -72,9 +73,20 @@ async function categoryDetail(
       include: { _count: { select: { children: { where: { isPublished: true } }, products: { where: { isPublished: true } } } } },
     }),
     prisma.product.findMany({
-      where: { categoryId: category.id, isPublished: true },
-      orderBy: [{ sortOrder: "asc" }, { brand: "asc" }],
-      include: { specs: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }, category: { select: { slug: true, title: true } } },
+      where: { categoryId: { in: categoryIds }, isPublished: true, category: { isPublished: true } },
+      orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }, { brand: "asc" }],
+      select: {
+        id: true,
+        slug: true,
+        categoryId: true,
+        brand: true,
+        model: true,
+        shortDesc: true,
+        pricePerShift: true,
+        pricePerHour: true,
+        photos: true,
+        category: { select: { slug: true, title: true } },
+      },
     }),
     prisma.relatedCategory.findMany({
       where: { sourceId: category.id, target: { isPublished: true } },
@@ -83,6 +95,8 @@ async function categoryDetail(
     }),
     loadFaq(prisma, category.id),
   ]);
+
+  const shiftPrices = minimumShiftPrices(products);
 
   return {
     id: category.id,
@@ -107,8 +121,11 @@ async function categoryDetail(
     seoTextHtml: category.seoText ? renderMarkdown(category.seoText) : null,
     canonicalPath: categoryHref(category.slug, citySlug),
     breadcrumbs: breadcrumbs(category, index, citySlug),
-    children: children.map((child) => toCategoryCard({ ...child, _count: child._count }, citySlug)),
-    products: products.map((product) => toProductCard(product, citySlug)),
+    children: children.map((child) => toCategoryCard(
+      { ...child, priceFrom: shiftPrices.get(child.id) ?? child.priceFrom, priceUnit: "SHIFT", _count: child._count },
+      citySlug,
+    )),
+    products: products.map((product) => toProductListCard(product, citySlug)),
     related: related.map((link) => toCategoryCard(link.target, citySlug)),
     faq,
   };

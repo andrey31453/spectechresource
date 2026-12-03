@@ -45,6 +45,21 @@ export interface ProductCardDto {
   href: string;
 }
 
+/** Товар в списках категории: без полной галереи и характеристик — только карточка. */
+export interface ProductListCardDto {
+  id: string;
+  slug: string;
+  categorySlug: string | null;
+  categoryTitle: string | null;
+  brand: string;
+  model: string;
+  shortDesc: string | null;
+  pricePerShift: string | null;
+  pricePerHour: string | null;
+  photo: string | null;
+  href: string;
+}
+
 export interface FaqDto {
   question: string;
   answer: string;
@@ -80,7 +95,7 @@ export interface CategoryDetailDto {
   canonicalPath: string;
   breadcrumbs: BreadcrumbDto[];
   children: CategoryCardDto[];
-  products: ProductCardDto[];
+  products: ProductListCardDto[];
   related: CategoryCardDto[];
   faq: FaqDto[];
 }
