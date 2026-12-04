@@ -15,6 +15,7 @@ npm-debug.log*
 .data/
 .cache/
 dist/
+docs/user
 
 # Переменные окружения и секреты
 .env
