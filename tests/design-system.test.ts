@@ -37,13 +37,14 @@ describe("shared design system", () => {
     expect(catalog).toContain("grid-cols-[minmax(0,280px)]");
     expect(catalog).toContain("md:grid-cols-2");
     expect(catalog).toContain("lg:grid-cols-3");
+    expect(catalog).toContain("xl:grid-cols-4");
     expect(catalog).toContain("[container-type:inline-size]");
     expect(catalog).toContain("h-[147cqw]");
     expect(catalog).toContain("max-h-full");
-    expect(catalog).toContain("gap-x-[10.13cqw]");
-    expect(catalog).toContain("gap-y-[4.35cqw]");
-    expect(catalog).toContain("text-[7.96cqw]");
-    expect(catalog).toContain("text-[7.84cqw]");
+    expect(catalog).toContain("gap-x-[8cqw]");
+    expect(catalog).toContain("gap-y-[max(80px,6.86cqw)]");
+    expect(catalog).toContain("text-[clamp(16px,6.8cqw,22px)]");
+    expect(catalog).toContain("text-[clamp(16px,6.6cqw,22px)]");
     expect(catalog).toContain("uppercase");
     expect(catalog).not.toContain("object-cover");
     expect(catalog).not.toContain("Полный парк:");
@@ -69,11 +70,24 @@ describe("shared design system", () => {
     expect(catalog).toContain("[clip-path:polygon(9.5%_0,100%_0,100%_100%,0_100%)]");
     expect(catalog).toContain("sm:text-flame!");
     expect(catalog).toContain("data-park-order-panel");
+    expect(catalog).toMatch(/<a\s+href="#zayavka"[^]*?:class="cardPanel"\s+data-park-order-panel/);
+    expect(catalog).not.toContain("cardButton");
+    expect(catalog).toContain("text-[#F9FAFC]!");
+    expect(catalog).toContain("items-center justify-center bg-coal!");
+    expect(catalog).toContain("text-[20px]! font-black! italic");
+    expect(catalog).toContain("[font-family:var(--font-logo)] opacity-0");
     expect(catalog).toContain("invisible absolute top-full");
     expect(catalog).toContain("bg-coal!");
     expect(catalog).toContain("group-focus-within:visible");
     expect(catalog).toContain("Арендовать");
     expect(catalog).toContain("Фото уточняется");
+  });
+  it("shares the wider site container with legacy pages and homepage sections", () => {
+    expect(read("app/assets/css/tailwind.css")).toContain("--container-site: 90rem;");
+    expect(read("app/assets/css/main.css")).toContain("--container: var(--container-site);");
+    expect(read("app/assets/css/main.css")).toMatch(/body\.landing-page\s*\{\s*--shell: var\(--container-site\);/);
+    expect(read("app/pages/index.vue")).toMatch(/#faq\s*\{\s*--shell: var\(--container-site\);/);
+    expect(read("app/components/HomeParkCatalog.vue")).toContain("max-w-site px-5");
   });
   it("uses a subtle footer link background and flat color-based button hover", () => {
     const footer = read("app/components/SiteFooter.vue");

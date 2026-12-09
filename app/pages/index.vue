@@ -106,6 +106,7 @@ onBeforeUnmount(() => {
 </template>
 <style scoped>
 #faq {
+  --shell: var(--container-site);
   --color-ink: #333;
   --color-ink2: #4b535c;
   --color-steel: #4b535c;

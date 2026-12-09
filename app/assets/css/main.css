@@ -9,7 +9,11 @@
   --accent: var(--color-ember-ink);
   --accent-dark: var(--color-brand-dark);
   --radius: var(--radius-card);
-  --container: 1240px;
+  --container: var(--container-site);
+}
+
+body.landing-page {
+  --shell: var(--container-site);
 }
 
 *,

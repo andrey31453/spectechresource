@@ -20,7 +20,7 @@ const cards = computed<CategoryCardDto[]>(() =>
 const failedImages = ref<Record<string, boolean>>({});
 
 const tabBase =
-  "btn-skew inline-flex! min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-none px-[clamp(18px,1.8vw,30px)] py-2 text-[clamp(14px,1.2vw,21.12px)]! leading-[1.05]! font-medium! transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none";
+  "btn-skew inline-flex! min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-none px-[clamp(18px,1.8vw,30px)] py-2 text-[clamp(14px,1vw,18px)]! leading-[1.05]! font-medium! transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none";
 const tabActive = "bg-flame text-carbon! hover:bg-flame2";
 const tabIdle = "bg-[#E3E4E8] text-carbon! hover:bg-[#D0D4DC]";
 
@@ -31,15 +31,13 @@ const cardFrame = "flex h-[147cqw] w-full";
 const cardLink =
   "flex w-full flex-col bg-[#E6E6E8] px-[7.24cqw] pt-[7.24cqw] pb-[7.24cqw] text-[#262626]! no-underline! transition-colors group-hover:bg-flame group-focus-within:bg-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-reduce:transition-none";
 const cardPanel =
-  "invisible absolute top-full right-0 left-0 flex h-[68px] items-center justify-end bg-coal! px-[7.24cqw] opacity-0 transition-[opacity,translate] duration-200 -translate-y-2 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-none";
-const cardButton =
-  "btn-skew inline-flex! h-11! min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-none bg-flame px-[50px] text-[clamp(13px,0.95vw,16px)]! leading-none text-carbon! no-underline! transition-colors hover:bg-flame2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset motion-reduce:transition-none [font-family:var(--font-logo)] font-black italic";
+  "invisible absolute top-full right-0 left-0 flex h-[68px] -translate-y-2 items-center justify-center bg-coal! px-[7.24cqw] text-[20px]! font-black! italic text-[#F9FAFC]! no-underline! [font-family:var(--font-logo)] opacity-0 transition-[opacity,translate] duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset motion-reduce:translate-y-0 motion-reduce:transition-none";
 const cardTitle =
-  "m-0! text-[7.96cqw]! leading-[1.2]! font-bold! tracking-normal! uppercase [overflow-wrap:anywhere]";
+  "m-0! text-[clamp(16px,6.8cqw,22px)]! leading-[1.2]! font-bold! tracking-normal! uppercase [overflow-wrap:anywhere]";
 const cardPhoto =
   "mt-[3.9cqw] flex min-h-0 min-w-0 flex-1 items-end justify-center";
 const cardPrice =
-  "m-0! mt-[3.9cqw] text-[7.84cqw]! leading-none! text-[#262626]! [font-family:var(--font-logo)] font-black italic";
+  "m-0! mt-[3.9cqw] text-[clamp(16px,6.6cqw,22px)]! leading-none! text-[#262626]! [font-family:var(--font-logo)] font-black italic";
 const requestBand =
   "relative isolate mt-[clamp(28px,2.93vw,56px)] flex w-full flex-col items-start justify-center gap-1 bg-flame px-6 py-4 text-[#262626]! no-underline! transition-colors hover:bg-flame2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-reduce:transition-none sm:min-h-[max(56px,5.2302cqw)]! sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:py-2 sm:pl-[8.18cqw]";
 /**
@@ -59,11 +57,11 @@ const requestBandPanel =
     aria-labelledby="park-title"
   >
     <div
-      class="relative mx-auto w-full max-w-site px-[clamp(30px,4.5vw,72px)] [container-type:inline-size] md:px-[64px] lg:px-[clamp(30px,4.5vw,72px)]"
+      class="relative mx-auto w-full max-w-site px-5 [container-type:inline-size] md:px-8"
     >
       <h2
         id="park-title"
-        class="m-0! text-[clamp(28px,3.06vw,58.66px)]! leading-none! font-medium! text-black!"
+        class="m-0! text-[clamp(28px,2.5vw,48px)]! leading-none! font-medium! text-black!"
       >
         Каталог спецтехники
       </h2>
@@ -95,7 +93,7 @@ const requestBandPanel =
         </button>
       </div>
       <div
-        class="grid! grid-cols-[minmax(0,280px)] justify-center gap-y-6 md:grid-cols-2 md:gap-x-[16cqw] md:gap-y-[6.86cqw] lg:grid-cols-3 lg:gap-x-[10.13cqw] lg:gap-y-[4.35cqw]"
+        class="grid! grid-cols-[minmax(0,280px)] justify-center gap-y-6 md:grid-cols-2 md:gap-x-[16cqw] md:gap-y-[max(80px,6.86cqw)] lg:grid-cols-3 lg:gap-x-[8cqw] xl:grid-cols-4"
         data-park-grid
       >
         <article
@@ -147,16 +145,15 @@ const requestBandPanel =
               </p>
             </a>
           </div>
-          <div :class="cardPanel" data-park-order-panel>
-            <a
-              href="#zayavka"
-              :data-category-slug="card.slug"
-              :data-category-label="card.title"
-              :aria-label="`Заказать: ${card.title}`"
-              :class="cardButton"
-              >Арендовать</a
-            >
-          </div>
+          <a
+            href="#zayavka"
+            :data-category-slug="card.slug"
+            :data-category-label="card.title"
+            :aria-label="`Заказать: ${card.title}`"
+            :class="cardPanel"
+            data-park-order-panel
+            >Арендовать</a
+          >
         </article>
       </div>
       <p v-if="!cards.length" class="mt-8 text-ash!">
