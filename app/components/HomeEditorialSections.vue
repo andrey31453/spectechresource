@@ -10,6 +10,7 @@ const shell = "mx-auto w-full max-w-site px-6 py-14 md:px-12 md:py-20 lg:px-[72p
 const heading = "m-0! max-w-5xl text-[clamp(28px,3.8vw,64px)]! leading-[1.08]! font-medium! tracking-normal! normal-case! text-inherit! [overflow-wrap:anywhere]";
 const copy = "m-0! max-w-[68ch] text-base! leading-[1.7]! text-inherit!";
 const button = "btn-skew inline-flex! min-h-11! max-w-full items-center justify-center gap-3 rounded-none bg-flame px-[50px] py-3 text-center text-[clamp(13px,0.95vw,16px)]! leading-snug! font-black! italic text-carbon! no-underline! [font-family:var(--font-logo)] transition-none! hover:bg-flame2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none!";
+const serviceLink = "block px-2 py-2 text-center text-[clamp(13px,0.95vw,16px)]! leading-snug! font-black! italic text-white! no-underline! [font-family:var(--font-logo)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 const cardTitle = "m-0! text-xl! leading-snug! font-bold! tracking-normal! normal-case! text-inherit!";
 const tasks = [
   { title: "Подготовить участок", text: "Планировка территории под следующий этап строительства. При подборе важны грунт, площадь и требуемые отметки." },
@@ -47,7 +48,7 @@ const orderSteps = [
     <section id="geografiya" class="bg-carbon text-white" aria-labelledby="home-address-title">
       <div :class="shell">
         <SectionKicker text="География" tone="dark" />
-        <h2 id="home-address-title" :class="heading">Москва и Московская область — работаем здесь</h2>
+        <h2 id="home-address-title" :class="heading"><span class="text-flame!">Москва</span> и <span class="text-flame!">Московская область</span> — работаем здесь</h2>
         <p :class="[copy, 'mt-6!']">Широкий ассортимент спецтехники для объектов в Москве и по всей Московской области.</p>
         <div class="mt-8 grid! gap-8 md:grid-cols-2">
           <div>
@@ -98,7 +99,7 @@ const orderSteps = [
           <div class="space-y-6">
             <p :class="copy">«СПЕЦТЕХРЕСУРС» — аренда спецтехники для объектов в Москве и Московской области. Учитываем объём, грунт, подъезд и место для манёвра.</p>
             <p :class="copy">Не тратьте время на перебор моделей: разберём задачу, подберём рабочие параметры и подготовим расчёт аренды.</p>
-            <a href="#zayavka" :class="button">Обсудить мой объект</a>
+            <a href="#zayavka" :class="[button, 'mt-8']">Обсудить мой объект</a>
           </div>
         </div>
       </div>
@@ -131,7 +132,7 @@ const orderSteps = [
             <h3 :class="[cardTitle, '[overflow-wrap:anywhere]']"><a :href="service.href" class="text-inherit! no-underline! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-carbon">{{ service.title }}</a></h3>
             <p :class="[copy, 'mt-4! mb-6! whitespace-pre-line [overflow-wrap:anywhere]']">{{ service.description?.trim() || 'Перейдите на страницу услуги: там можно уточнить состав работ и оставить заявку.' }}</p>
             <div data-home-service-panel class="-mx-6 -mb-6 mt-auto bg-coal px-6 py-4 md:-mx-8 md:-mb-8 md:px-8 [@media(hover:hover)]:invisible [@media(hover:hover)]:opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-              <a :href="service.href" :aria-label="`Подробнее об услуге: ${service.title}`" :class="[button, 'w-full focus-visible:ring-white']">Подробнее об услуге</a>
+              <a :href="service.href" :aria-label="`Подробнее об услуге: ${service.title}`" :class="serviceLink">Подробнее об услуге</a>
             </div>
           </article>
         </div>
@@ -243,7 +244,7 @@ const orderSteps = [
         </div>
         <div class="space-y-6">
           <p :class="copy">Для нескольких смен важна общая сумма. Рассчитаем период аренды, доставку и состав работ — получите основу для планирования бюджета объекта.</p>
-          <a href="#zayavka" :class="button">Запросить расчёт</a>
+          <a href="#zayavka" :class="[button, 'mt-8']">Запросить расчёт</a>
         </div>
       </div>
     </section>

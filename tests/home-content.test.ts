@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const home = read("app/pages/index.vue");
 const editorial = read("app/components/HomeEditorialSections.vue");
+const editorialText = editorial.replace(/<[^>]+>/g, "");
 
 describe("consolidated homepage content", () => {
   it("uses Tailwind sections without the removed legacy data and styles", () => {
@@ -161,7 +162,7 @@ describe("consolidated homepage content", () => {
     const approved = document.slice(document.indexOf("### Блок 03а."), document.indexOf("### Блок 15."));
     const headings = [...approved.matchAll(/^## (.+)$/gm)].map(match => match[1]);
     expect(headings).toHaveLength(12);
-    for (const title of headings) expect(editorial).toContain(title);
+    for (const title of headings) expect(editorialText).toContain(title);
   });
 
   it("keeps the final editorial CTA immediately before the homepage FAQ", () => {
@@ -228,7 +229,7 @@ describe("consolidated homepage content", () => {
     expect([...steps.matchAll(/title: "([^"]+)"/g)].map(match => match[1]))
       .toEqual(["Заявка", "Подбор техники", "Расчёт", "Подача на объект"]);
     for (const title of ["Подготовьте въезд — сберегите время", "Условия аренды — в договоре", "Москва и Московская область — работаем здесь", "Москва", "Московская область"]) {
-      expect(editorial).toContain(title);
+      expect(editorialText).toContain(title);
       expect(document).toContain(title);
     }
     const documents = editorial.slice(editorial.indexOf('<section id="dokumenty"'), editorial.indexOf('</section>', editorial.indexOf('<section id="dokumenty"')));

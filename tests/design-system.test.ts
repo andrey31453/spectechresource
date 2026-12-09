@@ -62,7 +62,13 @@ describe("shared design system", () => {
     expect(catalog).toContain("Подберем под вашу задачу");
     expect(catalog).toContain("data-park-request");
     expect(catalog).toContain("data-park-tabs");
-    expect(catalog).toContain("w-[min(1440px,calc(100vw-40px))]");
+    expect(catalog).toContain("grid-cols-1");
+    expect(catalog).toContain("min-[500px]:grid-cols-2");
+    expect(catalog).toContain("min-[770px]:grid-cols-3");
+    expect(catalog).toContain("lg:grid-cols-6");
+    expect(catalog).toContain("gap-[clamp(8px,1.287vw,24.71px)]");
+    expect(catalog).toContain("text-[clamp(14px,1.5432cqw,26.389px)]");
+    expect(catalog).not.toContain("w-[min(1440px,calc(100vw-40px))]");
     expect(catalog).toContain("data-park-tab");
     expect(catalog).toContain("bg-[#E3E4E8] text-carbon!");
     expect(catalog).toContain("sm:pl-[8.18cqw]");

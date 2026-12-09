@@ -20,7 +20,7 @@ const cards = computed<CategoryCardDto[]>(() =>
 const failedImages = ref<Record<string, boolean>>({});
 
 const tabBase =
-  "btn-skew inline-flex! min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-none px-[clamp(18px,1.8vw,30px)] py-2 text-[clamp(14px,1vw,18px)]! leading-[1.05]! font-medium! transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none";
+  "btn-skew inline-flex! min-h-[clamp(44px,2.7576vw,52.945px)] w-full min-w-0 items-center justify-center whitespace-nowrap rounded-none px-[clamp(8px,0.8vw,14px)] py-[clamp(6px,0.52vw,10px)] text-[clamp(14px,1.5432cqw,26.389px)]! leading-[1.05]! font-medium! transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none";
 const tabActive = "bg-flame text-carbon! hover:bg-flame2";
 const tabIdle = "bg-[#E3E4E8] text-carbon! hover:bg-[#D0D4DC]";
 
@@ -56,7 +56,6 @@ const requestBandPanel =
     <div
       class="relative mx-auto w-full max-w-site px-5 [container-type:inline-size] md:px-8"
     >
-      <SectionKicker text="Наш парк" />
       <h2
         id="park-title"
         class="m-0! text-[clamp(28px,2.5vw,48px)]! leading-none! font-medium! text-black!"
@@ -64,7 +63,7 @@ const requestBandPanel =
         Каталог спецтехники
       </h2>
       <div
-        class="relative left-1/2 mt-[clamp(16px,2.14vw,41px)] mb-[clamp(20px,2.66vw,51px)] flex w-[min(1440px,calc(100vw-40px))] -translate-x-1/2 flex-wrap items-center justify-center gap-x-[clamp(8px,1.2vw,16px)] gap-y-2"
+        class="mt-[clamp(16px,2.14vw,41px)] mb-[clamp(20px,2.66vw,51px)] grid w-full grid-cols-1 gap-[clamp(8px,1.287vw,24.71px)] min-[500px]:grid-cols-2 min-[770px]:grid-cols-3 lg:grid-cols-6"
         role="group"
         aria-label="Разделы техники"
         data-park-tabs
