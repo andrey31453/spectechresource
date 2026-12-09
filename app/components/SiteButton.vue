@@ -7,8 +7,8 @@ import { NuxtLink } from "#components";
  * (например, отправка формы).
  *
  * Стиль — из макета `docs/STR_site_2_Folder/STR_site_2.ai`: плоский жёлтый
- * прямоугольник #FFDC00 без скругления, тёмный текст #262626, высота 53 px
- * и кегль 26.389 px при ширине артборда 1920 (на меньших экранах — `clamp`).
+ * параллелограмм #FFDC00 без скругления, тёмный текст #262626.
+ * Шрифт и минимальная высота 44 px совпадают с кнопкой «Арендовать» каталога.
  * variant: `primary` — жёлтый акцент, `ghost` — рамка.
  * tone: `light` — на тёмном фоне, `dark` — на светлом, `on-brand` — на акцентной полосе.
  */
@@ -37,7 +37,7 @@ const props = withDefaults(
 );
 
 const base =
-  "btn-skew inline-flex items-center justify-center gap-2 rounded-none font-medium leading-none whitespace-nowrap transition-colors hover:no-underline focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+  "btn-skew inline-flex min-w-0 max-w-full items-center justify-center gap-2 rounded-none [font-family:var(--font-logo)] font-black italic leading-snug text-center transition-colors hover:no-underline focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
 
 const experimentalVariants: Record<Variant, Record<Tone, string>> = {
   primary: {
@@ -68,8 +68,8 @@ const variants: Record<Variant, Record<Tone, string>> = {
 const route = useRoute();
 
 const sizes = {
-  md: "min-h-[clamp(44px,2.76vw,53px)] px-[50px] text-[clamp(14px,1.3744vw,26.389px)]",
-  sm: "min-h-10 px-[50px] text-[clamp(13px,1.05vw,18px)]",
+  md: "min-h-11 px-[50px] py-3 text-[clamp(13px,0.95vw,16px)]",
+  sm: "min-h-11 px-[50px] py-2 text-[13px]",
 };
 
 const classes = computed(() => [base, (/^\/index[56]$/.test(route.path) ? experimentalVariants : variants)[props.variant][props.tone], sizes[props.size]]);

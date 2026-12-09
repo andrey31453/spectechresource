@@ -199,6 +199,26 @@ describe("consolidated homepage content", () => {
     expect(editorial).toContain('@error="failedImages[machine.id] = true"');
   });
 
+  it("reveals service actions for hover and keyboard while preserving touch navigation", () => {
+    expect(editorial).toContain("data-home-service-card");
+    expect(editorial).toContain("data-home-service-panel");
+    expect(editorial).toContain("[@media(hover:hover)]:invisible");
+    expect(editorial).toContain("group-hover:visible");
+    expect(editorial).toContain("group-focus-within:visible");
+    expect(editorial).toMatch(/<h3[^]*?<a :href="service.href"/);
+  });
+
+  it("uses the original mockup arrow and slanted markers in the order flow", () => {
+    expect(editorial).toContain("data-home-heading-mark");
+    expect(editorial).toContain("11.645px");
+    expect(editorial).toContain("data-home-order-arrow");
+    expect(editorial).toContain('viewBox="0 0 1710 72.25"');
+    expect(editorial).toContain('stroke-width="1.5"');
+    expect(editorial).toContain('viewBox="0 0 176.878 7.572"');
+    expect(editorial).toContain("data-home-step-mark");
+    expect(editorial).not.toContain("border-t border-white/30 pt-5");
+  });
+
   it("separates preparation, company order steps, documents and geography", () => {
     const document = read("docs/homepage-copy.md");
     const steps = editorial.slice(editorial.indexOf("const orderSteps"), editorial.indexOf("</script>"));

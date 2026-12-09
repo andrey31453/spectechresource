@@ -4,6 +4,18 @@ import { describe, expect, it } from "vitest";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("shared design system", () => {
+  it("uses catalog typography for shared and editorial CTA buttons", () => {
+    for (const path of ["app/components/HomeEditorialSections.vue", "app/components/SiteButton.vue"]) {
+      const source = read(path);
+      expect(source, path).toContain("btn-skew");
+      expect(source, path).toContain("[font-family:var(--font-logo)]");
+      expect(source, path).toContain("italic");
+      expect(source, path).toContain("min-h-11");
+      expect(source, path).toContain("focus-visible:ring-inset");
+      expect(source, path).toContain("motion-reduce:transition-none");
+    }
+    expect(read("app/components/LeadForm.vue")).toMatch(/<SiteButton[^]*?@click="resetForm"/);
+  });
   it("keeps the flat catalog composition of the new mockup with yellow hover", () => {
     const catalog = read("app/components/HomeParkCatalog.vue");
     expect(catalog).toContain("max-w-site");
@@ -174,7 +186,9 @@ describe("shared design system", () => {
     expect(banner).toContain("object-center");
     expect(banner).toContain("[&_h2]:tracking-normal");
     expect(banner).toContain("rounded-none bg-flame");
-    expect(banner).toContain("text-[clamp(15px,1.37443vw,26.389px)]");
+    expect(banner).toContain("text-[clamp(13px,0.95vw,16px)]");
+    expect(banner).toContain("inline-flex min-h-11");
+    expect(banner).toContain("[font-family:var(--font-logo)] font-black italic");
     expect(banner).not.toContain("pt-[96px]");
   });
   it("uses the same fixed 50/25/25 columns for every price table", () => {
@@ -243,7 +257,13 @@ describe("shared design system", () => {
     expect(header).toContain('<span class="opacity-60">Мы онлайн</span>');
     expect(header).toContain("mt-[min(0.36vw,6.91px)]");
     expect(header).toContain("text-[clamp(16px,1.628vw,31.25px)]");
-    expect(header).toMatch(/font-medium whitespace-nowrap[^\n]+Запросить расчет/);
+    const actions = header.match(/<a href="#zayavka"[^>]+>/g);
+    expect(actions).toHaveLength(2);
+    for (const action of actions ?? []) {
+      expect(action).toContain("min-h-11");
+      expect(action).toContain("text-[clamp(13px,0.95vw,16px)]");
+      expect(action).toContain("[font-family:var(--font-logo)] font-black italic");
+    }
     expect(header).toContain("btn-skew");
     expect(header).toContain("rounded-none bg-flame");
     expect(header).toContain("px-[50px]");

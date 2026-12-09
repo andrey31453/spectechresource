@@ -9,7 +9,7 @@ const failedImages = ref<Record<string, boolean>>({});
 const shell = "mx-auto w-full max-w-site px-6 py-14 md:px-12 md:py-20 lg:px-[72px]";
 const heading = "m-0! max-w-5xl text-[clamp(28px,3.8vw,64px)]! leading-[1.08]! font-medium! tracking-normal! normal-case! text-inherit! [overflow-wrap:anywhere]";
 const copy = "m-0! max-w-[68ch] text-base! leading-[1.7]! text-inherit!";
-const button = "inline-flex! min-h-12 max-w-full items-center justify-center gap-3 bg-flame px-6 py-3 text-center text-base! leading-snug! font-bold text-carbon! no-underline! transition-none! hover:bg-flame2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset";
+const button = "btn-skew inline-flex! min-h-11! max-w-full items-center justify-center gap-3 rounded-none bg-flame px-[50px] py-3 text-center text-[clamp(13px,0.95vw,16px)]! leading-snug! font-black! italic text-carbon! no-underline! [font-family:var(--font-logo)] transition-none! hover:bg-flame2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none!";
 const cardTitle = "m-0! text-xl! leading-snug! font-bold! tracking-normal! normal-case! text-inherit!";
 const tasks = [
   { title: "Подготовить участок", text: "Планировка территории под следующий этап строительства. При подборе важны грунт, площадь и требуемые отметки." },
@@ -63,7 +63,10 @@ const orderSteps = [
 
     <section id="podbor" aria-labelledby="home-machines-title">
       <div :class="shell">
-        <h2 id="home-machines-title" :class="heading">Выбирайте по мощности и цене</h2>
+        <div class="mb-6 flex items-center gap-4">
+          <svg data-home-heading-mark aria-hidden="true" viewBox="0 0 272 11.645" class="h-[clamp(6px,0.6065vw,11.645px)] w-[clamp(48px,4.6vw,88px)] shrink-0 fill-flame"><path d="M0 11.645 10.962 0H272L261.038 11.645Z" /></svg>
+          <h2 id="home-machines-title" :class="heading">Выбирайте по мощности и цене</h2>
+        </div>
         <p :class="[copy, 'mt-6!']">Модели, рабочие характеристики и ставки — рядом. Сравните технику под глубину выемки, объём погрузки и условия вашего объекта.</p>
         <div v-if="machines.length" class="mt-10 grid! gap-5 md:grid-cols-2 lg:grid-cols-3">
           <article v-for="machine in machines" :key="machine.id" class="flex min-w-0 flex-col bg-[#edeff5] p-6">
@@ -83,7 +86,7 @@ const orderSteps = [
           </article>
         </div>
         <p v-else :class="[copy, 'mt-8!']">Карточки техники пока не опубликованы. Подбор можно начать с заявки.</p>
-        <a href="/catalog" class="mt-8 inline-flex min-h-12 items-center border-b-2 border-carbon font-bold text-carbon! hover:text-ember! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-carbon">Вся техника <span class="ml-4" aria-hidden="true">→</span></a>
+        <a href="/catalog" :class="[button, 'mt-8']">Вся техника</a>
       </div>
     </section>
 
@@ -96,7 +99,7 @@ const orderSteps = [
           <div class="space-y-6">
             <p :class="copy">«СПЕЦТЕХРЕСУРС» — аренда спецтехники для объектов в Москве и Московской области. Учитываем объём, грунт, подъезд и место для манёвра.</p>
             <p :class="copy">Не тратьте время на перебор моделей: разберём задачу, подберём рабочие параметры и подготовим расчёт аренды.</p>
-            <a href="#zayavka" :class="button">Обсудить мой объект <span aria-hidden="true">↗</span></a>
+            <a href="#zayavka" :class="button">Обсудить мой объект</a>
           </div>
         </div>
       </div>
@@ -122,14 +125,13 @@ const orderSteps = [
         <h2 id="home-services-title" :class="heading">Услуги под задачи стройки</h2>
         <p :class="[copy, 'mt-6!']">Нужна конкретная работа? В карточках услуг — описание направления и переход к подробностям заказа.</p>
         <div v-if="services.length" class="mt-10 grid! gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <article v-for="service in services" :key="service.slug" class="flex min-w-0 flex-col border-t-4 border-flame bg-[#edeff5] p-6 md:p-8">
+          <article v-for="service in services" :key="service.slug" data-home-service-card class="group relative flex min-w-0 flex-col border-t-4 border-flame bg-[#edeff5] p-6 transition-colors hover:bg-flame focus-within:bg-flame motion-reduce:transition-none md:p-8">
             <SiteIcon name="excavator" class="mb-6 h-12 w-12 text-carbon" />
-            <h3 :class="[cardTitle, '[overflow-wrap:anywhere]']">{{ service.title }}</h3>
-            <p :class="[copy, 'mt-4! whitespace-pre-line [overflow-wrap:anywhere]']">{{ service.description?.trim() || 'Перейдите на страницу услуги: там можно уточнить состав работ и оставить заявку.' }}</p>
-            <a :href="service.href" :aria-label="`Подробнее об услуге: ${service.title}`" :class="[button, 'mt-auto! w-full pt-3']">
-              Подробнее об услуге
-              <SiteIcon name="arrow" class="h-5 w-5 shrink-0" />
-            </a>
+            <h3 :class="[cardTitle, '[overflow-wrap:anywhere]']"><a :href="service.href" class="text-inherit! no-underline! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-carbon">{{ service.title }}</a></h3>
+            <p :class="[copy, 'mt-4! mb-6! whitespace-pre-line [overflow-wrap:anywhere]']">{{ service.description?.trim() || 'Перейдите на страницу услуги: там можно уточнить состав работ и оставить заявку.' }}</p>
+            <div data-home-service-panel class="-mx-6 -mb-6 mt-auto bg-coal px-6 py-4 md:-mx-8 md:-mb-8 md:px-8 [@media(hover:hover)]:invisible [@media(hover:hover)]:opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <a :href="service.href" :aria-label="`Подробнее об услуге: ${service.title}`" :class="[button, 'w-full focus-visible:ring-white']">Подробнее об услуге</a>
+            </div>
           </article>
         </div>
         <p v-else :class="[copy, 'mt-8!']">Список услуг пока не опубликован. Обсудить нужные работы можно через заявку.</p>
@@ -196,14 +198,22 @@ const orderSteps = [
 
     <section id="poryadok" class="bg-carbon text-white" aria-labelledby="home-order-title">
       <div :class="shell">
-        <h2 id="home-order-title" :class="heading">Четыре шага до подачи техники</h2>
-        <ol class="mt-10! mb-0! grid! list-none gap-8 p-0! md:grid-cols-2 lg:grid-cols-4">
-          <li v-for="(step, index) in orderSteps" :key="step.title" class="border-t border-white/30 pt-5">
-            <span class="mb-6 block text-4xl font-black italic text-flame [font-family:var(--font-logo)]" aria-hidden="true">0{{ index + 1 }}</span>
-            <h3 :class="cardTitle">{{ step.title }}</h3>
-            <p :class="[copy, 'mt-4!']">{{ step.text }}</p>
-          </li>
-        </ol>
+        <p class="m-0! mb-8! text-[clamp(16px,1.912vw,36.715px)]! font-bold! uppercase text-flame!">Порядок работы</p>
+        <div class="grid! gap-8 lg:grid-cols-2 lg:items-center">
+          <h2 id="home-order-title" :class="[heading, 'uppercase! font-bold! max-w-[14ch]']">Четыре шага до подачи техники</h2>
+          <p :class="copy">От заявки и подбора машины — к расчёту и подаче техники на объект. Каждый этап согласуем с учётом вашей задачи и условий площадки.</p>
+        </div>
+        <div class="relative mt-10 lg:pr-12" data-home-order-flow>
+          <svg data-home-order-arrow aria-hidden="true" viewBox="0 0 1710 72.25" preserveAspectRatio="none" class="pointer-events-none absolute top-[85px] left-0 hidden h-[72.25px] w-full fill-none stroke-flame lg:block" stroke-width="1.5"><path d="M0 36.125H1708.55M1674.125 0 1710 36.125 1674.125 72.25" /></svg>
+          <ol class="m-0! grid! list-none gap-x-8 gap-y-10 p-0! md:grid-cols-2 lg:grid-cols-4">
+            <li v-for="(step, index) in orderSteps" :key="step.title" class="relative min-w-0">
+              <span class="mb-2 block text-xl font-medium text-flame" aria-hidden="true">0{{ index + 1 }}</span>
+              <h3 :class="[cardTitle, 'min-h-14 uppercase!']">{{ step.title }}</h3>
+              <svg data-home-step-mark aria-hidden="true" viewBox="0 0 176.878 7.572" class="my-5 block h-[7.572px] w-[min(100%,176.878px)] fill-flame"><path d="M0 7.572 7.128 0H176.878L169.749 7.572Z" /></svg>
+              <p :class="[copy, 'mt-4!']">{{ step.text }}</p>
+            </li>
+          </ol>
+        </div>
         <a href="#zayavka" :class="[button, 'mt-10']">Начать подбор</a>
       </div>
     </section>
@@ -215,7 +225,7 @@ const orderSteps = [
           <p :class="copy">Предмет аренды, оплата и обязанности сторон фиксируются в договоре. Период и объём выполненных работ — в документах по заказу.</p>
           <p :class="copy">Нужны реквизиты для оформления? Данные компании и способы связи собраны в разделе «Контакты».</p>
         </div>
-        <a href="/kontakty" class="mt-6 inline-flex min-h-12 items-center border-b-2 border-carbon font-bold text-carbon! hover:text-ember! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-carbon">Контакты и реквизиты</a>
+        <a href="/kontakty" :class="[button, 'mt-6']">Контакты и реквизиты</a>
       </div>
     </section>
 

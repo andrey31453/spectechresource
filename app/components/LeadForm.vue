@@ -191,13 +191,12 @@ function resetForm() {
           <a :href="telHref(phone)" class="font-semibold text-brand">{{ phone }}</a>.
         </template>
       </p>
-      <button
+      <SiteButton
         type="button"
-        class="text-sm font-semibold text-brand underline underline-offset-2"
         @click="resetForm"
       >
         Отправить ещё одну заявку
-      </button>
+      </SiteButton>
     </div>
 
     <template v-else>

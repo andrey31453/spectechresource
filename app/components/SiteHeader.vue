@@ -13,7 +13,7 @@ const displayPhone = computed(() => props.site.phone.replace(/^\+7\s*/, '8 ').re
 /**
  * Размеры и цвета — из макета `docs/STR_site_2_Folder/STR_site_2.ai` (артборд 1920):
  * тёмная полоса #262626 высотой 153 px, текст навигации 31.25 px белый,
- * телефон 44.49 px жирный, кнопка — жёлтый прямоугольник 347×53 px без скругления.
+ * телефон 44.49 px жирный.
  */
 const menuLink = "flex min-h-11 items-center px-4 py-2 text-sm text-coal transition-colors hover:text-black hover:no-underline focus-visible:outline-flame";
 const menuActive = "bg-black/5 text-black!";
@@ -101,11 +101,11 @@ const catalogActive = computed(() =>
           </span>
         </div>
         <a :href="telHref(site.phone)" class="hidden min-h-11 items-center text-[clamp(15px,1.6vw,20px)] leading-none font-bold whitespace-nowrap text-white hover:text-flame hover:no-underline focus-visible:outline-flame min-[450px]:flex xl:hidden">{{ displayPhone }}</a>
-        <a href="#zayavka" class="btn-skew hidden h-[clamp(38px,2.76vw,53px)] shrink-0 items-center justify-center rounded-none bg-flame px-[50px] text-[clamp(13px,1.3744vw,26.389px)] leading-none font-medium whitespace-nowrap text-carbon transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset min-[550px]:inline-flex">Запросить расчет</a>
+        <a href="#zayavka" class="btn-skew hidden h-[clamp(38px,2.76vw,53px)] min-h-11 shrink-0 items-center justify-center rounded-none bg-flame px-[50px] text-[clamp(13px,0.95vw,16px)] leading-none [font-family:var(--font-logo)] font-black italic whitespace-nowrap text-carbon transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset min-[550px]:inline-flex">Запросить расчет</a>
         <details class="group relative lg:hidden" @click="handleMenuClick">
           <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-none border border-white/30 text-white transition-colors hover:border-white/60 hover:bg-white/10 focus-visible:outline-flame [&::-webkit-details-marker]:hidden" aria-label="Меню"><SiteIcon name="menu" class="size-5" :stroke-width="2" /><span class="sr-only">Меню</span></summary>
           <nav class="absolute right-0 top-full max-h-[75dvh] w-[min(320px,calc(100vw-40px))] overflow-auto border border-rail bg-white px-5 py-3 text-coal shadow-[0_20px_12px_-16px_rgba(0,30,85,.1),0_8px_24px_18px_rgba(0,30,85,.05)]" aria-label="Мобильное меню">
-            <a href="#zayavka" class="btn-skew mb-2 flex min-h-11 items-center justify-center rounded-none bg-flame px-[50px] text-sm font-medium text-carbon transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset min-[550px]:hidden">Запросить расчет</a>
+            <a href="#zayavka" class="btn-skew mb-2 flex min-h-11 items-center justify-center rounded-none bg-flame px-[50px] text-[clamp(13px,0.95vw,16px)] [font-family:var(--font-logo)] font-black italic text-carbon transition-colors hover:bg-flame2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset min-[550px]:hidden">Запросить расчет</a>
             <NuxtLink to="/catalog" :class="[menuLink, catalogActive ? menuActive : '']">Каталог техники</NuxtLink>
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
             <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="[menuLink, isActive(service.href) ? menuActive : '']">{{ service.title }}</NuxtLink>
