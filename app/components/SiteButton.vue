@@ -6,7 +6,10 @@ import { NuxtLink } from "#components";
  * внешние и `tel:` — обычной ссылкой (`href`), без адреса — `<button>`
  * (например, отправка формы).
  *
- * variant: `primary` — оранжевый акцент, `ghost` — рамка.
+ * Стиль — из макета `docs/STR_site_2_Folder/STR_site_2.ai`: плоский жёлтый
+ * прямоугольник #FFDC00 без скругления, тёмный текст #262626, высота 53 px
+ * и кегль 26.389 px при ширине артборда 1920 (на меньших экранах — `clamp`).
+ * variant: `primary` — жёлтый акцент, `ghost` — рамка.
  * tone: `light` — на тёмном фоне, `dark` — на светлом, `on-brand` — на акцентной полосе.
  */
 type Variant = "primary" | "ghost";
@@ -34,7 +37,7 @@ const props = withDefaults(
 );
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-field font-semibold whitespace-nowrap transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-60";
+  "btn-skew inline-flex items-center justify-center gap-2 rounded-none font-medium leading-none whitespace-nowrap transition-colors hover:no-underline focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
 const experimentalVariants: Record<Variant, Record<Tone, string>> = {
   primary: {
@@ -52,21 +55,21 @@ const experimentalVariants: Record<Variant, Record<Tone, string>> = {
 
 const variants: Record<Variant, Record<Tone, string>> = {
   primary: {
-    light: "border border-flame bg-flame text-ink hover:bg-flame2",
-    dark: "border border-flame bg-flame text-ink hover:bg-flame2",
-    "on-brand": "border border-ink bg-ink text-paper hover:bg-coal",
+    light: "bg-flame text-carbon hover:bg-flame2 focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset",
+    dark: "bg-flame text-carbon hover:bg-flame2 focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset",
+    "on-brand": "bg-carbon text-white hover:bg-coal focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset",
   },
   ghost: {
-    light: "border border-mist bg-transparent text-snow hover:bg-white/10 hover:text-flame2",
-    dark: "border border-cement-line bg-transparent text-ink hover:bg-brand-soft hover:text-brand-dark",
-    "on-brand": "border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper",
+    light: "bg-white/10 text-white hover:bg-white/20 hover:text-flame focus-visible:ring-2 focus-visible:ring-flame focus-visible:ring-inset",
+    dark: "bg-[#e6e6e8] text-carbon hover:bg-canvas focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset",
+    "on-brand": "bg-white text-carbon hover:bg-carbon hover:text-white focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset",
   },
 };
 const route = useRoute();
 
 const sizes = {
-  md: "min-h-12 px-6 text-sm",
-  sm: "min-h-10 px-4 text-xs",
+  md: "min-h-[clamp(44px,2.76vw,53px)] px-[50px] text-[clamp(14px,1.3744vw,26.389px)]",
+  sm: "min-h-10 px-[50px] text-[clamp(13px,1.05vw,18px)]",
 };
 
 const classes = computed(() => [base, (/^\/index[56]$/.test(route.path) ? experimentalVariants : variants)[props.variant][props.tone], sizes[props.size]]);
@@ -88,6 +91,6 @@ const tag = computed(() => {
     :class="classes"
   >
     <slot />
-    <SiteIcon v-if="withArrow" name="arrow" class="h-4 w-4" />
+    <SiteIcon v-if="withArrow" name="arrow" class="h-[1em] w-[1em] shrink-0" />
   </component>
 </template>

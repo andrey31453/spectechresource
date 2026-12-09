@@ -20,6 +20,20 @@ describe("руководство администратора", () => {
     expect(settingsGuide.notes.join(" ")).toContain("не меняет получателя заявок");
   });
 
+  it("объясняет источники FAQ и статических шагов главной", () => {
+    const content = ADMIN_GUIDE.find((guide) => guide.id === "content")!;
+    expect(content.notes.join(" ")).toContain("записи «Шаги работы» и «Цифры доверия» из этого раздела там не выводятся");
+    expect(content.notes.join(" ")).toContain("FAQ по-прежнему редактируется здесь");
+  });
+
+  it("объясняет статический текст страницы компании", () => {
+    const content = ADMIN_GUIDE.find((guide) => guide.id === "content")!;
+    const pages = ADMIN_GUIDE.find((guide) => guide.id === "pages")!;
+    expect(content.notes.join(" ")).toContain("существующие записи не удалены");
+    expect(content.steps.join(" ")).toContain("на странице «О компании» не выводятся");
+    expect(pages.notes.join(" ")).toContain("SEO-поля и публикация продолжают действовать");
+  });
+
   it("описывает ограничения категорий товаров и снятие публикации", () => {
     const products = ADMIN_GUIDE.find((guide) => guide.id === "products")!;
     const catalog = ADMIN_GUIDE.find((guide) => guide.id === "catalog")!;

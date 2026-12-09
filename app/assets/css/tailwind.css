@@ -61,6 +61,8 @@ html body a:any-link:hover {
      каталога #F3F4F8, текст #333333, приглушённый #4D4D4D, тонкая граница #DADCE0. */
   --color-canvas: #f3f4f8;
   --color-coal: #333333;
+  /* Тёмная полоса шапки и текст на жёлтых кнопках макета STR_site_2 (#262626). */
+  --color-carbon: #262626;
   --color-ash: #4d4d4d;
   --color-rail: #dadce0;
   --color-surface: var(--color-paper);
@@ -116,6 +118,16 @@ html body a:any-link:hover {
   --site-grid-brand:
     linear-gradient(to right, var(--site-grid-brand-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--site-grid-brand-line) 1px, transparent 1px);
+}
+
+/* Кнопки макета STR_site_2 — параллелограмм: верхняя кромка сдвинута вправо
+ * относительно нижней (в макете 49.9×53 px, то есть ≈15 % ширины и не больше 50 px).
+ * Наклоняется только фон, текст остаётся прямым: режем по `clip-path`.
+ * Скос применяется к самому элементу, поэтому внешний `outline` обрезался бы
+ * вместе с углами — фокус на таких кнопках показывается внутренним `ring`
+ * (`focus-visible:ring-inset`). */
+@utility btn-skew {
+  clip-path: polygon(min(50px, 15%) 0, 100% 0, calc(100% - min(50px, 15%)) 100%, 0 100%);
 }
 
 /* Компактный скроллбар в графитовом тоне с фирменным жёлтым бегунком. */
@@ -247,10 +259,13 @@ html body a:any-link:hover {
     color: var(--color-mist) !important;
   }
 
+  /* Кнопка заявки в звёздном подвале — тот же плоский жёлтый стиль, что и у остальных
+     primary-кнопок макета: без градиента и тени, текст #262626. */
   .stars-lead-form form button[type="submit"] {
-    background-image: linear-gradient(112deg, var(--color-flame2) 0%, var(--color-flame) 42%, var(--color-flame) 100%);
-    color: #14100a;
-    box-shadow: 0 12px 30px -16px rgb(255 220 0 / 85%);
+    background-image: none;
+    background-color: var(--color-flame);
+    color: var(--color-carbon);
+    box-shadow: none;
   }
 
   .stars-lead-form form button[type="submit"]:hover:not(:disabled) {

@@ -4,52 +4,66 @@ import { describe, expect, it } from "vitest";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("shared design system", () => {
-  it("keeps the minimal catalog composition with white cards and yellow hover", () => {
+  it("keeps the flat catalog composition of the new mockup with yellow hover", () => {
     const catalog = read("app/components/HomeParkCatalog.vue");
     expect(catalog).toContain("max-w-site");
-    expect(catalog).toContain("auto-rows-fr");
-    expect(catalog).toContain("rounded-lg bg-white shadow-[");
-    expect(catalog).toContain("hover:shadow-[");
+    expect(catalog).toContain("bg-canvas");
+    expect(catalog).toContain("bg-[#E6E6E8]");
+    expect(catalog).toContain("text-[#262626]");
     expect(catalog).toContain("hover:bg-flame");
-    expect(catalog).toContain("bg-[#E3E4E8]");
-    expect(catalog).toContain("bg-[#F9FAFC]");
     expect(catalog).not.toContain("linear-gradient");
+    expect(catalog).not.toContain("rounded-lg");
+    expect(catalog).not.toContain("shadow-");
+    expect(catalog).toContain("hover:scale-[1.03]");
+    expect(catalog).toContain("motion-reduce:scale-100!");
+    expect(catalog).toContain("group-hover:bg-flame");
+    expect(catalog).toContain("group-focus-within:bg-flame");
     expect(catalog).toContain("object-contain");
     expect(catalog).toContain("object-bottom");
-    expect(catalog).toContain("min-h-[clamp(220px,23vw,300px)]");
-    expect(catalog).toContain("h-auto! w-[132%]!");
-    expect(catalog).toContain("Нужна другая техника?");
-    const requestCard = catalog.slice(catalog.lastIndexOf('<article'));
-    expect(requestCard).not.toContain('data-park-order-panel');
-    expect(requestCard).not.toContain('Заказать');
-    expect(requestCard.match(/<a\s/g)).toHaveLength(1);
-    expect(requestCard).toContain("hover:bg-flame");
-    expect(requestCard).toContain("bg-white");
-    expect(requestCard).toContain("hover:scale-[1.03]");
-    expect(requestCard).toContain("motion-reduce:scale-100!");
-    expect(requestCard).toContain("grid-cols-[17.82cqw_minmax(0,1fr)]");
-    expect(requestCard).toContain("gap-y-3 pr-3 pl-[6px] text-left");
-    expect(requestCard).toContain("col-start-1 row-start-1");
-    expect(requestCard).toContain("col-start-2 row-start-1");
-    expect(requestCard).toContain("col-start-2 row-start-2");
+    expect(catalog).toContain("w-[135cqw]");
+    expect(catalog).toContain("overflow-x-clip");
+    expect(catalog).toContain("grid-cols-[minmax(0,280px)]");
+    expect(catalog).toContain("md:grid-cols-2");
+    expect(catalog).toContain("lg:grid-cols-3");
+    expect(catalog).toContain("[container-type:inline-size]");
+    expect(catalog).toContain("h-[147cqw]");
+    expect(catalog).toContain("max-h-full");
+    expect(catalog).toContain("gap-x-[10.13cqw]");
+    expect(catalog).toContain("gap-y-[4.35cqw]");
+    expect(catalog).toContain("text-[7.96cqw]");
+    expect(catalog).toContain("text-[7.84cqw]");
+    expect(catalog).toContain("uppercase");
     expect(catalog).not.toContain("object-cover");
     expect(catalog).not.toContain("Полный парк:");
-    expect(catalog).toContain("sections.length + 1");
     expect(catalog).not.toContain("PRICE_UNIT_LABEL");
-    expect(catalog).toContain("w-[132%]");
-    expect(catalog).toContain("data-park-order-panel");
-    expect(catalog).toContain("invisible absolute top-full");
-    expect(catalog).toContain("bg-coal!");
-    expect(catalog).toContain("group-focus-within:visible");
-    expect(catalog).toContain("uppercase");
     expect(catalog).toMatch(/replaceAll\(["']0["'],\s*["']O["']\)/);
     expect(catalog).toMatch(/:aria-label="\s*card\.priceFrom\s*\?/);
     expect(catalog).toContain(':data-category-slug="card.slug"');
     expect(catalog).toContain('role="group"');
     expect(catalog).toContain(':aria-pressed="selected === section.slug"');
-    expect(catalog).not.toContain("flex-wrap");
+    expect(catalog).toContain("Нужна другая техника?");
+    expect(catalog).toContain("Подберем под вашу задачу");
+    expect(catalog).toContain("data-park-request");
+    expect(catalog).toContain("data-park-tabs");
+    expect(catalog).toContain("w-[min(1440px,calc(100vw-40px))]");
+    expect(catalog).toContain("data-park-tab");
+    expect(catalog).toContain("bg-[#E3E4E8] text-carbon!");
+    expect(catalog).toContain("sm:pl-[8.18cqw]");
+    expect(catalog).toContain("sm:pr-[11.14cqw]");
+    expect(catalog).toContain("data-park-request-panel");
+    expect(catalog).toContain("sm:min-h-[max(56px,5.2302cqw)]!");
+    expect(catalog).toContain("w-[51.82%]");
+    expect(catalog).toContain("bg-carbon");
+    expect(catalog).toContain("[clip-path:polygon(9.5%_0,100%_0,100%_100%,0_100%)]");
+    expect(catalog).toContain("sm:text-flame!");
+    expect(catalog).toContain("data-park-order-panel");
+    expect(catalog).toContain("invisible absolute top-full");
+    expect(catalog).toContain("bg-coal!");
+    expect(catalog).toContain("group-focus-within:visible");
+    expect(catalog).toContain("Арендовать");
+    expect(catalog).toContain("Фото уточняется");
   });
-  it("uses a subtle footer link background and color-based button hover", () => {
+  it("uses a subtle footer link background and flat color-based button hover", () => {
     const footer = read("app/components/SiteFooter.vue");
     expect(footer).toContain("[&_a:hover]:bg-flame/10");
     expect(footer).toContain("[&_a:hover]:no-underline!");
@@ -60,11 +74,19 @@ describe("shared design system", () => {
     expect(buttons).not.toContain("hover:brightness");
     expect(buttons).not.toContain("hover:shadow");
     expect(buttons).not.toContain("hover:translate");
+    expect(buttons).toContain("rounded-none");
+    expect(buttons).toContain("bg-flame text-carbon");
+    expect(buttons).toContain("hover:bg-flame2");
+    expect(buttons).not.toContain("rounded-field");
+    expect(buttons).toContain("btn-skew");
+    expect(buttons).toContain("px-[50px]");
+    expect(buttons).toContain("focus-visible:ring-inset");
+    const tokens = read("app/assets/css/tailwind.css");
+    expect(tokens).toContain("@utility btn-skew");
+    expect(tokens).toContain("clip-path: polygon(min(50px, 15%) 0, 100% 0, calc(100% - min(50px, 15%)) 100%, 0 100%);");
     const landing = read("public/landing/style.css");
     expect(landing).not.toContain(".btn:hover{transform:");
     expect(landing).not.toContain(".btn--primary:hover{box-shadow:");
-    expect(buttons).not.toContain("hover:border");
-    expect(buttons).toContain("hover:bg-flame2");
     for (const path of ["app/components/ProductArticle.vue", "app/components/CtaBlock.vue", "app/components/HomeParkCatalog.vue", "app/components/LeadDrawer.vue", "app/components/TypePhotoGallery.vue"]) {
       expect(read(path)).not.toContain("hover:border");
     }
@@ -124,19 +146,23 @@ describe("shared design system", () => {
     expect(footer).not.toContain('stars?:');
     expect(read("public/landing/style.css")).not.toContain('--stars-far-field');
   });
-  it("keeps the light mockup header with a static city, catalog dropdown and company link", () => {
+  it("keeps the dark mockup header of STR_site_2 with a static city, catalog dropdown and company link", () => {
     const header = read("app/components/SiteHeader.vue");
-    expect(header).toContain("bg-canvas");
-    expect(header).toContain("text-coal");
-    expect(header).toContain("h-[clamp(72px,11.2vw,215px)]");
+    expect(header).toContain("bg-carbon");
+    expect(header).toContain("text-white");
+    expect(header).toContain("h-[clamp(64px,7.969vw,153px)]");
+    expect(header).toContain("px-[clamp(20px,5.479vw,105.2px)]");
     expect(header).toContain("Москва");
     expect(header).toMatch(/<SiteIcon name="mockup-pin"[^>]*\/>Москва/);
+    expect(header).toContain("text-[clamp(16px,1.628vw,31.25px)]");
+    expect(header).toContain("text-[clamp(20px,2.317vw,44.49px)]");
     expect(header).toContain(':to="aboutLink"');
     expect(header).toContain('aboutHref');
     expect(header).toContain("Запросить расчет");
     expect(header).toContain('href="#zayavka"');
     expect(header).toContain('to="/stoimost"');
     expect(header).not.toContain("Все услуги");
+    expect(header).not.toContain("bg-canvas");
     expect(header).not.toContain("bg-night");
   });
   it("stacks the static homepage header above the 428px banner instead of overlapping", () => {
@@ -147,7 +173,8 @@ describe("shared design system", () => {
     expect(banner).toContain("h-[min(22.3005vw,428.17px)]");
     expect(banner).toContain("object-center");
     expect(banner).toContain("[&_h2]:tracking-normal");
-    expect(banner).toContain("lg:max-w-[min(19.375vw,372px)]");
+    expect(banner).toContain("rounded-none bg-flame");
+    expect(banner).toContain("text-[clamp(15px,1.37443vw,26.389px)]");
     expect(banner).not.toContain("pt-[96px]");
   });
   it("uses the same fixed 50/25/25 columns for every price table", () => {
@@ -189,7 +216,7 @@ describe("shared design system", () => {
     expect(inline).toContain("useId()");
     expect(inline).toContain('/id="(glyph-[^"]+)"/g');
     expect(inline).toContain('/href="#(glyph-[^"]+)"/g');
-    expect(inline).toContain("height: clamp(52px, 7.468875vw, 143.4024px)");
+    expect(inline).toContain("height: clamp(40px, 6.4vw, 122.9px)");
   });
   it("keeps the complete original vector logo and distributes the header across its full width", () => {
     const logo = read("app/assets/brand/logo-str.svg");
@@ -197,7 +224,7 @@ describe("shared design system", () => {
     expect(logo).not.toMatch(/<image\b/);
     expect(logo).toContain('fill="currentColor"');
     const header = read("app/components/SiteHeader.vue");
-    expect(header).toContain("px-[clamp(20px,2vw,40px)]");
+    expect(header).toContain("px-[clamp(20px,5.479vw,105.2px)]");
     expect(header).toContain("hidden flex-1 items-center justify-evenly gap-4 lg:flex");
     expect(header).not.toContain("xl:absolute");
     expect(header).not.toContain("xl:ml-");
@@ -206,17 +233,20 @@ describe("shared design system", () => {
     const header = read("app/components/SiteHeader.vue");
     expect(header).toContain("min-[450px]:flex xl:hidden");
     expect(header).toContain("min-[550px]:inline-flex");
-    expect(header).toMatch(/<summary[^>]*rounded-\[20px\][^>]*aria-label="Меню"[^>]*><SiteIcon name="menu"/);
+    expect(header).toMatch(/<summary[^>]*rounded-none[^>]*aria-label="Меню"[^>]*><SiteIcon name="menu"/);
     expect(header).toContain('<span class="sr-only">Меню</span>');
     expect(header).toMatch(/min-\[550px\]:hidden">Запросить расчет/);
   });
   it("keeps the corrected header details and single-line banner action", () => {
     const header = read("app/components/SiteHeader.vue");
     expect(header).toContain('name="mockup-pin"');
-    expect(header).toContain('<span class="opacity-50">Мы онлайн</span>');
+    expect(header).toContain('<span class="opacity-60">Мы онлайн</span>');
     expect(header).toContain("mt-[min(0.36vw,6.91px)]");
-    expect(header).toContain("text-[clamp(17px,1.72vw,33px)]");
-    expect(header).toMatch(/font-normal whitespace-nowrap[^\n]+Запросить расчет/);
+    expect(header).toContain("text-[clamp(16px,1.628vw,31.25px)]");
+    expect(header).toMatch(/font-medium whitespace-nowrap[^\n]+Запросить расчет/);
+    expect(header).toContain("btn-skew");
+    expect(header).toContain("rounded-none bg-flame");
+    expect(header).toContain("px-[50px]");
     expect(header).not.toMatch(/Каталог\s*<SiteIcon/);
     const banner = read("app/components/BannerGallery.vue");
     expect(banner).toContain("[&>div>button]:whitespace-nowrap");
@@ -350,7 +380,6 @@ describe("shared design system", () => {
     expect(drawer).toContain("Выбранная техника");
     expect(drawer).toContain("border-l-4 border-flame bg-[#193033]");
     expect(drawer).toContain("[&_input:not([type=checkbox])]:bg-white");
-    expect(read("app/pages/index.vue")).toContain("#dokumenty :deep(.bg-scheme)");
   });
   it("offers contextual help and the shared lead form when models are unavailable", () => {
     const grid = read("app/components/CatalogModelsGrid.vue");

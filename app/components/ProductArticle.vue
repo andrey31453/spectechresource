@@ -72,7 +72,7 @@ const productBreadcrumbs = computed(() => {
             </div>
           </dl>
           <p v-else class="mt-4! mb-0! text-2xl font-bold text-[#193033]!">Цена по запросу</p>
-          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="mt-5 min-h-12 w-full rounded-card! border-flame! bg-flame! text-[#193033]! font-bold! [font-family:var(--font-logo)] hover:bg-flame2! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193033]" with-arrow>Заказать технику</SiteButton>
+          <SiteButton href="#zayavka" :data-category-slug="product.categorySlug ?? undefined" :data-product-id="product.id" :data-category-label="productTitle" class="mt-5 min-h-12 w-full rounded-none! bg-flame! text-carbon! font-bold! [font-family:var(--font-logo)] hover:bg-flame2! focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset" with-arrow>Заказать технику</SiteButton>
         </div>
 
         <div v-if="product.specs.length" class="rounded-card bg-[#F2F3F5] p-5 text-coal sm:p-6" data-product-specs>

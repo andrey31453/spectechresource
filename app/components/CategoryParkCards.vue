@@ -16,11 +16,11 @@ const failedImages = ref<Record<string, boolean>>({});
       </a>
       <div class="flex flex-1 flex-col bg-[#E3E4E8] px-[clamp(16px,1.56vw,30px)] py-4">
         <h3 class="m-0! text-[clamp(20px,1.5625vw,30px)]! leading-tight! font-bold normal-case! tracking-normal! text-coal! [overflow-wrap:anywhere]"><a :href="card.href" class="inline-flex min-h-6 items-center text-coal! hover:underline! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black">{{ card.title }}</a></h3>
-        <div class="mt-auto flex items-center justify-between gap-3 pt-3">
-          <p :aria-label="card.priceFrom ? `от ${formatMoney(card.priceFrom)} рублей` : 'По запросу'" class="m-0! min-w-0 text-[clamp(16px,1.581vw,30.35px)]! leading-tight! text-ash!">
+        <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
+          <p :aria-label="card.priceFrom ? `от ${formatMoney(card.priceFrom)} рублей` : 'По запросу'" class="m-0! min-w-0 text-[clamp(16px,1.581vw,30.35px)]! leading-tight! text-ash! [overflow-wrap:anywhere]">
             <span aria-hidden="true" class="block [font-family:var(--font-logo)] font-black italic">{{ card.priceFrom ? `от ${formatMoney(card.priceFrom)?.replaceAll('0', 'O')} ₽` : 'По запросу' }}</span>
           </p>
-          <a href="#zayavka" :data-category-slug="card.slug" :data-category-label="card.title" :aria-label="`Заказать: ${card.title}`" class="inline-flex! min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[20px] border border-flame bg-flame px-[clamp(12px,0.86vw,16.5px)] text-[clamp(14px,1.156vw,22.19px)]! leading-none text-coal! no-underline! transition-colors hover:bg-flame2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black motion-reduce:transition-none lg:h-[clamp(44px,2.758vw,52.95px)] [font-family:var(--font-logo)] font-black italic">Заказать</a>
+          <a href="#zayavka" :data-category-slug="card.slug" :data-category-label="card.title" :aria-label="`Заказать: ${card.title}`" class="btn-skew ml-auto inline-flex! min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-none bg-flame px-[50px] text-[clamp(14px,1.156vw,22.19px)]! leading-none text-carbon! no-underline! transition-colors hover:bg-flame2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-inset motion-reduce:transition-none lg:h-[clamp(44px,2.758vw,52.95px)] [font-family:var(--font-logo)] font-black italic">Заказать</a>
         </div>
       </div>
     </article>

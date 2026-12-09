@@ -3,37 +3,19 @@ import { describe, expect, it } from "vitest";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const home = read("app/pages/index.vue");
+const editorial = read("app/components/HomeEditorialSections.vue");
 
 describe("consolidated homepage content", () => {
-  it("uses an oil tender block and padded document panels with darker cards", () => {
-    expect(home).toContain("#tendery > div:last-child {");
-    expect(home).toContain("#dokumenty :deep(.tabs__panel) {\n  padding: clamp(20px, 2.1vw, 40px);");
-    expect(home).toContain("#dokumenty :deep(.doc-card) {\n  background: #e3e4e8;");
-  });
-  it("matches light sections to the catalog without changing the dark palettes", () => {
-    expect(home).toContain("main > .on-light {");
-    expect(home).toContain("--color-sand: #f9fafc;");
-    expect(home).toContain("--color-sand2: #edeff5;");
-    expect(home).toContain("background: #e3e4e8;");
-    expect(home).toContain('main > .on-light :deep(.h2)');
-    expect(home).toContain('id="formaty" class="band on-light bg-white! bg-none!"');
-  });
-  it("removes light section decoration and dark dots except in documents", () => {
-    expect(home).toContain("main > .on-light:not(#dokumenty)::before");
-    expect(home).toContain("main > .on-light:not(#dokumenty) :deep(.deco)");
-    expect(home).toContain("main section:not(#dokumenty) :deep(.deco__dot)");
-    expect(home).toContain("main section:not(#dokumenty) :deep(.deco__ring-dot)");
-  });
-  it("scopes the oil and graphite palettes to sections, excluding the footer", () => {
-    expect(home).toContain('id="uslugi" data-palette="oil"');
-    expect(home).toContain('id="formaty" class="band on-light bg-white! bg-none!"');
-    expect(home).toContain('id="faq" class="band on-light"');
-    for (const id of ["podbor", "poryadok", "garantii"]) {
-      expect(home).toContain(`id="${id}" data-palette="graphite"`);
+  it("uses Tailwind sections without the removed legacy data and styles", () => {
+    expect(editorial).toContain("data-home-editorial");
+    expect(editorial).not.toContain("<style");
+    expect(editorial.match(/class="bg-carbon text-white"/g)).toHaveLength(6);
+    expect(editorial).toContain("font-sans");
+    expect(editorial).toContain("[font-family:var(--font-logo)]");
+    for (const removed of ["leaseTabs", "docTabs", "PHOTOS", "stepIcons", "stepsLabel", "data-palette", "#partnerstvo", "#tendery"]) {
+      expect(home).not.toContain(removed);
+      expect(editorial).not.toContain(removed);
     }
-    expect(home).toContain('id="cta" data-palette="oil"');
-    for (const color of ["#293d46", "#343832", "#ffdc00", "#607780", "#777b70", "#f4f5f2", "#f4f3ed"]) expect(home).toContain(color);
-    expect(read("app/components/SiteFooter.vue")).not.toContain("data-palette");
   });
   it("replaces individual machines with type card grids and removes the duplicate category overview", () => {
     expect(home).not.toContain("<HomeTypeSections");
@@ -137,20 +119,7 @@ describe("consolidated homepage content", () => {
     expect(read("app/components/FaqList.vue")).toContain('class="grid grid-cols-1 gap-3"');
   });
 
-  it("places the estimate before delivery and the FAQ after delivery", () => {
-    const documents = home.indexOf('<section id="dokumenty"');
-    const estimate = home.indexOf('<section id="cta"');
-    const delivery = home.indexOf('<section id="geografiya"');
-    const faq = home.indexOf('<section id="faq"');
-    expect(estimate).toBeGreaterThan(documents);
-    expect(delivery).toBeGreaterThan(estimate);
-    expect(faq).toBeGreaterThan(delivery);
-  });
-
   it("keeps the primary catalog and removes redundant sections", () => {
-    for (const id of ["podbor", "garantii", "dokumenty", "geografiya"]) {
-      expect(home.split(`id="${id}"`)).toHaveLength(2);
-    }
     for (const id of ["modeli", "ceny", "populyarnoe", "pochemu-my", "zadacha", "dopusk", "raschet", "usloviya"]) {
       expect(home).not.toContain(`id="${id}"`);
     }
@@ -161,68 +130,99 @@ describe("consolidated homepage content", () => {
   it("places the photo catalog after the banner and quick picks before directions", () => {
     expect(home).toContain('section="hero" embedded');
     expect(home).not.toContain('section="categories" embedded');
-    expect(home).toContain("homeQuickPicks(home.value?.products ?? [])");
+    expect(editorial).toContain("homeQuickPicks(props.products)");
     expect(read("app/components/HomeParkCatalog.vue")).not.toContain("priceDisclaimer");
     expect(read("app/components/SiteHeader.vue")).not.toContain("'sticky'");
     expect(read("app/components/SiteHeader.vue")).not.toContain("fixed?:");
     const banner = home.indexOf("<HomeExperimentalLanding");
     const catalog = home.indexOf("<HomeParkCatalog");
-    const directions = home.indexOf('id="uslugi"');
+    const directions = home.indexOf('<HomeEditorialSections');
     expect(catalog).toBeGreaterThan(banner);
     expect(directions).toBeGreaterThan(catalog);
-    expect(home.indexOf('id="podbor"')).toBeGreaterThan(catalog);
-    expect(home.indexOf('id="podbor"')).toBeLessThan(directions);
     const park = read("app/components/HomeParkCatalog.vue");
     expect(park.split('id="tehnika"')).toHaveLength(2);
-    expect(park).toContain("md:grid-cols-2 lg:grid-cols-3");
+    expect(park).toContain("md:grid-cols-2");
+    expect(park).toContain("lg:grid-cols-3");
     expect(park).toContain("Вся техника");
     expect(park).toContain(':data-category-slug="card.slug"');
     expect(park).toContain("Фото уточняется");
   });
 
-  it("places exactly quick picks, lease terms, directions and documents first after the catalog", () => {
-    const catalog = home.indexOf("<HomeParkCatalog");
-    const sections = [...home.matchAll(/<section id="([^"]+)"/g)];
-    const positions = sections.map(match => match.index);
-    const expected = ["podbor", "smena", "uslugi", "dokumenty", "garantii", "formaty", "poryadok", "pokazateli", "cta", "geografiya", "partnerstvo", "faq"];
-    expect(home).not.toContain('id="o-kompanii"');
-    const expectedPositions = expected.map(id => home.indexOf(`<section id="${id}"`));
-
-    expect(catalog).toBeGreaterThan(-1);
-    for (const position of expectedPositions) expect(position).toBeGreaterThan(catalog);
-    expect(positions.slice(0, 4)).toEqual(expectedPositions.slice(0, 4));
-    expect(positions).toEqual(expectedPositions);
-    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  it("places all twelve approved copy blocks between the unchanged catalog and FAQ", () => {
+    expect(home.indexOf('<HomeEditorialSections')).toBeGreaterThan(home.indexOf('<HomeParkCatalog'));
+    expect(home.indexOf('<HomeEditorialSections')).toBeLessThan(home.indexOf('<section id="faq"'));
+    const ids = [...editorial.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
+    expect(ids).toEqual(["geografiya", "podbor", "o-kompanii", "zadachi", "uslugi", "formaty", "vybor", "podgotovka", "smena", "poryadok", "dokumenty", "cta"]);
+    expect(editorial.indexOf('id="geografiya"')).toBeLessThan(editorial.indexOf('id="o-kompanii"'));
+    expect(editorial).toContain("Широкий ассортимент спецтехники для объектов в Москве и по всей Московской области");
+    const document = read("docs/homepage-copy.md");
+    expect(document).toContain("Широкий ассортимент спецтехники для объектов в Москве и по всей Московской области");
+    const approved = document.slice(document.indexOf("### Блок 03а."), document.indexOf("### Блок 15."));
+    const headings = [...approved.matchAll(/^## (.+)$/gm)].map(match => match[1]);
+    expect(headings).toHaveLength(12);
+    for (const title of headings) expect(editorial).toContain(title);
   });
 
-  it("places guarantees immediately before formats among top-level section IDs", () => {
-    const main = home.slice(home.indexOf('<main id="main">'), home.indexOf('</main>'));
-    const sectionIds: string[] = [];
-    let depth = 0;
-    for (const [tag] of main.matchAll(/<\/?section\b[^>]*>/g)) {
-      if (tag.startsWith("</")) {
-        depth--;
-      } else {
-        const id = tag.match(/\sid="([^"]+)"/)?.[1];
-        if (depth === 0 && id) sectionIds.push(id);
-        depth++;
-      }
+  it("keeps the final editorial CTA immediately before the homepage FAQ", () => {
+    expect(editorial).toMatch(/<section id="cta"[^]*?<\/section>\s*<\/div>\s*<\/template>\s*$/);
+    expect(home).toMatch(/<HomeEditorialSections\b[^>]*\/>\s*<section id="faq"/);
+  });
+
+  it("separates service cards from tasks and uses API descriptions with a neutral fallback", () => {
+    const tasks = editorial.slice(editorial.indexOf('<section id="zadachi"'), editorial.indexOf('<section id="uslugi"'));
+    const services = editorial.slice(editorial.indexOf('<section id="uslugi"'), editorial.indexOf('<section id="formaty"'));
+    expect(tasks).toContain('v-for="(task, index) in tasks"');
+    expect(tasks).not.toContain("service.href");
+    expect(tasks).not.toContain("<nav");
+    expect(editorial.match(/id="uslugi"/g)).toHaveLength(1);
+    expect(services).toContain('v-for="service in services"');
+    expect(services).toContain("service.description?.trim() ||");
+    expect(services).toContain("Перейдите на страницу услуги");
+    expect(services).toContain(':href="service.href"');
+    expect(services).toContain("{{ service.title }}");
+    expect(services).toContain("Список услуг пока не опубликован");
+    expect(read("server/api/home.get.ts")).toContain("description: service.description");
+  });
+
+  it("keeps header fallback anchors and routes lead CTAs through the shared drawer", () => {
+    const header = read("app/components/SiteHeader.vue");
+    for (const id of ["smena", "o-kompanii"]) {
+      expect(header).toContain(`/#${id}`);
+      expect(editorial).toContain(`id="${id}"`);
     }
-    const guarantees = sectionIds.indexOf("garantii");
-    expect(guarantees).toBeGreaterThan(-1);
-    expect(sectionIds[guarantees + 1]).toBe("formaty");
+    expect(editorial.match(/href="#zayavka"/g)).toHaveLength(6);
+    expect(read("app/app.vue")).toContain('["#zayavka", "#raschet", "#model-order"].includes(url.hash)');
+    expect(editorial).toContain(':href="machine.href"');
+    expect(editorial).toContain(':href="service.href"');
+    expect(editorial).toContain('v-if="machines.length"');
+    expect(editorial).toContain('v-if="services.length"');
+    expect(editorial).toContain('@error="failedImages[machine.id] = true"');
   });
 
-  it("places one tender card after document tabs, not inside their loop", () => {
-    const start = home.indexOf('<section id="dokumenty"');
-    const end = home.indexOf('<section id="o-kompanii"');
-    const documents = home.slice(start, end);
-    expect(documents.match(/id="tendery"/g)).toHaveLength(1);
-    expect(documents.indexOf('id="tendery"')).toBeGreaterThan(documents.lastIndexOf('</section>', documents.indexOf('id="tendery"')));
-    expect(documents).toContain('data-tender-cta');
-    expect(home).not.toContain('id: "tender"');
-    expect(home).not.toContain('минимальный заказ — одна смена');
-    expect(home).not.toContain('Заправка, ТО и текущий ремонт — наша зона');
+  it("separates preparation, company order steps, documents and geography", () => {
+    const document = read("docs/homepage-copy.md");
+    const steps = editorial.slice(editorial.indexOf("const orderSteps"), editorial.indexOf("</script>"));
+    expect([...steps.matchAll(/title: "([^"]+)"/g)].map(match => match[1]))
+      .toEqual(["Заявка", "Подбор техники", "Расчёт", "Подача на объект"]);
+    for (const title of ["Подготовьте въезд — сберегите время", "Условия аренды — в договоре", "Москва и Московская область — работаем здесь", "Москва", "Московская область"]) {
+      expect(editorial).toContain(title);
+      expect(document).toContain(title);
+    }
+    const documents = editorial.slice(editorial.indexOf('<section id="dokumenty"'), editorial.indexOf('</section>', editorial.indexOf('<section id="dokumenty"')));
+    expect(documents).toContain('href="/kontakty"');
+    for (const removed of ["согласовать до начала", "ЭДО", "НДС", "В день подачи", "Проверьте"]) {
+      expect(documents).not.toContain(removed);
+    }
+    const costs = editorial.slice(editorial.indexOf("const costs"), editorial.indexOf("const orderSteps"));
+    expect([...costs.matchAll(/icon: "([^"]+)"/g)].map(match => match[1]))
+      .toEqual(["excavator", "clock", "truck", "helmet"]);
+    for (const title of ["Техника и оборудование", "Срок аренды", "Доставка", "Состав работ"]) {
+      expect(costs).toContain(title);
+      expect(document).toContain(title);
+    }
+    expect(editorial).toContain('<SiteIcon :name="item.icon"');
+    expect(editorial.indexOf("data-home-cost-cta")).toBeGreaterThan(editorial.indexOf("data-home-cost-cards"));
+    expect(editorial).not.toContain("До подтверждения заказа уточните");
   });
 
   it("uses the approved warm palette through shared tokens", () => {
