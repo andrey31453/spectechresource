@@ -25,13 +25,10 @@ const tabActive = "bg-flame text-carbon! hover:bg-flame2";
 const tabIdle = "bg-[#E3E4E8] text-carbon! hover:bg-[#D0D4DC]";
 
 /** Карточка — контейнер: внутренние размеры считаются от её ширины (пропорции макета). */
-const cardShell =
-  "group relative flex min-w-0 [container-type:inline-size] transition-[scale] duration-200 hover:z-10 focus-within:z-10 [@media(hover:hover)]:hover:scale-[1.03] focus-within:scale-[1.03] motion-reduce:scale-100! motion-reduce:transition-none";
+const cardShell = "group relative flex min-w-0 [container-type:inline-size]";
 const cardFrame = "flex h-[147cqw] w-full";
 const cardLink =
   "flex w-full flex-col bg-[#E6E6E8] px-[7.24cqw] pt-[7.24cqw] pb-[7.24cqw] text-[#262626]! no-underline! transition-colors group-hover:bg-flame group-focus-within:bg-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-reduce:transition-none";
-const cardPanel =
-  "invisible absolute top-full right-0 left-0 flex h-[68px] -translate-y-2 items-center justify-center bg-coal! px-[7.24cqw] text-[20px]! font-black! italic text-[#F9FAFC]! no-underline! [font-family:var(--font-logo)] opacity-0 transition-[opacity,translate] duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset motion-reduce:translate-y-0 motion-reduce:transition-none";
 const cardTitle =
   "m-0! text-[clamp(16px,6.8cqw,22px)]! leading-[1.2]! font-bold! tracking-normal! uppercase [overflow-wrap:anywhere]";
 const cardPhoto =
@@ -59,6 +56,7 @@ const requestBandPanel =
     <div
       class="relative mx-auto w-full max-w-site px-5 [container-type:inline-size] md:px-8"
     >
+      <SectionKicker text="Наш парк" />
       <h2
         id="park-title"
         class="m-0! text-[clamp(28px,2.5vw,48px)]! leading-none! font-medium! text-black!"
@@ -93,7 +91,7 @@ const requestBandPanel =
         </button>
       </div>
       <div
-        class="grid! grid-cols-[minmax(0,280px)] justify-center gap-y-6 md:grid-cols-2 md:gap-x-[16cqw] md:gap-y-[max(80px,6.86cqw)] lg:grid-cols-3 lg:gap-x-[8cqw] xl:grid-cols-4"
+        class="grid! grid-cols-[minmax(0,280px)] justify-center gap-y-6 sm:grid-cols-2 sm:gap-x-[16cqw] sm:gap-y-[max(80px,6.86cqw)] md:grid-cols-3 md:gap-x-[10cqw] lg:grid-cols-4 lg:gap-x-[8cqw]"
         data-park-grid
       >
         <article
@@ -119,7 +117,7 @@ const requestBandPanel =
                   height="400"
                   loading="lazy"
                   decoding="async"
-                  class="block h-full max-h-full w-[135cqw] max-w-[calc(100vw-4px)] shrink-0 object-contain object-bottom"
+                  class="block h-full max-h-full w-[130cqw] max-w-[calc(100vw-4px)] shrink-0 object-contain object-bottom"
                   @error="failedImages[card.id] = true"
                 >
                 <span
@@ -145,15 +143,6 @@ const requestBandPanel =
               </p>
             </a>
           </div>
-          <a
-            href="#zayavka"
-            :data-category-slug="card.slug"
-            :data-category-label="card.title"
-            :aria-label="`Заказать: ${card.title}`"
-            :class="cardPanel"
-            data-park-order-panel
-            >Арендовать</a
-          >
         </article>
       </div>
       <p v-if="!cards.length" class="mt-8 text-ash!">

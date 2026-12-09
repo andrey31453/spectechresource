@@ -16,18 +16,35 @@ const advantages = [
   <article id="page-o-kompanii" class="bg-[#f9fafc] font-sans text-carbon">
     <section aria-labelledby="about-title">
       <div :class="shell">
+        <SectionKicker text="Спецтехресурс" />
         <h1 id="about-title" :class="heading">О компании</h1>
         <p class="mb-0! mt-8! max-w-4xl border-l-4 border-flame pl-5 text-[clamp(26px,3.2vw,48px)]! font-medium! leading-tight! text-carbon!">Ваша репутация — наш приоритет!</p>
-        <div class="mt-10 grid! gap-6 lg:grid-cols-2 lg:gap-12">
+        <div class="mt-10 grid! items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          <div class="space-y-6">
           <p :class="copy">ООО «СПЕЦТЕХРЕСУРС» — профессиональная компания, специализирующаяся на аренде строительной спецтехники и комплексном техническом обеспечении строительных объектов.</p>
           <p :class="copy">Мы предлагаем эффективные решения для реализации проектов различного масштаба и сложности, помогая заказчикам оптимизировать расходы, минимизировать простои и соблюдать сроки выполнения работ.</p>
+          </div>
+          <div class="relative min-w-0 pb-3 pr-3 md:pb-5 md:pr-5">
+            <div aria-hidden="true" class="absolute bottom-0 right-0 h-3/4 w-3/4 bg-flame" />
+            <img
+              src="/landing/images/tech/park.webp"
+              alt="Строительная спецтехника"
+              width="960"
+              height="720"
+              decoding="async"
+              class="relative block aspect-[4/3] w-full rounded-card object-cover"
+            >
+          </div>
         </div>
-        <p :class="[copy, 'mt-8!']">Собственный парк компании включает колёсные и гусеничные экскаваторы, экскаваторы с удлинённой стрелой и грейферное оборудование. Вся техника регулярно проходит плановое техническое обслуживание и обязательную проверку перед отправкой на объект.</p>
+        <div class="mt-10 border-l-4 border-flame bg-white p-6 md:p-8">
+          <p :class="[copy, 'max-w-[90ch]!']">Собственный парк компании включает колёсные и гусеничные экскаваторы, экскаваторы с удлинённой стрелой и грейферное оборудование. Вся техника регулярно проходит плановое техническое обслуживание и обязательную проверку перед отправкой на объект.</p>
+        </div>
       </div>
     </section>
 
     <section class="bg-carbon text-white" aria-labelledby="about-advantages-title">
       <div :class="shell">
+        <SectionKicker text="Преимущества" tone="dark" />
         <h2 id="about-advantages-title" :class="heading">Наши преимущества:</h2>
         <ul class="m-0! mt-10! grid! list-none! gap-x-10 gap-y-6 p-0! md:grid-cols-2">
           <li v-for="advantage in advantages" :key="advantage" class="flex items-start gap-4 border-t border-rail pt-5 text-lg! leading-relaxed!">
@@ -41,6 +58,7 @@ const advantages = [
 
     <section aria-labelledby="about-base-title">
       <div :class="shell">
+        <SectionKicker text="Ремонтная база" />
         <h2 id="about-base-title" :class="heading">Собственная ремонтно-техническая база</h2>
         <div class="mt-10 grid! gap-6 lg:grid-cols-2 lg:gap-12">
           <p :class="copy">Компания располагает собственной ремонтно-технической базой, оснащённой необходимым оборудованием, инструментами и запасными частями.</p>

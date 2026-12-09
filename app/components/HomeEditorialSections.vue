@@ -46,6 +46,7 @@ const orderSteps = [
   <div data-home-editorial class="bg-[#f9fafc] font-sans text-carbon [&_section]:scroll-mt-24">
     <section id="geografiya" class="bg-carbon text-white" aria-labelledby="home-address-title">
       <div :class="shell">
+        <SectionKicker text="География" tone="dark" />
         <h2 id="home-address-title" :class="heading">Москва и Московская область — работаем здесь</h2>
         <p :class="[copy, 'mt-6!']">Широкий ассортимент спецтехники для объектов в Москве и по всей Московской области.</p>
         <div class="mt-8 grid! gap-8 md:grid-cols-2">
@@ -63,10 +64,8 @@ const orderSteps = [
 
     <section id="podbor" aria-labelledby="home-machines-title">
       <div :class="shell">
-        <div class="mb-6 flex items-center gap-4">
-          <svg data-home-heading-mark aria-hidden="true" viewBox="0 0 272 11.645" class="h-[clamp(6px,0.6065vw,11.645px)] w-[clamp(48px,4.6vw,88px)] shrink-0 fill-flame"><path d="M0 11.645 10.962 0H272L261.038 11.645Z" /></svg>
-          <h2 id="home-machines-title" :class="heading">Выбирайте по мощности и цене</h2>
-        </div>
+        <SectionKicker text="Подбор техники" />
+        <h2 id="home-machines-title" :class="heading">Выбирайте по мощности и цене</h2>
         <p :class="[copy, 'mt-6!']">Модели, рабочие характеристики и ставки — рядом. Сравните технику под глубину выемки, объём погрузки и условия вашего объекта.</p>
         <div v-if="machines.length" class="mt-10 grid! gap-5 md:grid-cols-2 lg:grid-cols-3">
           <article v-for="machine in machines" :key="machine.id" class="flex min-w-0 flex-col bg-[#edeff5] p-6">
@@ -92,7 +91,7 @@ const orderSteps = [
 
     <section id="o-kompanii" class="bg-carbon text-white" aria-labelledby="home-result-title">
       <div :class="shell">
-        <p class="mb-6! text-sm! font-bold uppercase tracking-widest text-flame!">СПЕЦТЕХРЕСУРС · аренда под объект</p>
+        <SectionKicker text="О компании" tone="dark" />
         <h2 id="home-result-title" :class="heading">Нужный результат. Подходящая техника</h2>
         <div class="mt-10 grid! gap-8 lg:grid-cols-2">
           <p :class="copy">Котлован нужной глубины, спланированный участок, погруженный материал. Подбираем технику под конкретную работу, чтобы нехватка вылета или неподходящие габариты не стали причиной повторного заказа.</p>
@@ -107,6 +106,7 @@ const orderSteps = [
 
     <section id="zadachi" aria-labelledby="home-tasks-title">
       <div :class="shell">
+        <SectionKicker text="Направления работ" />
         <h2 id="home-tasks-title" :class="heading">Ваша задача — точка старта</h2>
         <p :class="[copy, 'mt-6!']">Марку знать необязательно. Для начала подбора важнее работа, которую должна выполнить машина.</p>
         <div class="mt-10 grid! gap-x-10 gap-y-8 md:grid-cols-2">
@@ -122,6 +122,7 @@ const orderSteps = [
 
     <section id="uslugi" aria-labelledby="home-services-title" class="bg-white">
       <div :class="shell">
+        <SectionKicker text="Услуги" />
         <h2 id="home-services-title" :class="heading">Услуги под задачи стройки</h2>
         <p :class="[copy, 'mt-6!']">Нужна конкретная работа? В карточках услуг — описание направления и переход к подробностям заказа.</p>
         <div v-if="services.length" class="mt-10 grid! gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -140,6 +141,7 @@ const orderSteps = [
 
     <section id="formaty" class="bg-carbon text-white" aria-labelledby="home-rental-title">
       <div :class="shell">
+        <SectionKicker text="Форматы аренды" tone="dark" />
         <h2 id="home-rental-title" :class="heading">Арендуйте для работы, не покупайте ради этапа</h2>
         <div class="mt-8 grid! gap-8 md:grid-cols-2">
           <p :class="copy">Для разовой выемки грунта или сезонной нагрузки необязательно покупать машину. Аренда даёт возможность направить бюджет на текущую работу, а не на приобретение и содержание техники.</p>
@@ -150,6 +152,7 @@ const orderSteps = [
 
     <section id="vybor" aria-labelledby="home-choice-title">
       <div :class="shell">
+        <SectionKicker text="Критерии выбора" />
         <h2 id="home-choice-title" :class="heading">Подбор без лишнего перебора</h2>
         <div class="mt-10 grid! gap-5 md:grid-cols-2">
           <article v-for="question in questions" :key="question.title" class="bg-[#edeff5] p-6 md:p-8">
@@ -164,6 +167,7 @@ const orderSteps = [
     <section id="podgotovka" class="bg-carbon text-white" aria-labelledby="home-preparation-title">
       <div :class="[shell, 'grid! gap-10 lg:grid-cols-2']">
         <div>
+          <SectionKicker text="Подготовка" tone="dark" />
           <h2 id="home-preparation-title" :class="heading">Подготовьте въезд — сберегите время</h2>
           <p :class="[copy, 'mt-6!']">Узкие ворота, закрытый въезд или сети в рабочей зоне могут задержать начало работ. Эти ограничения важно учесть до подачи техники.</p>
         </div>
@@ -177,6 +181,7 @@ const orderSteps = [
 
     <section id="smena" aria-labelledby="home-cost-title">
       <div :class="shell">
+        <SectionKicker text="Стоимость" />
         <h2 id="home-cost-title" :class="heading">Стоимость аренды под ваш объект</h2>
         <p :class="[copy, 'mt-6!']">В расчёте учитываем не только ставку. Вот основные параметры бюджета заказа.</p>
         <div data-home-cost-cards class="mt-10 grid! gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -198,7 +203,7 @@ const orderSteps = [
 
     <section id="poryadok" class="bg-carbon text-white" aria-labelledby="home-order-title">
       <div :class="shell">
-        <p class="m-0! mb-8! text-[clamp(16px,1.912vw,36.715px)]! font-bold! uppercase text-flame!">Порядок работы</p>
+        <SectionKicker text="Порядок работы" tone="dark" />
         <div class="grid! gap-8 lg:grid-cols-2 lg:items-center">
           <h2 id="home-order-title" :class="[heading, 'uppercase! font-bold! max-w-[14ch]']">Четыре шага до подачи техники</h2>
           <p :class="copy">От заявки и подбора машины — к расчёту и подаче техники на объект. Каждый этап согласуем с учётом вашей задачи и условий площадки.</p>
@@ -220,6 +225,7 @@ const orderSteps = [
 
     <section id="dokumenty" aria-labelledby="home-documents-title">
       <div :class="shell">
+        <SectionKicker text="Документы" />
         <h2 id="home-documents-title" :class="heading">Условия аренды — в договоре</h2>
         <div class="mt-8 grid! gap-8 md:grid-cols-2">
           <p :class="copy">Предмет аренды, оплата и обязанности сторон фиксируются в договоре. Период и объём выполненных работ — в документах по заказу.</p>
@@ -231,7 +237,10 @@ const orderSteps = [
 
     <section id="cta" class="bg-carbon text-white" aria-labelledby="home-period-title">
       <div :class="[shell, 'grid! gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end']">
-        <h2 id="home-period-title" :class="heading">Считайте весь заказ, не одну смену</h2>
+        <div>
+          <SectionKicker text="Расчёт заказа" tone="dark" />
+          <h2 id="home-period-title" :class="heading">Считайте весь заказ, не одну смену</h2>
+        </div>
         <div class="space-y-6">
           <p :class="copy">Для нескольких смен важна общая сумма. Рассчитаем период аренды, доставку и состав работ — получите основу для планирования бюджета объекта.</p>
           <a href="#zayavka" :class="button">Запросить расчёт</a>

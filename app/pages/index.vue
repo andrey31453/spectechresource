@@ -81,8 +81,8 @@ onBeforeUnmount(() => {
 
       <section id="faq" class="band on-light">
         <div class="shell">
-          <span class="kicker">Вопросы и ответы</span>
-          <h2 id="faq-title" class="h2 mt-4">Частые вопросы об аренде</h2>
+          <SectionKicker text="Вопросы" />
+          <h2 id="faq-title" class="h2">Частые вопросы об аренде</h2>
           <p class="lead mt-4 max-w-4xl">
             Собрали то, что чаще всего спрашивают до подписания договора: про
             смену, топливо, доставку, документы и замену техники.

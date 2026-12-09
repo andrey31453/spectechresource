@@ -141,8 +141,9 @@ describe("consolidated homepage content", () => {
     expect(directions).toBeGreaterThan(catalog);
     const park = read("app/components/HomeParkCatalog.vue");
     expect(park.split('id="tehnika"')).toHaveLength(2);
-    expect(park).toContain("md:grid-cols-2");
-    expect(park).toContain("lg:grid-cols-3");
+    expect(park).toContain("sm:grid-cols-2");
+    expect(park).toContain("md:grid-cols-3");
+    expect(park).toContain("lg:grid-cols-4");
     expect(park).toContain("Вся техника");
     expect(park).toContain(':data-category-slug="card.slug"');
     expect(park).toContain("Фото уточняется");
@@ -208,9 +209,11 @@ describe("consolidated homepage content", () => {
     expect(editorial).toMatch(/<h3[^]*?<a :href="service.href"/);
   });
 
-  it("uses the original mockup arrow and slanted markers in the order flow", () => {
-    expect(editorial).toContain("data-home-heading-mark");
-    expect(editorial).toContain("11.645px");
+  it("uses the shared section kicker and mockup slanted markers in the order flow", () => {
+    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(12);
+    expect(editorial).toContain('<SectionKicker text="Подбор техники"');
+    expect(editorial).toContain('<SectionKicker text="Порядок работы" tone="dark"');
+    expect(read("app/components/SectionKicker.vue")).toContain("11.645px");
     expect(editorial).toContain("data-home-order-arrow");
     expect(editorial).toContain('viewBox="0 0 1710 72.25"');
     expect(editorial).toContain('stroke-width="1.5"');
