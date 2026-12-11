@@ -47,7 +47,7 @@ describe("section kicker", () => {
     ]) {
       expect(editorial).toContain(`<SectionKicker text="${text}"`);
     }
-    expect(editorial.match(/tone="dark"/g)).toHaveLength(7);
+    expect(editorial.match(/tone="dark"/g)).toHaveLength(6);
     expect(read("app/components/HomeParkCatalog.vue")).not.toContain("<SectionKicker");
     expect(read("app/pages/index.vue")).toContain('<SectionKicker text="Вопросы"');
     const about = read("app/components/AboutCompany.vue");

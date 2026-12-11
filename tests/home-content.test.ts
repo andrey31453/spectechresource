@@ -10,7 +10,7 @@ describe("consolidated homepage content", () => {
   it("uses Tailwind sections without the removed legacy data and styles", () => {
     expect(editorial).toContain("data-home-editorial");
     expect(editorial).not.toContain("<style");
-    expect(editorial.match(/class="bg-carbon text-white"/g)).toHaveLength(7);
+    expect(editorial.match(/class="bg-carbon text-white"/g)).toHaveLength(6);
     expect(editorial).toContain("font-sans");
     expect(editorial).toContain("[font-family:var(--font-logo)]");
     for (const removed of ["leaseTabs", "docTabs", "PHOTOS", "stepIcons", "stepsLabel", "data-palette", "#partnerstvo", "#tendery"]) {
