@@ -197,7 +197,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section id="podbor" aria-labelledby="home-machines-title">
+    <section id="podbor" class="bg-white" aria-labelledby="home-machines-title">
       <div :class="shell">
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
           <div class="min-w-0">
