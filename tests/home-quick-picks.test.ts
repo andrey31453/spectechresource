@@ -20,4 +20,13 @@ describe("homeQuickPicks", () => {
     expect(homeQuickPicks([product("zero", "a", "0"), product("invalid", "b", "bad"), hourly])).toEqual([hourly]);
     expect(homeQuickPicks([])).toEqual([]);
   });
+  it("skips verbose descriptions and takes the next machine of the category", () => {
+    const long = { ...product("long", "samosval"), brand: "Volvo", model: "fm 6 4", shortDesc: "Аренда самосвала Volvo fm 6 4 в Москве и МО. ".repeat(6) };
+    const short = { ...product("short", "samosval"), brand: "Камаз", model: "65115", shortDesc: "Короткое описание техники" };
+    expect(homeQuickPicks([long, short]).map(p => p.model)).toEqual(["65115"]);
+  });
+  it("drops categories whose machines all have long descriptions", () => {
+    const long = (id: string, slug: string) => ({ ...product(id, slug), shortDesc: "Длинное описание ".repeat(20) });
+    expect(homeQuickPicks([long("a", "cat-a"), long("b", "cat-b")])).toEqual([]);
+  });
 });

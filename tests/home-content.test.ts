@@ -10,7 +10,7 @@ describe("consolidated homepage content", () => {
   it("uses Tailwind sections without the removed legacy data and styles", () => {
     expect(editorial).toContain("data-home-editorial");
     expect(editorial).not.toContain("<style");
-    expect(editorial.match(/class="bg-carbon text-white"/g)).toHaveLength(6);
+    expect(editorial.match(/class="bg-carbon text-white"/g)).toHaveLength(7);
     expect(editorial).toContain("font-sans");
     expect(editorial).toContain("[font-family:var(--font-logo)]");
     for (const removed of ["leaseTabs", "docTabs", "PHOTOS", "stepIcons", "stepsLabel", "data-palette", "#partnerstvo", "#tendery"]) {
@@ -186,13 +186,75 @@ describe("consolidated homepage content", () => {
     expect(read("server/api/home.get.ts")).toContain("description: service.description");
   });
 
+  it("styles the tasks directions as a dark block with mockup slanted step markers", () => {
+    const tasks = editorial.slice(editorial.indexOf('<section id="zadachi"'), editorial.indexOf('<section id="uslugi"'));
+    expect(tasks).toContain('class="bg-carbon text-white"');
+    expect(tasks).toContain('<SectionKicker text="Направления работ" tone="dark"');
+    expect(tasks).toContain('<h2 id="home-tasks-title" :class="[heading, \'uppercase! font-bold!\']">');
+    expect(tasks).toContain('v-for="(task, index) in tasks"');
+    expect(tasks).toContain("data-home-step-mark");
+    expect(tasks).toContain('viewBox="0 0 176.878 7.572"');
+    expect(tasks).toContain("fill-flame");
+    expect(tasks).toContain("'uppercase! min-h-14'");
+    expect(tasks).toContain("data-home-order-flow");
+    expect(tasks).toContain("data-home-order-arrow");
+    expect(tasks).toContain('viewBox="0 0 1710 72.25"');
+    expect(tasks).toContain("lg:grid-cols-4");
+    expect(tasks).not.toContain("border-t-4 border-flame pt-5");
+    expect(tasks).toContain('href="#zayavka"');
+  });
+
+  it("turns the quick picks into a scrollable one-row carousel with cover photos, dots and arrow controls", () => {
+    const podbor = editorial.slice(editorial.indexOf('<section id="podbor"'), editorial.indexOf('<section id="o-kompanii"'));
+    expect(podbor).toContain("data-home-quick-picks");
+    expect(podbor).toContain('ref="machineRail"');
+    expect(podbor).toContain("overflow-x-auto");
+    expect(podbor).toContain("[scroll-snap-type:x_mandatory]");
+    expect(podbor).toContain("snap-start");
+    expect(podbor).toContain("xl:w-[calc((100%_-_3.75rem)/4)]");
+    expect(podbor).toContain("object-cover");
+    expect(podbor).not.toContain("object-contain");
+    expect(podbor).not.toContain("md:grid-cols-2");
+    expect(podbor).toContain("v-for=\"number in machinePositions\"");
+    expect(editorial).toContain("machines.value.length - machineVisible.value + 1");
+    expect(podbor).toContain("data-home-quick-picks-prev");
+    expect(podbor).toContain("data-home-quick-picks-next");
+    expect(podbor).toContain('viewBox="0 0 32 20"');
+    expect(podbor).toContain("Предыдущая карточка");
+    expect(podbor).toContain("Следующая карточка");
+    expect(podbor).toContain("machineIndex === number - 1");
+    expect(podbor).toContain(':aria-label="formatPriceFrom(machineAmount(machine), machineUnit(machine))"');
+    expect(editorial).toContain("от ${money} ₽");
+    expect(podbor).toContain("after:absolute after:inset-0");
+    expect(podbor).not.toContain("Узнать условия аренды");
+    expect(podbor).not.toContain("machine.shortDesc");
+    expect(podbor).toContain("machine.specs.slice(0, 3)");
+    expect(podbor).toContain("items-end justify-between");
+    expect(podbor.indexOf('href="/catalog"')).toBeGreaterThan(-1);
+    expect(podbor.indexOf('href="/catalog"')).toBeLessThan(podbor.indexOf("data-home-quick-picks"));
+    expect(podbor).toContain('class="relative flex w-[85%]');
+    expect(podbor).toContain("text-ash");
+    expect(podbor).toContain("hover:text-flame");
+    expect(podbor).not.toContain("opacity-0");
+    expect(podbor).not.toContain("pointer-events-none");
+    const prev = podbor.indexOf("data-home-quick-picks-prev");
+    const dots = podbor.indexOf('role="group" aria-label="Выбор позиции"');
+    const next = podbor.indexOf("data-home-quick-picks-next");
+    expect(prev).toBeGreaterThan(-1);
+    expect(prev).toBeLessThan(dots);
+    expect(dots).toBeLessThan(next);
+    expect(editorial).toContain("setInterval(() => machineGo(1), 5000)");
+    expect(editorial).toContain('replaceAll("0", "O")');
+    expect(editorial).toContain("prefers-reduced-motion: reduce");
+  });
+
   it("keeps header fallback anchors and routes lead CTAs through the shared drawer", () => {
     const header = read("app/components/SiteHeader.vue");
     for (const id of ["smena", "o-kompanii"]) {
       expect(header).toContain(`/#${id}`);
       expect(editorial).toContain(`id="${id}"`);
     }
-    expect(editorial.match(/href="#zayavka"/g)).toHaveLength(6);
+    expect(editorial.match(/href="#zayavka"/g)).toHaveLength(5);
     expect(read("app/app.vue")).toContain('["#zayavka", "#raschet", "#model-order"].includes(url.hash)');
     expect(editorial).toContain(':href="machine.href"');
     expect(editorial).toContain(':href="service.href"');
@@ -201,12 +263,30 @@ describe("consolidated homepage content", () => {
     expect(editorial).toContain('@error="failedImages[machine.id] = true"');
   });
 
-  it("reveals service actions for hover and keyboard while preserving touch navigation", () => {
-    expect(editorial).toContain("data-home-service-card");
+  it("styles service cards as mockup gray blocks with a slanted yellow bar and hover chevrons", () => {
+    const services = editorial.slice(editorial.indexOf('<section id="uslugi"'), editorial.indexOf('<section id="formaty"'));
+    expect(services).toContain("data-home-service-card");
+    expect(services).toContain("bg-[#E6E6E8]");
+    expect(services).toContain("hover:bg-flame");
+    expect(services).toContain("focus-within:bg-flame");
+    expect(services).toContain("data-home-step-mark");
+    expect(services).toContain("viewBox=\"0 0 176.878 7.572\"");
+    expect(services).toContain("serviceTitle");
+    expect(editorial).toContain('serviceTitle = "m-0! text-xl! leading-snug! font-bold! tracking-normal! uppercase! text-inherit!"');
+    expect(services).toContain("after:absolute after:inset-0");
+    expect(services).not.toContain('name="excavator"');
+    expect(services).toContain("h-0.5 w-[96%] bg-flame");
+    expect(services).not.toContain("border-t-4 border-flame bg-[#edeff5]");
+  });
+
+  it("reveals the service chevron affordance for hover and keyboard while preserving touch navigation", () => {
     expect(editorial).toContain("data-home-service-panel");
     expect(editorial).toContain("[@media(hover:hover)]:invisible");
     expect(editorial).toContain("group-hover:visible");
     expect(editorial).toContain("group-focus-within:visible");
+    expect(editorial).toContain('<SiteIcon name="chevrons"');
+    expect(editorial).toContain("text-ash");
+    expect(read("app/components/SiteIcon.vue")).toContain("name === 'chevrons'");
     expect(editorial).toMatch(/<h3[^]*?<a :href="service.href"/);
   });
 
@@ -221,6 +301,7 @@ describe("consolidated homepage content", () => {
     expect(editorial).toContain('viewBox="0 0 176.878 7.572"');
     expect(editorial).toContain("data-home-step-mark");
     expect(editorial).not.toContain("border-t border-white/30 pt-5");
+    expect(editorial).not.toContain("Начать подбор");
   });
 
   it("separates preparation, company order steps, documents and geography", () => {
@@ -232,6 +313,16 @@ describe("consolidated homepage content", () => {
       expect(editorialText).toContain(title);
       expect(document).toContain(title);
     }
+    const geography = editorial.slice(editorial.indexOf('<section id="geografiya"'), editorial.indexOf('<section id="podbor"'));
+    expect(geography.match(/cardTitleFlame/g)).toHaveLength(2);
+    expect(geography.match(/geoCard/g)).toHaveLength(2);
+    expect(geography.match(/geoBar/g)).toHaveLength(2);
+    expect(geography).toContain('<h3 :class="cardTitleFlame">Москва</h3>');
+    expect(geography).toContain('<h3 :class="cardTitleFlame">Московская область</h3>');
+    expect(geography).not.toContain('viewBox="0 0 48 48"');
+    expect(geography).not.toContain("border-white/20");
+    expect(editorial).toContain('border-t border-flame bg-coal');
+    expect(editorial).toContain("ml-[7%] block h-1.5 w-[22%]");
     const documents = editorial.slice(editorial.indexOf('<section id="dokumenty"'), editorial.indexOf('</section>', editorial.indexOf('<section id="dokumenty"')));
     expect(documents).toContain('href="/kontakty"');
     for (const removed of ["согласовать до начала", "ЭДО", "НДС", "В день подачи", "Проверьте"]) {

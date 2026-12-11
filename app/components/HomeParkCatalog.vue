@@ -30,7 +30,7 @@ const cardFrame = "flex h-[147cqw] w-full";
 const cardLink =
   "flex w-full flex-col bg-[#E6E6E8] px-[7.24cqw] pt-[7.24cqw] pb-[7.24cqw] text-[#262626]! no-underline! transition-colors group-hover:bg-flame group-focus-within:bg-flame focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-reduce:transition-none";
 const cardTitle =
-  "m-0! text-[clamp(16px,6.8cqw,22px)]! leading-[1.2]! font-bold! tracking-normal! uppercase [overflow-wrap:anywhere]";
+  "m-0! text-[clamp(16px,6.8cqw,22px)]! leading-[1.2]! font-bold! tracking-normal! uppercase [hyphens:auto] [-webkit-hyphens:auto] [overflow-wrap:anywhere]";
 const cardPhoto =
   "mt-[3.9cqw] flex min-h-0 min-w-0 flex-1 items-end justify-center";
 const cardPrice =
