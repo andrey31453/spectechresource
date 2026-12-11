@@ -244,7 +244,7 @@ describe("consolidated homepage content", () => {
     expect(prev).toBeLessThan(dots);
     expect(dots).toBeLessThan(next);
     expect(editorial).toContain("setInterval(() => machineGo(1), 5000)");
-    expect(editorial).toContain('replaceAll("0", "O")');
+    expect(editorial).not.toContain('replaceAll("0", "O")');
     expect(editorial).toContain("prefers-reduced-motion: reduce");
   });
 

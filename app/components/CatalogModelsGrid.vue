@@ -37,7 +37,7 @@ function priceLabel(product: ProductListCardDto) {
   const full = product.pricePerShift ? "смену" : "час";
 
   return {
-    label: `от ${formatMoney(value)?.replaceAll("0", "O")} ₽/${short}`,
+    label: `от ${formatMoney(value)} ₽/${short}`,
     aria: `от ${formatMoney(value)} рублей за ${full}`,
   };
 }

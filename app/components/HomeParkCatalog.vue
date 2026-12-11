@@ -133,11 +133,8 @@ const requestBandPanel =
                 "
                 :class="cardPrice"
               >
-                <!-- The mockup uses O outlines instead of the font's dotted zero. -->
                 <span aria-hidden="true">{{
-                  card.priceFrom
-                    ? `от ${formatMoney(card.priceFrom)?.replaceAll("0", "O")} ₽`
-                    : "По запросу"
+                  card.priceFrom ? `от ${formatMoney(card.priceFrom)} ₽` : "По запросу"
                 }}</span>
               </p>
             </a>

@@ -64,11 +64,11 @@ const productBreadcrumbs = computed(() => {
           <dl v-if="product.pricePerShift || product.pricePerHour" class="m-0 mt-4 grid gap-4" :class="product.pricePerShift && product.pricePerHour ? 'grid-cols-2 max-[359px]:grid-cols-1' : 'grid-cols-1'" data-product-prices>
             <div v-if="product.pricePerShift" class="min-w-0">
               <dt class="text-xs leading-snug text-ash">Смена 8 часов</dt>
-              <dd :aria-label="`от ${formatMoney(product.pricePerShift)} рублей`" class="m-0 mt-1 whitespace-nowrap text-[clamp(17px,1.6vw,23px)] leading-tight font-bold tabular-nums text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerShift)?.replaceAll('0', 'O') }} ₽</span></dd>
+              <dd :aria-label="`от ${formatMoney(product.pricePerShift)} рублей`" class="m-0 mt-1 whitespace-nowrap text-[clamp(17px,1.6vw,23px)] leading-tight font-bold tabular-nums text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerShift) }} ₽</span></dd>
             </div>
             <div v-if="product.pricePerHour" class="min-w-0">
               <dt class="text-xs leading-snug text-ash">Один час</dt>
-              <dd :aria-label="`от ${formatMoney(product.pricePerHour)} рублей`" class="m-0 mt-1 whitespace-nowrap text-[clamp(17px,1.6vw,23px)] leading-tight font-bold tabular-nums text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerHour)?.replaceAll('0', 'O') }} ₽</span></dd>
+              <dd :aria-label="`от ${formatMoney(product.pricePerHour)} рублей`" class="m-0 mt-1 whitespace-nowrap text-[clamp(17px,1.6vw,23px)] leading-tight font-bold tabular-nums text-[#193033] [font-family:var(--font-logo)]"><span aria-hidden="true"><span class="text-sm font-medium text-ash">от </span>{{ formatMoney(product.pricePerHour) }} ₽</span></dd>
             </div>
           </dl>
           <p v-else class="mt-4! mb-0! text-2xl font-bold text-[#193033]!">Цена по запросу</p>

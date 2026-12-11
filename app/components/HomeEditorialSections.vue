@@ -241,7 +241,7 @@ onBeforeUnmount(() => {
                   </div>
                 </dl>
                 <p class="mt-auto! pt-5 text-xl! font-black italic [font-family:var(--font-logo)]" :aria-label="formatPriceFrom(machineAmount(machine), machineUnit(machine))">
-                  <span aria-hidden="true">{{ machinePrice(machine).replaceAll("0", "O") }}</span>
+                  <span aria-hidden="true">{{ machinePrice(machine) }}</span>
                 </p>
               </li>
             </ul>

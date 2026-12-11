@@ -16,6 +16,12 @@ describe("shared design system", () => {
     }
     expect(read("app/components/LeadForm.vue")).toMatch(/<SiteButton[^]*?@click="resetForm"/);
   });
+  it("renders the display font's clean zero instead of the dotted glyph", () => {
+    const css = read("app/assets/css/tailwind.css");
+    expect(css).toContain(".font-logo,");
+    expect(css).toContain('[class*="--font-logo"]');
+    expect(css).toContain('font-feature-settings: "zero" 1');
+  });
   it("keeps the flat catalog composition of the new mockup with yellow hover", () => {
     const catalog = read("app/components/HomeParkCatalog.vue");
     expect(catalog).toContain("max-w-site");
@@ -53,7 +59,7 @@ describe("shared design system", () => {
     expect(catalog).not.toContain("object-cover");
     expect(catalog).not.toContain("Полный парк:");
     expect(catalog).not.toContain("PRICE_UNIT_LABEL");
-    expect(catalog).toMatch(/replaceAll\(["']0["'],\s*["']O["']\)/);
+    expect(catalog).not.toMatch(/replaceAll\(["']0["'],\s*["']O["']\)/);
     expect(catalog).toMatch(/:aria-label="\s*card\.priceFrom\s*\?/);
     expect(catalog).toContain(':data-category-slug="card.slug"');
     expect(catalog).toContain('role="group"');
@@ -352,7 +358,8 @@ describe("shared design system", () => {
   it("shows one home-catalog price per product card and handles missing prices", () => {
     const grid = read("app/components/CatalogModelsGrid.vue");
     expect(grid).toContain("const value = product.pricePerShift ?? product.pricePerHour");
-    expect(grid).toContain('formatMoney(value)?.replaceAll("0", "O")');
+    expect(grid).toContain("formatMoney(value)");
+    expect(grid).not.toContain('replaceAll("0", "O")');
     expect(grid).toContain("₽/${short}");
     expect(grid).toContain('label: "По запросу"');
     expect(grid).toContain('aria: "Цена по запросу"');

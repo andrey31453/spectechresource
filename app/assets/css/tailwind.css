@@ -30,6 +30,14 @@ html body a:any-link:hover {
   font-display: swap;
 }
 
+/* Дисплейный шрифт TT Lakes рисует ноль с точкой внутри. Фича `zero` отдаёт чистый
+ * ноль без точки (глиф `zero.alt`) — включаем её везде, где применён `--font-logo`
+ * (цены, кнопки, крупные цифры), а не через правку числа в разметке. */
+.font-logo,
+[class*="--font-logo"] {
+  font-feature-settings: "zero" 1;
+}
+
 @theme {
   /* Единая система главной, внутренних страниц и админки. */
   --font-sans: "Golos Text VF", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
