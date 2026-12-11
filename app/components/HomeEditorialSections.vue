@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
     </section>
 
     <section id="o-kompanii" class="bg-white" aria-labelledby="home-result-title">
-      <div :class="shell">
+      <div :class="[shell, 'pt-6! md:pt-8!']">
         <SectionKicker text="О компании" />
         <h2 id="home-result-title" :class="heading">Нужный результат. Подходящая техника</h2>
         <div class="mt-10 grid! gap-8 lg:grid-cols-2">
