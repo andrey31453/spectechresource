@@ -264,9 +264,9 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section id="o-kompanii" class="bg-carbon text-white" aria-labelledby="home-result-title">
+    <section id="o-kompanii" class="bg-white" aria-labelledby="home-result-title">
       <div :class="shell">
-        <SectionKicker text="О компании" tone="dark" />
+        <SectionKicker text="О компании" />
         <h2 id="home-result-title" :class="heading">Нужный результат. Подходящая техника</h2>
         <div class="mt-10 grid! gap-8 lg:grid-cols-2">
           <p :class="copy">Котлован нужной глубины, спланированный участок, погруженный материал. Подбираем технику под конкретную работу, чтобы нехватка вылета или неподходящие габариты не стали причиной повторного заказа.</p>
