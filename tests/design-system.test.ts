@@ -52,7 +52,7 @@ describe("shared design system", () => {
     expect(catalog).toContain("h-[147cqw]");
     expect(catalog).toContain("max-h-full");
     expect(catalog).toContain("gap-x-[8cqw]");
-    expect(catalog).toContain("gap-y-[max(80px,6.86cqw)]");
+    expect(catalog).toContain("gap-y-[clamp(14px,1.8vw,34px)]");
     expect(catalog).toContain("text-[clamp(16px,6.8cqw,22px)]");
     expect(catalog).toContain("text-[clamp(16px,6.6cqw,22px)]");
     expect(catalog).toContain("uppercase");

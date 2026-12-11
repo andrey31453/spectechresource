@@ -90,7 +90,7 @@ const requestBandPanel =
         </button>
       </div>
       <div
-        class="grid! grid-cols-[minmax(0,280px)] justify-center gap-y-6 sm:grid-cols-2 sm:gap-x-[16cqw] sm:gap-y-[max(80px,6.86cqw)] md:grid-cols-3 md:gap-x-[10cqw] lg:grid-cols-4 lg:gap-x-[8cqw]"
+        class="grid! grid-cols-[minmax(0,280px)] justify-center gap-y-4 sm:grid-cols-2 sm:gap-x-[16cqw] sm:gap-y-[clamp(14px,1.8vw,34px)] md:grid-cols-3 md:gap-x-[10cqw] lg:grid-cols-4 lg:gap-x-[8cqw]"
         data-park-grid
       >
         <article
