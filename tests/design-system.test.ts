@@ -377,6 +377,9 @@ describe("shared design system", () => {
     const cards = read("app/components/CategoryParkCards.vue");
     expect(cards).toContain("bg-[#EDEFF5]");
     expect(cards).toContain("bg-[#E3E4E8]");
+    expect(cards).toContain("shadow-[0_4px_14px_rgba(0,0,0,0.06)]");
+    expect(cards).toContain("transition-shadow");
+    expect(cards).toContain("hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)]");
   });
   it("styles product detail pages like the home catalog with accessible undotted prices", () => {
     const page = read("app/components/ProductArticle.vue");

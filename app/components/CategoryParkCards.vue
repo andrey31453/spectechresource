@@ -9,7 +9,7 @@ const failedImages = ref<Record<string, boolean>>({});
 
 <template>
   <div class="grid min-w-0 grid-cols-1 gap-x-[clamp(16px,1.477vw,28.36px)] gap-y-[clamp(16px,1.19vw,22.85px)] md:grid-cols-2 lg:grid-cols-3" data-category-cards>
-    <article v-for="card in categories" :key="card.id" class="flex min-w-0 flex-col overflow-hidden rounded-lg bg-white" data-park-card>
+    <article v-for="card in categories" :key="card.id" class="flex min-w-0 flex-col overflow-hidden rounded-lg bg-white shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-shadow duration-[250ms] ease-[ease] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] motion-reduce:transition-none" data-park-card>
       <a :href="card.href" :aria-label="card.title" class="block! aspect-[549/305] overflow-hidden bg-[#EDEFF5] p-[clamp(12px,1.04vw,20px)] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-black">
         <img v-if="card.image && !failedImages[card.id]" :src="card.image" :alt="card.title" width="640" height="400" loading="lazy" decoding="async" class="h-full! w-full! object-contain" @error="failedImages[card.id] = true">
         <span v-else class="flex h-full items-center justify-center text-sm text-ash">Фото уточняется</span>
