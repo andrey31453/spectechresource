@@ -1,0 +1,45 @@
+name: Add production home banner
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type SYNC HOME BANNER
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'SYNC HOME BANNER'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+      - name: Back up and add home banner with contact phone
+        env:
+          SSHPASS: ${{ secrets.SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ssh-keyscan -t ed25519 -T 10 129.101.113.247 > "$RUNNER_TEMP/known_hosts"
+          ssh-keygen -lf "$RUNNER_TEMP/known_hosts" | grep -F 'SHA256:hJAv4KrOs02WdM9uNhrFwD5TFAdOBwvbBlEZH8VyECs'
+          opts=(-o PreferredAuthentications=password -o PubkeyAuthentication=no -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o ConnectTimeout=20)
+          remote=root@129.101.113.247
+          sshpass -e ssh "${opts[@]}" "$remote" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          cd /opt/spectech/current
+          set -a
+          source /opt/spectech/shared/app.env
+          set +a
+          stamp=$(date +%s)
+          runuser -u postgres -- pg_dump -Fc spectech > "/opt/spectech/backups/home-banner-$stamp.dump"
+          CONFIRM_BANNER='SYNC HOME BANNER' npx tsx deploy/sync-home-banner.ts "/opt/spectech/backups/home-banner-$stamp.json"
+          REMOTE
+      - name: Check live site
+        run: |
+          curl --fail --retry 3 https://specteh.online/ -o /dev/null
+          curl --fail "https://specteh.online/api/banners?scope=home" -o /dev/null
+          echo '### Home banner synced: https://specteh.online' >> "$GITHUB_STEP_SUMMARY"

@@ -14,6 +14,14 @@ const mergeWorkflow = readFileSync(
   new URL("../.github/workflows/production-flat-urls.yml", import.meta.url),
   "utf8",
 );
+const bannerScript = readFileSync(
+  new URL("../deploy/sync-home-banner.ts", import.meta.url),
+  "utf8",
+);
+const bannerWorkflow = readFileSync(
+  new URL("../.github/workflows/production-home-banner.yml", import.meta.url),
+  "utf8",
+);
 
 describe("production about content sync", () => {
   it("requires the explicit confirmation and writes only about content", () => {
@@ -48,5 +56,22 @@ describe("production duplicate product merge", () => {
     expect(mergeWorkflow).toContain("CONFIRM_PRODUCTS='MERGE DUPLICATE PRODUCTS'");
     expect(mergeWorkflow).toContain("group: production-deploy");
     expect(mergeWorkflow).toContain("cancel-in-progress: false");
+  });
+});
+
+describe("production home banner sync", () => {
+  it("requires the explicit confirmation, a backup path and touches only banners and settings phone", () => {
+    expect(bannerScript).toContain('CONFIRM_BANNER !== "SYNC HOME BANNER"');
+    expect(bannerScript).toContain('backupPath?.startsWith("/opt/spectech/backups/")');
+    expect(bannerScript).toContain("tx.banner.create");
+    expect(bannerScript).toContain("tx.siteSettings.update");
+    expect(bannerScript).not.toMatch(/prisma\.(product|category|lead|adminUser|page)\.(create|update|delete|upsert)/);
+  });
+
+  it("backs up the database and stays serial with deploy", () => {
+    expect(bannerWorkflow).toContain("pg_dump -Fc spectech");
+    expect(bannerWorkflow).toContain("CONFIRM_BANNER='SYNC HOME BANNER'");
+    expect(bannerWorkflow).toContain("group: production-deploy");
+    expect(bannerWorkflow).toContain("cancel-in-progress: false");
   });
 });
