@@ -30,12 +30,10 @@ describe("section kicker", () => {
   });
 
   it("stands above every home and about section heading", () => {
-    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(12);
+    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(10);
     for (const text of [
       "География",
       "Подбор техники",
-      "О компании",
-      "Направления работ",
       "Услуги",
       "Форматы аренды",
       "Критерии выбора",
@@ -47,11 +45,18 @@ describe("section kicker", () => {
     ]) {
       expect(editorial).toContain(`<SectionKicker text="${text}"`);
     }
-    expect(editorial.match(/tone="dark"/g)).toHaveLength(6);
+    expect(editorial.match(/tone="dark"/g)).toHaveLength(5);
     expect(read("app/components/HomeParkCatalog.vue")).not.toContain("<SectionKicker");
     expect(read("app/pages/index.vue")).toContain('<SectionKicker text="Вопросы"');
     const about = read("app/components/AboutCompany.vue");
     expect(about.match(/<SectionKicker\b/g)).toHaveLength(3);
     expect(about).toContain('<SectionKicker text="Преимущества" tone="dark"');
+  });
+
+  it("paints only the geography kicker with the flame→orange text gradient", () => {
+    expect(kicker).toContain("bg-linear-to-r from-flame to-[#ff9500] bg-clip-text text-transparent");
+    expect(kicker).toContain("gradient && tone === 'dark' ? gradientText : ''");
+    expect(editorial).toContain('<SectionKicker text="География" tone="dark" gradient');
+    expect(editorial.match(/\bgradient\b/g)).toHaveLength(1);
   });
 });

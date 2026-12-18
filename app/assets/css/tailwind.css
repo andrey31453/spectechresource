@@ -137,6 +137,66 @@ html body a:any-link:hover {
   clip-path: polygon(min(50px, 15%) 0, 100% 0, calc(100% - min(50px, 15%)) 100%, 0 100%);
 }
 
+/* Бегущий блик по тексту для мелких статусных надписей (бейдж «Мы онлайн»
+ * в шапке). Механика снята с референса `.logo-b`: заливка градиентом обрезается
+ * по буквам через `background-clip: text`, блик едет анимацией `shine`.
+ * Цвета — фирменный жёлтый вместо красного референса. При
+ * `prefers-reduced-motion` движение выключается, градиент замирает по центру. */
+@keyframes shine {
+  0% {
+    background-position: 100% 0;
+  }
+
+  60%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@utility shine-gold {
+  display: inline-block;
+  background-image: linear-gradient(
+    105deg,
+    #b89400 0 38%,
+    var(--color-flame) 44%,
+    #fffbdc 50%,
+    var(--color-flame) 56%,
+    #b89400 62% 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shine 3.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
+
+/* Зелёная точка «Мы онлайн» мягко пульсирует свечением, подтверждая статус. */
+@keyframes online-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(10 226 84 / 55%);
+  }
+
+  70% {
+    box-shadow: 0 0 0 6px rgb(10 226 84 / 0%);
+  }
+}
+
+@utility online-dot {
+  animation: online-pulse 2s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Компактный скроллбар в графитовом тоне с фирменным жёлтым бегунком. */
 @layer base {
   * {

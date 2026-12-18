@@ -10,17 +10,12 @@ const shell = "mx-auto w-full max-w-site px-6 py-14 md:px-12 md:py-20 lg:px-[72p
 const heading = "m-0! max-w-5xl text-[clamp(28px,3.8vw,64px)]! leading-[1.08]! font-medium! tracking-normal! normal-case! text-inherit! [overflow-wrap:anywhere]";
 const copy = "m-0! max-w-[68ch] text-base! leading-[1.7]! text-inherit!";
 const button = "btn-skew inline-flex! min-h-11! max-w-full items-center justify-center gap-3 rounded-none bg-flame px-[50px] py-3 text-center text-[clamp(13px,0.95vw,16px)]! leading-snug! font-black! italic text-carbon! no-underline! [font-family:var(--font-logo)] transition-none! hover:bg-flame2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none!";
+const documentLink = "inline-flex! min-h-11! items-center gap-2 border-b-2 border-flame text-base! font-bold! text-inherit! no-underline! [font-family:var(--font-logo)] hover:border-flame2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-carbon";
 const cardTitle = "m-0! text-xl! leading-snug! font-bold! tracking-normal! normal-case! text-inherit!";
 const serviceTitle = "m-0! text-xl! leading-snug! font-bold! tracking-normal! uppercase! text-inherit!";
 const cardTitleFlame = "m-0! text-xl! leading-snug! font-bold! tracking-normal! normal-case! text-flame!";
 const geoCard = "border-t border-flame bg-coal px-6 pb-6 pt-5";
 const geoBar = "mb-[3px] ml-[7%] block h-1.5 w-[22%] bg-flame [clip-path:polygon(6px_0,100%_0,calc(100%_-_6px)_100%,0_100%)]";
-const tasks = [
-  { title: "Подготовить участок", text: "Планировка территории под следующий этап строительства. При подборе важны грунт, площадь и требуемые отметки." },
-  { title: "Разработать котлован или траншею", text: "Выемка грунта на заданную глубину. Размеры выемки и место для складирования определяют требования к машине." },
-  { title: "Переместить или погрузить материал", text: "Погрузка и перемещение по площадке. Оборудование подбирается по материалу, объёму и точке подачи." },
-  { title: "Достать до сложной зоны", text: "Работа за препятствием или при перепаде высот требует подходящего вылета, глубины и габаритов техники." },
-];
 const questions = [
   { title: "Объём ковша", text: "Подбираем под объём выемки и погрузки: от него зависит число рабочих циклов." },
   { title: "Навесное оборудование", text: "Выбираем под операцию и материал: разработка грунта и захват крупных элементов требуют разных решений." },
@@ -175,7 +170,7 @@ onBeforeUnmount(() => {
   <div data-home-editorial class="bg-[#f9fafc] font-sans text-carbon [&_section]:scroll-mt-24">
     <section id="geografiya" class="bg-carbon text-white" aria-labelledby="home-address-title">
       <div :class="shell">
-        <SectionKicker text="География" tone="dark" />
+        <SectionKicker text="География" tone="dark" gradient />
         <h2 id="home-address-title" :class="heading">Москва и Московская область — работаем здесь</h2>
         <p :class="[copy, 'mt-6!']">Широкий ассортимент спецтехники для объектов в Москве и по всей Московской области.</p>
         <div class="mt-8 grid! gap-8 md:grid-cols-2">
@@ -261,41 +256,6 @@ onBeforeUnmount(() => {
           </nav>
         </div>
         <p v-else :class="[copy, 'mt-8!']">Карточки техники пока не опубликованы. Подбор можно начать с заявки.</p>
-      </div>
-    </section>
-
-    <section id="o-kompanii" class="bg-white" aria-labelledby="home-result-title">
-      <div :class="[shell, 'pt-6! md:pt-8!']">
-        <SectionKicker text="О компании" />
-        <h2 id="home-result-title" :class="heading">Нужный результат. Подходящая техника</h2>
-        <div class="mt-10 grid! gap-8 lg:grid-cols-2">
-          <p :class="copy">Котлован нужной глубины, спланированный участок, погруженный материал. Подбираем технику под конкретную работу, чтобы нехватка вылета или неподходящие габариты не стали причиной повторного заказа.</p>
-          <div class="space-y-6">
-            <p :class="copy">«СПЕЦТЕХРЕСУРС» — аренда спецтехники с экипажем. Учитываем объём, грунт, подъезд и место для манёвра.</p>
-            <p :class="copy">Разберём задачу и подберём рабочие параметры машины — без перебора моделей наугад.</p>
-            <a href="#zayavka" :class="[button, 'mt-8']">Обсудить мой объект</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="zadachi" class="bg-carbon text-white" aria-labelledby="home-tasks-title">
-      <div :class="shell">
-        <SectionKicker text="Направления работ" tone="dark" />
-        <h2 id="home-tasks-title" :class="[heading, 'uppercase! font-bold!']">Ваша задача — точка старта</h2>
-        <p :class="[copy, 'mt-6!']">Марку знать необязательно. Для начала подбора важнее работа, которую должна выполнить машина.</p>
-        <div class="relative mt-10 lg:pr-12" data-home-order-flow>
-          <svg data-home-order-arrow aria-hidden="true" viewBox="0 0 1710 72.25" preserveAspectRatio="none" class="pointer-events-none absolute top-[84px] left-0 hidden h-[72.25px] w-full fill-none stroke-flame lg:block" stroke-width="1.5"><path d="M0 36.125H1708.55M1674.125 0 1710 36.125 1674.125 72.25" /></svg>
-          <ol class="m-0! grid! list-none gap-x-8 gap-y-10 p-0! md:grid-cols-2 lg:grid-cols-4">
-            <li v-for="(task, index) in tasks" :key="task.title" class="relative min-w-0">
-              <span class="mb-2 block text-xl font-medium text-flame" aria-hidden="true">0{{ index + 1 }}</span>
-              <h3 :class="[cardTitle, 'uppercase! min-h-14']">{{ task.title }}</h3>
-              <svg data-home-step-mark aria-hidden="true" viewBox="0 0 176.878 7.572" class="my-5 block h-[7.572px] w-[min(100%,176.878px)] fill-flame"><path d="M0 7.572 7.128 0H176.878L169.749 7.572Z" /></svg>
-              <p :class="[copy, 'mt-4!']">{{ task.text }}</p>
-            </li>
-          </ol>
-        </div>
-        <a href="#zayavka" :class="[button, 'mt-8']">Описать задачу</a>
       </div>
     </section>
 
@@ -408,11 +368,15 @@ onBeforeUnmount(() => {
       <div :class="shell">
         <SectionKicker text="Документы" />
         <h2 id="home-documents-title" :class="heading">Условия аренды — в договоре</h2>
-        <div class="mt-8 grid! gap-8 md:grid-cols-2">
+        <div class="mt-6 grid! gap-6 md:grid-cols-2">
           <p :class="copy">Предмет аренды, оплата и обязанности сторон фиксируются в договоре, а фактический объём работ — в закрывающих документах.</p>
           <p :class="copy">Нужны реквизиты для оформления? Данные компании и способы связи собраны в разделе «Контакты».</p>
         </div>
-        <a href="/kontakty" :class="[button, 'mt-6']">Контакты и реквизиты</a>
+        <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <a href="/kontakty" :class="button">Контакты и реквизиты</a>
+          <a href="/documents/dogovor-arendy-tehniki-s-ekipazhem.docx" :class="documentLink">Скачать договор аренды</a>
+          <a href="/documents/kartochka-kompanii.docx" :class="documentLink">Карточка компании</a>
+        </div>
       </div>
     </section>
 

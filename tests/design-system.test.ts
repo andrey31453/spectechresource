@@ -278,7 +278,7 @@ describe("shared design system", () => {
   it("keeps the corrected header details and single-line banner action", () => {
     const header = read("app/components/SiteHeader.vue");
     expect(header).toContain('name="mockup-pin"');
-    expect(header).toContain('<span class="opacity-60">Мы онлайн</span>');
+    expect(header).toContain('<span class="shine-gold">Мы онлайн</span>');
     expect(header).toContain("mt-[min(0.36vw,6.91px)]");
     expect(header).toContain("text-[clamp(16px,1.628vw,31.25px)]");
     const actions = header.match(/<a href="#zayavka"[^>]+>/g);

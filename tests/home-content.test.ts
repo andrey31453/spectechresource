@@ -10,7 +10,7 @@ describe("consolidated homepage content", () => {
   it("uses Tailwind sections without the removed legacy data and styles", () => {
     expect(editorial).toContain("data-home-editorial");
     expect(editorial).not.toContain("<style");
-    expect(editorial.match(/class="bg-carbon text-white"/g)).toHaveLength(6);
+    expect(editorial.match(/class="bg-carbon text-white"/g)).toHaveLength(5);
     expect(editorial).toContain("font-sans");
     expect(editorial).toContain("[font-family:var(--font-logo)]");
     for (const removed of ["leaseTabs", "docTabs", "PHOTOS", "stepIcons", "stepsLabel", "data-palette", "#partnerstvo", "#tendery"]) {
@@ -154,14 +154,14 @@ describe("consolidated homepage content", () => {
     expect(home.indexOf('<HomeEditorialSections')).toBeGreaterThan(home.indexOf('<HomeParkCatalog'));
     expect(home.indexOf('<HomeEditorialSections')).toBeLessThan(home.indexOf('<section id="faq"'));
     const ids = [...editorial.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
-    expect(ids).toEqual(["geografiya", "podbor", "o-kompanii", "zadachi", "uslugi", "formaty", "vybor", "podgotovka", "smena", "poryadok", "dokumenty", "cta"]);
-    expect(editorial.indexOf('id="geografiya"')).toBeLessThan(editorial.indexOf('id="o-kompanii"'));
+    expect(ids).toEqual(["geografiya", "podbor", "uslugi", "formaty", "vybor", "podgotovka", "smena", "poryadok", "dokumenty", "cta"]);
+    expect(editorial.indexOf('id="geografiya"')).toBeLessThan(editorial.indexOf('id="podbor"'));
     expect(editorial).toContain("Широкий ассортимент спецтехники для объектов в Москве и по всей Московской области");
     const document = read("docs/homepage-copy.md");
     expect(document).toContain("Широкий ассортимент спецтехники для объектов в Москве и по всей Московской области");
     const approved = document.slice(document.indexOf("### Блок 03а."), document.indexOf("### Блок 15."));
     const headings = [...approved.matchAll(/^## (.+)$/gm)].map(match => match[1]);
-    expect(headings).toHaveLength(12);
+    expect(headings).toHaveLength(10);
     for (const title of headings) expect(editorialText).toContain(title);
   });
 
@@ -170,12 +170,8 @@ describe("consolidated homepage content", () => {
     expect(home).toMatch(/<HomeEditorialSections\b[^>]*\/>\s*<section id="faq"/);
   });
 
-  it("separates service cards from tasks and uses API descriptions with a neutral fallback", () => {
-    const tasks = editorial.slice(editorial.indexOf('<section id="zadachi"'), editorial.indexOf('<section id="uslugi"'));
+  it("uses API descriptions with a neutral fallback in the service cards", () => {
     const services = editorial.slice(editorial.indexOf('<section id="uslugi"'), editorial.indexOf('<section id="formaty"'));
-    expect(tasks).toContain('v-for="(task, index) in tasks"');
-    expect(tasks).not.toContain("service.href");
-    expect(tasks).not.toContain("<nav");
     expect(editorial.match(/id="uslugi"/g)).toHaveLength(1);
     expect(services).toContain('v-for="service in services"');
     expect(services).toContain("service.description?.trim() ||");
@@ -186,26 +182,8 @@ describe("consolidated homepage content", () => {
     expect(read("server/api/home.get.ts")).toContain("description: service.description");
   });
 
-  it("styles the tasks directions as a dark block with mockup slanted step markers", () => {
-    const tasks = editorial.slice(editorial.indexOf('<section id="zadachi"'), editorial.indexOf('<section id="uslugi"'));
-    expect(tasks).toContain('class="bg-carbon text-white"');
-    expect(tasks).toContain('<SectionKicker text="Направления работ" tone="dark"');
-    expect(tasks).toContain('<h2 id="home-tasks-title" :class="[heading, \'uppercase! font-bold!\']">');
-    expect(tasks).toContain('v-for="(task, index) in tasks"');
-    expect(tasks).toContain("data-home-step-mark");
-    expect(tasks).toContain('viewBox="0 0 176.878 7.572"');
-    expect(tasks).toContain("fill-flame");
-    expect(tasks).toContain("'uppercase! min-h-14'");
-    expect(tasks).toContain("data-home-order-flow");
-    expect(tasks).toContain("data-home-order-arrow");
-    expect(tasks).toContain('viewBox="0 0 1710 72.25"');
-    expect(tasks).toContain("lg:grid-cols-4");
-    expect(tasks).not.toContain("border-t-4 border-flame pt-5");
-    expect(tasks).toContain('href="#zayavka"');
-  });
-
   it("turns the quick picks into a scrollable one-row carousel with cover photos, dots and arrow controls", () => {
-    const podbor = editorial.slice(editorial.indexOf('<section id="podbor"'), editorial.indexOf('<section id="o-kompanii"'));
+    const podbor = editorial.slice(editorial.indexOf('<section id="podbor"'), editorial.indexOf('<section id="uslugi"'));
     expect(podbor).toContain("data-home-quick-picks");
     expect(podbor).toContain('ref="machineRail"');
     expect(podbor).toContain("overflow-x-auto");
@@ -250,11 +228,11 @@ describe("consolidated homepage content", () => {
 
   it("keeps header fallback anchors and routes lead CTAs through the shared drawer", () => {
     const header = read("app/components/SiteHeader.vue");
-    for (const id of ["smena", "o-kompanii"]) {
-      expect(header).toContain(`/#${id}`);
-      expect(editorial).toContain(`id="${id}"`);
-    }
-    expect(editorial.match(/href="#zayavka"/g)).toHaveLength(5);
+    expect(header).toContain("/#smena");
+    expect(editorial).toContain('id="smena"');
+    expect(header).toContain('props.aboutHref || "/o-kompanii"');
+    expect(read("app/components/SiteFooter.vue")).toContain('content.value?.about?.href ?? "/o-kompanii"');
+    expect(editorial.match(/href="#zayavka"/g)).toHaveLength(3);
     expect(read("app/app.vue")).toContain('["#zayavka", "#raschet", "#model-order"].includes(url.hash)');
     expect(editorial).toContain(':href="machine.href"');
     expect(editorial).toContain(':href="service.href"');
@@ -291,7 +269,7 @@ describe("consolidated homepage content", () => {
   });
 
   it("uses the shared section kicker and mockup slanted markers in the order flow", () => {
-    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(12);
+    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(10);
     expect(editorial).toContain('<SectionKicker text="Подбор техники"');
     expect(editorial).toContain('<SectionKicker text="Порядок работы" tone="dark"');
     expect(read("app/components/SectionKicker.vue")).toContain("11.645px");

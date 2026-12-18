@@ -11,10 +11,17 @@
  *
  * Полоса рисуется только на светлых секциях и псевдоэлементом: это декорация,
  * в обход дерева элементов она не считается горизонтальным переполнением.
+ *
+ * `gradient` — опциональный акцент только для тёмных секций: текст заливается
+ * градиентом `--color-flame → #ff9500` (`bg-clip-text`), вместо сплошного
+ * жёлтого. Включается точечно; в остальных секциях поведение прежнее.
  */
-withDefaults(defineProps<{ text: string; tone?: "light" | "dark" }>(), {
+withDefaults(defineProps<{ text: string; tone?: "light" | "dark"; gradient?: boolean }>(), {
   tone: "light",
+  gradient: false,
 });
+
+const gradientText = "bg-linear-to-r from-flame to-[#ff9500] bg-clip-text text-transparent";
 
 const line =
   "before:pointer-events-none before:absolute before:top-1/2 before:-left-[100vw] before:right-[calc(100%_+_14px)] before:h-[1em] before:-translate-y-1/2 before:bg-flame before:content-[''] before:[clip-path:polygon(0_100%,0.94em_0,100%_0,calc(100%_-_0.94em)_100%)] before:[font-size:clamp(6px,0.6065vw,11.645px)] max-md:before:right-[calc(100%_+_10px)]";
@@ -30,6 +37,6 @@ const line =
       tone === 'light' ? line : '',
     ]"
   >
-    {{ text }}
+    <span :class="gradient && tone === 'dark' ? gradientText : ''">{{ text }}</span>
   </p>
 </template>

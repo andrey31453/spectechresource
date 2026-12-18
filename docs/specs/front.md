@@ -1,5 +1,22 @@
 # Спека: фронтенд сайта (этап 5)
 
+## Шапка, бейдж «Мы онлайн»: обновление 18.12.2026
+
+По запросу пользователя и референсу https://snegovoz24.ru/ (селектор `.logo-b`)
+статус под телефоном в шапке оживлён. Текст «Мы онлайн» получил утилиту `shine-gold`
+в `app/assets/css/tailwind.css`: градиент `#b89400 → var(--color-flame) → #fffbdc → …`
+обрезается по буквам через `background-clip: text`, блик едет `@keyframes shine`
+(3,2 с ease-in-out infinite) — механика скопирована с `.logo-b`, цвета взяты фирменные
+(жёлтые), а не красные референса. Тёмные концы градиента `#b89400` дают контраст ≥ AA
+на тёмной шапке `#262626`. Зелёная точка `#0AE254` пульсирует свечением через `online-dot`
+(`@keyframes online-pulse`). Обе анимации отключаются при `prefers-reduced-motion`
+(текст замирает на среднем положении градиента). Прежняя приглушённость текста
+`opacity-60` убрана — прозрачность теперь в самом градиенте. Файлы: `app/components/SiteHeader.vue`
+(строки 98–101), `app/assets/css/tailwind.css`. Проверено: `lint` 0 ошибок, 482 теста,
+`build` и `typecheck` успешны; собранный CSS содержит `.shine-gold`/`.online-dot` и медиа-
+переопределения `prefers-reduced-motion`. Визуальная оценка по скриншотам не проводилась
+(модель без входа изображений, §0); CDP-аудит не запускался.
+
 ## Контейнер и каталог: обновление 09.12.2026
 
 По согласованию общий контейнер публичного сайта расширен с 1240 до 1440 px:
@@ -808,6 +825,7 @@ npm run lint && npm run test && npm run typecheck && npm run build
 
 | 11.12.2026 | Шрифт: ноль в дисплейном шрифте `TT Lakes Neue Expanded Black Italic` больше не с точкой — замечание заказчика «в ноликах опять точки» (телефон `+7 (495) 000-00-00`). У глифа `zero` этого шрифта нарисована точка внутри (3 контура: кольцо + точка); фича OpenType `zero` подменяет его чистым `zero.alt` (2 контура, без точки). В `app/assets/css/tailwind.css` добавлено правило `.font-logo,[class*="--font-logo"]{font-feature-settings:"zero" 1}` — оно задаётся самому элементу с `--font-logo` (не наследуется от `body`), поэтому перебивает `font-feature-settings:normal` из легаси `/landing/style.css` на `body.landing-page`; `Golos Text` фичи `zero` не имеет и не затрагивается. Убраны прежние воркэраунды `replaceAll("0","O")` (отдавали букву «O» вместо нуля) в `CategoryParkCards.vue`, `ProductArticle.vue` (×2), `HomeParkCatalog.vue` (вместе с комментарием про O-обводки), `CatalogModelsGrid.vue`, `HomeEditorialSections.vue` — цены снова с настоящими нолями. Проверки: headless Chrome + CDP-обмер глифа «0» (счёт тёмных пикселей через `sharp`) — с фичей 106 970, без неё 110 404, разница 3434 px = удалённая точка; на всех типах страниц (`/`, `/kontakty`, `/catalog`, `/stoimost`, `/o-kompanii`, 6 лендингов категорий) у всех элементов `--font-logo` с цифрами `font-feature-settings: "zero"`, элементов без фичи — 0; телефон в шапке (`Golos Text`) — `normal`, ложных срабатываний нет; `lint` ✅, `typecheck` ✅, `build` ✅ 10.0 с; в собранном CSS присутствует `.font-logo,[class*=--font-logo]{font-feature-settings:"zero" 1}`. | Safari/iOS не проверялись; глиф `zero.alt` примерно на 2 % уже заменителя «O», поэтому цены стали чуть компактнее; фича `zero` опирается на таблицу `GSUB` в файле шрифта — при замене `public/fonts/tt-lakes-neue-exp-black-it.ttf` проверять заново |
 
+| 18.12.2026 | Главная, `#geografiya`: по просьбе заказчика мини-заголовок «География» залит градиентом `--color-flame → #ff9500` — только здесь («здесь и только здесь»). В `app/components/SectionKicker.vue` добавлен опциональный проп `gradient: boolean` (по умолчанию `false`); при `gradient && tone="dark"` текст обёрнут в `<span>` с `bg-linear-to-r from-flame to-[#ff9500] bg-clip-text text-transparent`, в остальных кикерах поведение прежнее (сплошной `text-flame!`); сам `<p>` и его тон/кегль не менялись, поэтому градиент перекрывает наследуемый цвет. Точечное включение — только у `<SectionKicker text="География" tone="dark" gradient>` в `HomeEditorialSections.vue`. `tests/section-kicker.test.ts` (+1 тест): класс градиента есть в компоненте, атрибут `gradient` встречается в `HomeEditorialSections.vue` ровно один раз. Проверки: `npm run test` 483 ✅, `lint` ✅, `typecheck` ✅, `build` ✅ 12.1 с; в собранном `entry.*.css` присутствуют `.bg-linear-to-r`, `.from-flame` (`#ffdc00`), `.to-\[\#ff9500\]`, `.bg-clip-text`, `.text-transparent`; SSR `/` отдаёт градиентный класс ровно один раз, у прочих кикеров `<span class="">`; `audit:visual --scope=#geografiya` на 375/768/1280 — переполнения по горизонтали нет, контраст AA, цели ≥ 24 px, 0 ошибок консоли. | направление градиента — слева направо (жёлтый → оранжевый); заливка градиентом идёт по тексту кикера, а не по фону секции (фон остаётся `bg-carbon`) |
 | 11.12.2026 | Карточки категорий (`CategoryParkCards.vue`, блок подкатегорий на `/arenda-{slug}-v-{city}`): добавлена тень карточки по требованию заказчика — в самом изображении только лёгкая естественная контактная тень, объём карточке даёт CSS. Базовая `box-shadow: 0 4px 14px rgba(0,0,0,.06)`, при наведении `0 8px 24px rgba(0,0,0,.12)`, `transition: box-shadow 0.25s ease` (`shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-shadow duration-[250ms] ease-[ease] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] motion-reduce:transition-none`) — утилитами Tailwind, новых глобальных классов нет, `overflow-hidden` не мешает. Проверки: `npm run test` 483 ✅ (в `tests/design-system.test.ts` добавлены проверки тени и hover), `lint` ✅, `typecheck` ✅, `build` ✅ 10.3 с; CDP 1280 (`/arenda-kommunalnaya-v-moskve`, 13 карточек `[data-park-card]`) — до наведения `rgba(0,0,0,0.06) 0 4px 14px`, `transition-property: box-shadow`, `0.25s`, `ease`; после `Input.dispatchMouseEvent` `rgba(0,0,0,0.12) 0 8px 24px`; соседняя карточка не меняется, горизонтального скролла нет; `audit:visual --scope=[data-category-children]` на 375/768/1280 — переполнения нет, 6 фото без битых, контраст AA, цели ≥ 24 px, 0 ошибок консоли. | — |
 
 ### Увеличение отступов звёздного футера

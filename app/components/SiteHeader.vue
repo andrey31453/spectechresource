@@ -61,7 +61,7 @@ onBeforeUnmount(() => {
 const isActive = (path: string) => path === "/catalog"
   ? route.path === "/catalog" || route.path.startsWith("/catalog/")
   : route.path === path || (path !== "/" && route.path.startsWith(`${path}/`));
-const aboutLink = computed(() => props.aboutHref || "/#o-kompanii");
+const aboutLink = computed(() => props.aboutHref || "/o-kompanii");
 const aboutActive = computed(() => (props.aboutHref ? isActive(props.aboutHref) : false));
 /** Категории и товары живут в корне под /arenda-…, а не под /catalog. */
 const catalogActive = computed(() =>
@@ -96,8 +96,8 @@ const catalogActive = computed(() =>
         <div class="relative hidden xl:block">
           <a :href="telHref(site.phone)" class="block text-[clamp(20px,2.317vw,44.49px)] leading-none font-bold whitespace-nowrap text-white hover:text-flame hover:no-underline focus-visible:outline-flame">{{ displayPhone }}</a>
           <span class="absolute left-0 top-full mt-[min(0.36vw,6.91px)] flex items-center gap-1.5 text-[clamp(12px,1.171vw,22.49px)] leading-none font-medium text-white">
-            <span class="size-[clamp(9px,0.729vw,14px)] shrink-0 rounded-full bg-[#0AE254]" aria-hidden="true" />
-            <span class="opacity-60">Мы онлайн</span>
+            <span class="online-dot size-[clamp(9px,0.729vw,14px)] shrink-0 rounded-full bg-[#0AE254]" aria-hidden="true" />
+            <span class="shine-gold">Мы онлайн</span>
           </span>
         </div>
         <a :href="telHref(site.phone)" class="hidden min-h-11 items-center text-[clamp(15px,1.6vw,20px)] leading-none font-bold whitespace-nowrap text-white hover:text-flame hover:no-underline focus-visible:outline-flame min-[450px]:flex xl:hidden">{{ displayPhone }}</a>

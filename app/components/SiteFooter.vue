@@ -5,7 +5,7 @@ const props = defineProps<{ site: SiteDto }>();
 const { data: content } = await useFetch<NavDto>("/api/nav", { key: "site-nav" });
 const categories = computed(() => content.value?.categories ?? []);
 const services = computed(() => content.value?.services ?? []);
-const aboutHref = computed(() => content.value?.about?.href ?? "/#o-kompanii");
+const aboutHref = computed(() => content.value?.about?.href ?? "/o-kompanii");
 const categoryOptions = computed(() =>
   categories.value.flatMap(category => [
     { slug: category.slug, title: category.title },
@@ -78,6 +78,8 @@ const requisites = computed(() =>
               <NuxtLink to="/catalog" :class="link">Каталог</NuxtLink>
               <NuxtLink to="/stoimost" :class="link">Стоимость</NuxtLink>
               <NuxtLink to="/kontakty" :class="link">Контакты</NuxtLink>
+              <a href="/documents/dogovor-arendy-tehniki-s-ekipazhem.docx" :class="link">Договор аренды техники</a>
+              <a href="/documents/kartochka-kompanii.docx" :class="link">Реквизиты (карточка компании)</a>
               <NuxtLink to="/politika-obrabotki-personalnyh-dannyh" :class="link">Политика ПДн</NuxtLink>
               <a href="/photo-credits.html" :class="link">Источники фотографий</a>
             </nav>
