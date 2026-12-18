@@ -157,11 +157,11 @@ html body a:any-link:hover {
   display: inline-block;
   background-image: linear-gradient(
     105deg,
-    #b89400 0 38%,
+    #c7a200 0 38%,
     var(--color-flame) 44%,
-    #fffbdc 50%,
+    #ffffff 50%,
     var(--color-flame) 56%,
-    #b89400 62% 100%
+    #c7a200 62% 100%
   );
   background-size: 250% 100%;
   background-position: 100% 0;
@@ -169,7 +169,7 @@ html body a:any-link:hover {
   -webkit-background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: shine 3.2s ease-in-out infinite;
+  animation: shine 2.6s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

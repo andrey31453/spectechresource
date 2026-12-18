@@ -157,7 +157,7 @@ async function removeCity(city: AdminCityDto) {
           <AdminField
             label="Телефон"
             :error="settingsErrors.phone"
-            hint="Как показывать на сайте: +7 (495) 000-00-00"
+            hint="Как показывать на сайте: +7 495 199-80-80"
           >
             <input v-model="settingsForm.phone" class="field__input" type="tel" name="phone">
           </AdminField>

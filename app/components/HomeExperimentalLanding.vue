@@ -20,7 +20,7 @@ const { data: home } = await useAsyncData<HomeDto>(
 
 const fallbackSite: SiteDto = {
   companyName: "ООО «СПЕЦТЕХРЕСУРС»",
-  phone: "+7 (495) 000-00-00",
+  phone: "+7 495 199-80-80",
   email: null,
   telegram: null,
   whatsapp: null,

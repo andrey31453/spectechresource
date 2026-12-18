@@ -311,7 +311,7 @@ model City {
 model SiteSettings {
   id              String   @id @default("main")
   companyName     String   @default("ООО «СПЕЦТЕХРЕСУРС»")
-  phone           String // в отображаемом виде: «+7 (495) 000-00-00»
+  phone           String // в отображаемом виде: «+7 495 199-80-80»
   email           String?
   telegram        String?
   whatsapp        String?

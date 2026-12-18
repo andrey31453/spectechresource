@@ -1224,7 +1224,7 @@ async function main() {
     update: {},
     create: {
       id: "main",
-      phone: "+7 (495) 000-00-00", // ДЕМО
+      phone: "+7 495 199-80-80",
       email: "info@example.ru", // ДЕМО
       workingHours: "Пн–Вс, 08:00–20:00",
       address: "Москва, адрес уточняется", // ДЕМО

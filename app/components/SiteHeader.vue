@@ -95,7 +95,7 @@ const catalogActive = computed(() =>
       <div class="flex shrink-0 items-center gap-[clamp(12px,1.615vw,31px)]">
         <div class="relative hidden xl:block">
           <a :href="telHref(site.phone)" class="block text-[clamp(20px,2.317vw,44.49px)] leading-none font-bold whitespace-nowrap text-white hover:text-flame hover:no-underline focus-visible:outline-flame">{{ displayPhone }}</a>
-          <span class="absolute left-0 top-full mt-[min(0.36vw,6.91px)] flex items-center gap-1.5 text-[clamp(12px,1.171vw,22.49px)] leading-none font-medium text-white">
+          <span class="absolute left-0 top-full mt-[min(0.36vw,6.91px)] flex items-center gap-2.5 text-[clamp(13px,1.3vw,24px)] leading-none font-black text-white">
             <span class="online-dot size-[clamp(9px,0.729vw,14px)] shrink-0 rounded-full bg-[#0AE254]" aria-hidden="true" />
             <span class="shine-gold">Спецтех ресурс онлайн</span>
           </span>

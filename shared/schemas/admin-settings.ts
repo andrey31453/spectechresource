@@ -10,7 +10,7 @@ import { toFieldErrors, type FieldError } from "./errors";
  */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-/** Телефон хранится в отображаемом виде: `+7 (495) 000-00-00`. Нормализация — на стороне формы. */
+/** Телефон хранится в отображаемом виде: `+7 495 199-80-80`. Нормализация — на стороне формы. */
 const PHONE_RE = /^\+?[\d\s()-]{10,25}$/;
 const METRIKA_RE = /^\d{1,10}$/;
 
@@ -72,7 +72,7 @@ export const SiteSettingsUpdateSchema = v.object({
     v.trim(),
     v.minLength(10, "Телефон — минимум 10 символов"),
     v.maxLength(25, "Телефон — не больше 25 символов"),
-    v.regex(PHONE_RE, "Телефон: цифры, пробел, + ( ) и дефис — например, +7 (495) 000-00-00"),
+    v.regex(PHONE_RE, "Телефон: цифры, пробел, + ( ) и дефис — например, +7 495 199-80-80"),
   ),
   email: emailField,
   telegram: optionalText(200, "Telegram"),
