@@ -7,7 +7,8 @@ import type { SeasonContractData } from "#shared/view-components";
  * из реестра (`shared/view-components`).
  *
  * Полоса растянута на всю ширину: до 1440 px — отрицательными полями по паддингу секции,
- * выше — полноэкранной полосой (секция «Описание» обрезает её по горизонтали). Над заголовком —
+ * выше — полноэкранной полосой (секция «Описание» обрезает её по горизонтали). В левом нижнем
+ * углу секции — полупрозрачная снежинка-водяной знак (иконка `snowflake`). Над заголовком —
  * жёлтый кикер, как у остальных тёмных секций. Кнопка открывает форму заявки, как `lead-button`.
  */
 defineProps<{ data: SeasonContractData }>();
@@ -19,10 +20,11 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 
 <template>
   <div
-    class="relative -mx-6 bg-carbon md:-mx-12 lg:-mx-[72px] min-[1450px]:left-1/2 min-[1450px]:mx-0! min-[1450px]:w-screen min-[1450px]:-translate-x-1/2"
+    class="relative -mx-6 overflow-hidden bg-carbon md:-mx-12 lg:-mx-[72px] min-[1450px]:left-1/2 min-[1450px]:mx-0! min-[1450px]:w-screen min-[1450px]:-translate-x-1/2"
     data-season-contract
   >
-    <div class="mx-auto w-full max-w-site px-6 py-14 md:px-12 md:py-20 lg:px-[72px]">
+    <SiteIcon name="snowflake" class="pointer-events-none absolute -bottom-8 left-0 h-40 w-40 text-white/10 md:h-64 md:w-64" />
+    <div class="relative mx-auto w-full max-w-site px-6 py-14 md:px-12 md:py-20 lg:px-[72px]">
       <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
         <div class="min-w-0">
           <SectionKicker :text="data.kicker" tone="dark" />

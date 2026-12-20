@@ -19,6 +19,8 @@ const props = withDefaults(
     withSchema?: boolean;
     /** Уникальный ключ JSON-LD, если на странице несколько FAQ-блоков. */
     schemaKey?: string;
+    /** Фон полосы: белый по умолчанию; `canvas` — если перед FAQ стоит белая полоса. */
+    tone?: "light" | "canvas";
   }>(),
   {
     kicker: "Вопросы",
@@ -26,6 +28,7 @@ const props = withDefaults(
     scroll: true,
     withSchema: true,
     schemaKey: "faq",
+    tone: "light",
   },
 );
 
@@ -49,7 +52,7 @@ const scrollbox =
 </script>
 
 <template>
-  <section v-if="items.length" class="bg-[#F9FAFC]">
+  <section v-if="items.length" :class="tone === 'canvas' ? 'bg-canvas' : 'bg-white'">
     <div class="mx-auto w-full max-w-site px-5 py-14 md:px-8 md:py-[84px]">
       <SectionKicker :text="kicker" />
       <h2 :id="titleId" :class="heading">{{ title }}</h2>

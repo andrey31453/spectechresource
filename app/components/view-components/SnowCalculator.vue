@@ -12,6 +12,9 @@ import type { SnowCalculatorData } from "#shared/view-components";
  * выше — полноэкранной полосой (секция «Описание» обрезает её по горизонтали). Над заголовком —
  * жёлтый кикер «Калькулятор», как у остальных тёмных секций. Ползунки нарисованы поверх
  * невидимого `input[type=range]`.
+ *
+ * Внешний верхний отступ (`mt-14 md:mt-20`): полоса — отдельная секция, ею же отделяется от
+ * предыдущего блока (у `InteractiveImages` своего отступа нет, и без него секция прилипала).
  */
 const props = defineProps<{ data: SnowCalculatorData }>();
 
@@ -49,7 +52,7 @@ const ctaLabel = computed(() => `${props.data.cta} ${format(volume.value)} м³`
 
 <template>
   <div
-    class="relative -mx-6 bg-carbon md:-mx-12 lg:-mx-[72px] min-[1450px]:left-1/2 min-[1450px]:mx-0! min-[1450px]:w-screen min-[1450px]:-translate-x-1/2"
+    class="relative -mx-6 mt-14 bg-carbon md:-mx-12 md:mt-20 lg:-mx-[72px] min-[1450px]:left-1/2 min-[1450px]:mx-0! min-[1450px]:w-screen min-[1450px]:-translate-x-1/2"
     data-snow-calculator
   >
     <div class="mx-auto w-full max-w-site px-6 py-14 md:px-12 md:py-20 lg:px-[72px]">

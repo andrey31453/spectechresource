@@ -162,7 +162,7 @@ function buildContent(urls: string[]): string {
     "",
     "[[/InteractiveImages]]",
     "",
-    "[lead-button:Заказать ночную смену]",
+    "[lead-button:Заказать уборку снега]",
   ].join("\n");
 }
 

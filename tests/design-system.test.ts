@@ -25,7 +25,7 @@ describe("shared design system", () => {
   it("keeps the flat catalog composition of the new mockup with yellow hover", () => {
     const catalog = read("app/components/HomeParkCatalog.vue");
     expect(catalog).toContain("max-w-site");
-    expect(catalog).toContain("bg-canvas");
+    expect(catalog).toContain("bg-white");
     expect(catalog).toContain("bg-[#E6E6E8]");
     expect(catalog).toContain("text-[#262626]");
     expect(catalog).toContain("hover:bg-flame");
@@ -280,7 +280,7 @@ describe("shared design system", () => {
   it("keeps the corrected header details and single-line banner action", () => {
     const header = read("app/components/SiteHeader.vue");
     expect(header).toContain('name="mockup-pin"');
-    expect(header).toContain('<span class="shine-gold">Спецтех ресурс онлайн</span>');
+    expect(header).toContain('<span class="shine-gold text-[clamp(11px,1.05vw,18px)] whitespace-nowrap italic uppercase">Спецтех ресурс онлайн</span>');
     expect(header).toContain("mt-[min(0.36vw,6.91px)]");
     expect(header).toContain("text-[clamp(16px,1.628vw,31.25px)]");
     const actions = header.match(/<a href="#zayavka"[^>]+>/g);

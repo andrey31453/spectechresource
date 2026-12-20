@@ -50,7 +50,7 @@ const requestBandPanel =
 <template>
   <section
     id="tehnika"
-    class="scroll-mt-24 overflow-x-clip bg-canvas pt-[clamp(32px,2.87vw,55px)] pb-[clamp(40px,3.44vw,66px)] text-[#262626]"
+    class="scroll-mt-24 overflow-x-clip bg-white pt-[clamp(32px,2.87vw,55px)] pb-[clamp(40px,3.44vw,66px)] text-[#262626]"
     aria-labelledby="park-title"
   >
     <div

@@ -20,19 +20,50 @@ const introKicker = computed(() => {
 
 /** Проза полосы описания: markdown-части с крупным первым «h2», как у остальных полос. */
 const proseHeading =
-  "max-w-3xl text-base leading-relaxed text-ink2 [overflow-wrap:anywhere] [&_h2]:m-0! [&_h2]:mb-6 [&_h2]:text-[clamp(28px,3.8vw,64px)]! [&_h2]:leading-[1.08]! [&_h2]:font-medium! [&_h2]:tracking-normal! [&_h2]:normal-case! [&_h2:first-child]:mt-0 [&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-ink [&_p]:mb-5 [&_ul]:mb-6 [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5 [&_li]:pl-1 [&_li::marker]:text-ember-ink [&_strong]:font-semibold [&_strong]:text-ink [&_blockquote]:my-8 [&_blockquote]:border-l-2 [&_blockquote]:border-ember-ink [&_blockquote]:bg-white [&_blockquote]:p-6";
+  "max-w-3xl text-base leading-relaxed text-ink2 [overflow-wrap:anywhere] [&_h2]:mt-0! [&_h2]:mb-6 [&_h2]:text-[clamp(28px,3.8vw,64px)]! [&_h2]:leading-[1.08]! [&_h2]:font-medium! [&_h2]:tracking-normal! [&_h2]:normal-case! [&_h2:first-child]:mt-0 [&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-ink [&_p]:mb-5 [&_ul]:mb-6 [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5 [&_li]:pl-1 [&_li::marker]:text-ember-ink [&_strong]:font-semibold [&_strong]:text-ink [&_blockquote]:my-8 [&_blockquote]:border-l-2 [&_blockquote]:border-ember-ink [&_blockquote]:bg-white [&_blockquote]:p-6";
 
 const ctaButton =
   "btn-skew inline-flex! min-h-11! max-w-full items-center justify-center gap-3 rounded-none bg-flame px-[50px] py-3 text-center text-[clamp(13px,0.95vw,16px)]! leading-snug! font-black! italic text-carbon! no-underline! [font-family:var(--font-logo)] transition-none! hover:bg-flame2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none!";
 const ctaPhone =
   "inline-flex min-h-11 items-center gap-2 border-b-2 border-flame text-base font-bold text-white no-underline! [font-family:var(--font-logo)] hover:border-flame2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame motion-reduce:transition-none";
+
+/**
+ * Фон светлых полос по правилу заказчика: полоса белая по умолчанию, а `canvas`
+ * ставится только между двумя белыми, чтобы соседние белые блоки не сливались.
+ * Полосы чередуются внутри непрерывного светлого ряда; тёмная контактная полоса
+ * ряд разрывает. Ряды зависят от наличия блоков (подкатегории, галерея, SEO-текст,
+ * работы, похожая техника), поэтому цвет считается от реального состава страницы.
+ */
+const lightBand = (run: string[], key: string) =>
+  run.indexOf(key) % 2 === 1 ? "bg-canvas" : "bg-white";
+
+const introRun = computed(() => {
+  const bands = ["intro"];
+  if (props.category.children.length) bands.push("children");
+  bands.push("products");
+  if (props.category.gallery.length) bands.push("gallery");
+  if (props.category.seoTextParts.length) bands.push("desc");
+  return bands;
+});
+
+const tailRun = computed(() => {
+  const bands: string[] = [];
+  if (props.category.worksPerformedParts.length) bands.push("works");
+  if (props.category.related.length) bands.push("related");
+  return bands;
+});
+
+/** FAQ — последняя светлая полоса: `canvas`, только если перед ней белая полоса. */
+const faqTone = computed<"light" | "canvas">(() =>
+  tailRun.value.length > 0 && (tailRun.value.length - 1) % 2 === 0 ? "canvas" : "light",
+);
 </script>
 
 <template>
   <article class="text-coal" data-lead-page data-category-page :data-category-slug="category.slug" :data-category-label="category.title">
     <PageBanner scope="category" :slug="category.slug" />
 
-    <section class="bg-white">
+    <section :class="lightBand(introRun, 'intro')">
       <div :class="shell">
         <div class="mb-8 text-ash [&_a]:text-ash [&_a:hover]:text-carbon">
           <SiteBreadcrumbs :items="category.breadcrumbs.map((crumb) => ({ name: crumb.name, path: crumb.path }))" />
@@ -49,7 +80,7 @@ const ctaPhone =
       </div>
     </section>
 
-    <section v-if="category.children.length" class="bg-canvas" data-category-children>
+    <section v-if="category.children.length" :class="lightBand(introRun, 'children')" data-category-children>
       <div :class="shell">
         <SectionKicker text="Подкатегории" />
         <h2 :class="heading">Подкатегории</h2>
@@ -59,7 +90,7 @@ const ctaPhone =
       </div>
     </section>
 
-    <section class="bg-canvas" data-category-products>
+    <section :class="lightBand(introRun, 'products')" data-category-products>
       <div :class="shell">
         <SectionKicker text="Техника" />
         <h2 :class="heading">Техника этой категории</h2>
@@ -69,13 +100,13 @@ const ctaPhone =
       </div>
     </section>
 
-    <section v-if="category.gallery.length" class="bg-white">
+    <section v-if="category.gallery.length" :class="lightBand(introRun, 'gallery')">
       <div :class="shell">
         <TypePhotoGallery :photos="category.gallery" :label="category.title" kicker="Галерея" class="mb-0!" />
       </div>
     </section>
 
-    <section v-if="category.seoTextParts.length" class="overflow-x-clip bg-white" data-description-bottom>
+    <section v-if="category.seoTextParts.length" :class="['overflow-x-clip', lightBand(introRun, 'desc')]" data-description-bottom>
       <div :class="shell">
         <SectionKicker text="Описание" />
         <ServiceDescription :parts="category.seoTextParts" :html-class="proseHeading" />
@@ -99,7 +130,7 @@ const ctaPhone =
       </div>
     </section>
 
-    <section v-if="category.worksPerformedParts.length" class="bg-white">
+    <section v-if="category.worksPerformedParts.length" :class="lightBand(tailRun, 'works')">
       <div :class="shell">
         <SectionKicker text="Работы" />
         <h2 :class="heading">Какие работы выполняем</h2>
@@ -109,7 +140,7 @@ const ctaPhone =
       </div>
     </section>
 
-    <section v-if="category.related.length" class="bg-canvas">
+    <section v-if="category.related.length" :class="lightBand(tailRun, 'related')">
       <div :class="shell">
         <SectionKicker text="Похожая техника" />
         <h2 :class="heading">Похожая техника</h2>
@@ -124,7 +155,7 @@ const ctaPhone =
       </div>
     </section>
 
-    <FaqSection v-if="category.faq.length" :items="category.faq" title="Вопросы и ответы" kicker="Вопросы" schema-key="category-faq" />
+    <FaqSection v-if="category.faq.length" :items="category.faq" title="Вопросы и ответы" kicker="Вопросы" schema-key="category-faq" :tone="faqTone" />
 
   </article>
 </template>

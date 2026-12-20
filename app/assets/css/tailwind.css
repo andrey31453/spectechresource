@@ -155,6 +155,11 @@ html body a:any-link:hover {
 
 @utility shine-gold {
   display: inline-block;
+
+  /* Курсивный наклон выносит чернила крайних букв за бокс строчного элемента:
+     при `background-clip: text` этот выступ остаётся незалитым и кажется обрезанным.
+     Небольшие боковые поля расширяют область заливки, не сдвигая строку заметно. */
+  padding-inline: 0.12em;
   background-image: linear-gradient(
     105deg,
     #c7a200 0 38%,

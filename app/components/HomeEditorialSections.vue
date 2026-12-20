@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div data-home-editorial class="bg-[#f9fafc] font-sans text-carbon [&_section]:scroll-mt-24">
+  <div data-home-editorial class="bg-white font-sans text-carbon [&_section]:scroll-mt-24">
     <section id="geografiya" class="bg-carbon text-white" aria-labelledby="home-address-title">
       <div :class="shell">
         <SectionKicker text="География" tone="dark" gradient />
@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section id="uslugi" aria-labelledby="home-services-title" class="bg-white">
+    <section id="uslugi" aria-labelledby="home-services-title" class="bg-canvas">
       <div :class="shell">
         <SectionKicker text="Услуги" />
         <h2 id="home-services-title" :class="heading">Услуги под задачи стройки</h2>
