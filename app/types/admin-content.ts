@@ -21,33 +21,6 @@ export interface AdminFaqDto {
   updatedAt: string;
 }
 
-export interface AdminAdvantageDto {
-  id: string;
-  title: string;
-  text: string | null;
-  icon: string | null;
-  sortOrder: number;
-  isPublished: boolean;
-  updatedAt: string;
-}
-
-export interface AdminWorkStepDto {
-  id: string;
-  title: string;
-  text: string | null;
-  sortOrder: number;
-  isPublished: boolean;
-}
-
-export interface AdminTrustStatDto {
-  id: string;
-  value: string;
-  unit: string | null;
-  label: string;
-  sortOrder: number;
-  isPublished: boolean;
-}
-
 export interface AdminReviewDto {
   id: string;
   author: string;
@@ -90,9 +63,6 @@ export interface AdminCategoryOptionDto {
 
 export interface AdminContentDto {
   faq: AdminFaqDto[];
-  advantages: AdminAdvantageDto[];
-  steps: AdminWorkStepDto[];
-  stats: AdminTrustStatDto[];
   reviews: AdminReviewDto[];
   letters: AdminThankLetterDto[];
   pages: AdminPageRefDto[];

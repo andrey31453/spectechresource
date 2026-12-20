@@ -29,7 +29,6 @@ describe("production about content sync", () => {
     expect(aboutScript).toContain("tx.page.create");
     expect(aboutScript).toContain("tx.review.createMany");
     expect(aboutScript).toContain("tx.thankLetter.createMany");
-    expect(aboutScript).toContain("tx.trustStat.update");
     expect(aboutScript).not.toMatch(/prisma\.(product|category|lead|adminUser)\./);
   });
 

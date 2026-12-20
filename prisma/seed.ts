@@ -3,8 +3,7 @@
  *
  * Данные каталога (4 корневые категории, 39 подкатегорий) взяты из docs/tz-structured.md §6.
  * Идемпотентен: справочники пишутся через upsert по slug (товары — по `(categoryId, brand, model)`),
- * FAQ — по тексту вопроса (демо-ответы обновляются), блоки контента — по `sortOrder`
- * (демо-тексты обновляются, строки с другими `sortOrder` из админки не трогаются).
+ * FAQ — по тексту вопроса (демо-ответы обновляются).
  *
  * ⚠️ Всё, что помечено ДЕМО (телефон, цифры доверия, цены, модели, тексты),
  * подлежит замене реальными данными заказчика через админку.
@@ -496,80 +495,6 @@ const services = [
     description: "Низкорамные платформы для доставки техники на объект и между площадками.",
     image: PHOTO.trailer,
   },
-];
-
-// ДЕМО: тексты преимуществ — бриф главной §3.7. Иконки — ключи из админки.
-const advantages = [
-  {
-    title: "Собственный парк",
-    text: "120 единиц в наличии, без посредников и «машин от партнёров».",
-    icon: "fleet",
-    sortOrder: 10,
-  },
-  {
-    title: "Подача от 4 часов",
-    text: "Диспетчер на связи 08:00–20:00, срочные заявки согласуем по телефону.",
-    icon: "clock",
-    sortOrder: 20,
-  },
-  {
-    title: "Машинисты с допусками",
-    text: "Удостоверения, стаж от 5 лет, инструктаж на объекте.",
-    icon: "crew",
-    sortOrder: 30,
-  },
-  {
-    title: "Документы для юрлиц",
-    text: "Договор, счёт, УПД, акты, путевые листы. С НДС и без НДС.",
-    icon: "docs",
-    sortOrder: 40,
-  },
-  {
-    title: "Подмена при поломке",
-    text: "Если техника встала не по вине заказчика — подаём резервную машину.",
-    icon: "gear",
-    sortOrder: 50,
-  },
-  {
-    title: "Прозрачная цена",
-    text: "Смена 8 часов, час сверх — по тарифу. Доставку и ГСМ считаем заранее.",
-    icon: "shield",
-    sortOrder: 60,
-  },
-];
-
-// ДЕМО: сроки в текстах шагов — бриф главной §3.9, заменить реальными SLA.
-const workSteps = [
-  {
-    title: "Заявка",
-    text: "Оставляете заявку на сайте или звоните. Уточняем задачу, объект и сроки — 5 минут.",
-    sortOrder: 10,
-  },
-  {
-    title: "Расчёт",
-    text: "Подбираем технику, считаем смену с доставкой, присылаем КП — до 1 часа.",
-    sortOrder: 20,
-  },
-  {
-    title: "Договор",
-    text: "Согласуем условия, выставляем счёт, готовим закрывающие документы — от 1 дня.",
-    sortOrder: 30,
-  },
-  {
-    title: "Подача",
-    text: "Машина приезжает на объект в согласованное время. Инструктаж и путевой лист — от 4 часов.",
-    sortOrder: 40,
-  },
-];
-
-// ДЕМО: цифры-заглушки, заменить реальными значениями заказчика.
-// Количество техники — опубликованные позиции каталога на 02.12.2026 (292).
-// Цифры «120 единиц» и «39 видов» заказчик не подтвердил — они скрыты.
-const trustStats = [
-  { value: "4", unit: "часа", label: "средняя подача", sortOrder: 20 },
-  { value: "12", unit: "лет", label: "на рынке аренды", sortOrder: 30 },
-  { value: "292", unit: "ед.", label: "техники в каталоге", sortOrder: 50 },
-  { value: "36", unit: null, label: "механиков и машинистов в смене", sortOrder: 60 },
 ];
 
 const faqSeed: Array<{
@@ -1392,58 +1317,6 @@ async function main() {
     await prisma.faqItem.create({ data });
   }
 
-  // 7. Блоки контента — синхронизация по sortOrder: демо-тексты обновляются,
-  //    строки с другими sortOrder (добавленные в админке) не трогаем.
-  for (const item of advantages) {
-    const existing = await prisma.advantage.findFirst({
-      where: { sortOrder: item.sortOrder },
-      orderBy: { id: "asc" },
-    });
-
-    if (existing) {
-      await prisma.advantage.update({ where: { id: existing.id }, data: item });
-    } else {
-      await prisma.advantage.create({ data: item });
-    }
-  }
-
-  for (const item of workSteps) {
-    const existing = await prisma.workStep.findFirst({
-      where: { sortOrder: item.sortOrder },
-      orderBy: { id: "asc" },
-    });
-
-    if (existing) {
-      await prisma.workStep.update({ where: { id: existing.id }, data: item });
-    } else {
-      await prisma.workStep.create({ data: item });
-    }
-  }
-
-  for (const item of trustStats) {
-    const existing = await prisma.trustStat.findFirst({
-      where: { sortOrder: item.sortOrder },
-      orderBy: { id: "asc" },
-    });
-
-    if (existing) {
-      await prisma.trustStat.update({ where: { id: existing.id }, data: item });
-    } else {
-      await prisma.trustStat.create({ data: item });
-    }
-  }
-
-  // Ранее засеянные цифры парка заказчик не подтвердил — скрываем их в существующих БД.
-  await prisma.trustStat.updateMany({
-    where: {
-      OR: [
-        { value: "120", label: "техники в парке" },
-        { value: "39", label: "видов техники" },
-      ],
-    },
-    data: { isPublished: false },
-  });
-
   const [reviewCount, thankLetterCount] = await Promise.all([
     prisma.review.count(),
     prisma.thankLetter.count(),
@@ -1457,7 +1330,7 @@ async function main() {
     await prisma.thankLetter.createMany({ data: aboutThankLetterSeed });
   }
 
-  // 8. Услуги — теперь это страницы сайта, показываемые в блоке «Услуги» на главной.
+  // 7. Услуги — теперь это страницы сайта, показываемые в блоке «Услуги» на главной.
   for (const [index, s] of services.entries()) {
     const row = await prisma.page.upsert({
       where: { slug: s.slug },
@@ -1478,7 +1351,7 @@ async function main() {
     }
   }
 
-  // 8.1. Страница «О компании» — постоянный раздел, контент правится в админке.
+  // 7.1. Страница «О компании» — постоянный раздел, контент правится в админке.
   //     Сид создаёт страницу один раз и не затирает правки: update пустой.
   await prisma.page.upsert({
     where: { slug: aboutPageSeed.slug },
@@ -1492,7 +1365,7 @@ async function main() {
     create: contractPageSeed,
   });
 
-  // 9. Политика ПДн — ДЕМО-текст, заменить юридическим текстом заказчика
+  // 8. Политика ПДн — ДЕМО-текст, заменить юридическим текстом заказчика
   const pageSlug = "politika-obrabotki-personalnyh-dannyh";
   await prisma.page.upsert({
     where: { slug: pageSlug },
@@ -1527,7 +1400,7 @@ async function main() {
     });
   }
 
-  // 10. Баннер главной (по макету): прежние баннеры удаляются, остаётся один.
+  // 9. Баннер главной (по макету): прежние баннеры удаляются, остаётся один.
   await prisma.banner.deleteMany({});
   await prisma.banner.create({
     data: {
@@ -1546,7 +1419,7 @@ async function main() {
     },
   });
 
-  // 11. Итог
+  // 10. Итог
   const [
     categoryCount,
     childCategoryCount,

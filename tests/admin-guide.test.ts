@@ -20,10 +20,10 @@ describe("руководство администратора", () => {
     expect(settingsGuide.notes.join(" ")).toContain("не меняет получателя заявок");
   });
 
-  it("объясняет источники FAQ и статических шагов главной", () => {
+  it("объясняет источники FAQ и статических блоков главной", () => {
     const content = ADMIN_GUIDE.find((guide) => guide.id === "content")!;
-    expect(content.notes.join(" ")).toContain("записи «Шаги работы» и «Цифры доверия» из этого раздела там не выводятся");
-    expect(content.notes.join(" ")).toContain("FAQ по-прежнему редактируется здесь");
+    expect(content.notes.join(" ")).toContain("шаги заказа и поясняющие блоки заданы в вёрстке");
+    expect(content.notes.join(" ")).toContain("Общие FAQ используются на главной");
   });
 
   it("объясняет статический текст страницы компании", () => {

@@ -18,9 +18,6 @@ throwIfError(error.value);
 
 const TABS = [
   { key: "faq", label: "FAQ" },
-  { key: "advantages", label: "Преимущества" },
-  { key: "steps", label: "Порядок работы" },
-  { key: "stats", label: "Цифры доверия" },
   { key: "reviews", label: "Отзывы" },
   { key: "letters", label: "Благодарности" },
 ] as const;
@@ -35,9 +32,6 @@ const content = computed(() => data.value ?? null);
 
 const counts = computed<Record<TabKey, number>>(() => ({
   faq: content.value?.faq.length ?? 0,
-  advantages: content.value?.advantages.length ?? 0,
-  steps: content.value?.steps.length ?? 0,
-  stats: content.value?.stats.length ?? 0,
   reviews: content.value?.reviews.length ?? 0,
   letters: content.value?.letters.length ?? 0,
 }));
@@ -76,21 +70,6 @@ const counts = computed<Record<TabKey, number>>(() => ({
         :items="content.faq"
         :categories="content.categories"
         :pages="content.pages"
-        @saved="refresh"
-      />
-      <AdminAdvantagesSection
-        v-else-if="tab === 'advantages'"
-        :items="content.advantages"
-        @saved="refresh"
-      />
-      <AdminWorkStepsSection
-        v-else-if="tab === 'steps'"
-        :items="content.steps"
-        @saved="refresh"
-      />
-      <AdminTrustStatsSection
-        v-else-if="tab === 'stats'"
-        :items="content.stats"
         @saved="refresh"
       />
       <AdminReviewsSection

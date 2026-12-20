@@ -1,16 +1,12 @@
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
-  AdvantageCreateSchema,
-  AdvantageUpdateSchema,
   FaqCreateSchema,
   FaqUpdateSchema,
   ReviewCreateSchema,
   ReviewUpdateSchema,
   ThankLetterCreateSchema,
   ThankLetterUpdateSchema,
-  TrustStatCreateSchema,
-  WorkStepCreateSchema,
   faqTargetIssue,
   mergeFaqTarget,
   normalizeFaqTarget,
@@ -135,67 +131,6 @@ describe("схема FAQ", () => {
     const target = { scope: "PAGE" as const, categoryId: null, pageId: "page-1" };
 
     expect(normalizeFaqTarget(target)).toEqual(target);
-  });
-});
-
-describe("схемы простых блоков", () => {
-  it("преимущество: заголовок обязателен, иконка — ключ латиницей", () => {
-    const parsed = v.safeParse(AdvantageCreateSchema, {
-      title: "  Собственный парк  ",
-      text: "  Без посредников.  ",
-      icon: "  FLEET  ",
-    });
-
-    expect(parsed.success).toBe(true);
-    if (!parsed.success) return;
-    expect(parsed.output.title).toBe("Собственный парк");
-    expect(parsed.output.text).toBe("Без посредников.");
-    expect(parsed.output.icon).toBe("fleet");
-    expect(parsed.output.sortOrder).toBe(10);
-
-    expect(fields(AdvantageCreateSchema, { title: "" })).toContain("title");
-    expect(fields(AdvantageCreateSchema, { title: "Парк", icon: "иконка" })).toContain("icon");
-    expect(fields(AdvantageCreateSchema, { title: "Парк", icon: "fleet clock" })).toContain("icon");
-  });
-
-  it("PATCH преимущества не добавляет отсутствующие поля", () => {
-    const parsed = v.safeParse(AdvantageUpdateSchema, { sortOrder: 30 });
-
-    expect(parsed.success).toBe(true);
-    if (!parsed.success) return;
-    expect(parsed.output).toEqual({ sortOrder: 30 });
-  });
-
-  it("шаг: название обязательно, описание необязательно", () => {
-    const parsed = v.safeParse(WorkStepCreateSchema, { title: "Заявка" });
-
-    expect(parsed.success).toBe(true);
-    if (!parsed.success) return;
-    expect(parsed.output.text).toBeNull();
-    expect(parsed.output.isPublished).toBe(true);
-
-    expect(fields(WorkStepCreateSchema, { title: "З" })).toContain("title");
-  });
-
-  it("цифра: значение строкой от 1 символа, подпись обязательна", () => {
-    const short = v.safeParse(TrustStatCreateSchema, { value: "4", unit: "часа", label: "средняя подача" });
-
-    expect(short.success).toBe(true);
-    if (!short.success) return;
-    expect(short.output.value).toBe("4");
-    expect(short.output.unit).toBe("часа");
-
-    const custom = v.safeParse(TrustStatCreateSchema, { value: " 12+ ", label: "лет на рынке" });
-    expect(custom.success).toBe(true);
-    if (!custom.success) return;
-    expect(custom.output.value).toBe("12+");
-    expect(custom.output.unit).toBeNull();
-
-    expect(fields(TrustStatCreateSchema, { value: "", label: "лет" })).toContain("value");
-    expect(fields(TrustStatCreateSchema, { value: "12", label: "" })).toContain("label");
-    expect(fields(TrustStatCreateSchema, { value: "12", unit: "x".repeat(21), label: "лет" })).toContain(
-      "unit",
-    );
   });
 });
 

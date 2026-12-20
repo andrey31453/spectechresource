@@ -107,60 +107,6 @@ export function toAdminCategoryOption(category: {
   };
 }
 
-export interface AdminAdvantageDto {
-  id: string;
-  title: string;
-  text: string | null;
-  icon: string | null;
-  sortOrder: number;
-  isPublished: boolean;
-  updatedAt: string;
-}
-
-export function toAdminAdvantage(item: {
-  id: string;
-  title: string;
-  text: string | null;
-  icon: string | null;
-  sortOrder: number;
-  isPublished: boolean;
-  updatedAt: Date;
-}): AdminAdvantageDto {
-  return {
-    id: item.id,
-    title: item.title,
-    text: item.text,
-    icon: item.icon,
-    sortOrder: item.sortOrder,
-    isPublished: item.isPublished,
-    updatedAt: item.updatedAt.toISOString(),
-  };
-}
-
-export interface AdminWorkStepDto {
-  id: string;
-  title: string;
-  text: string | null;
-  sortOrder: number;
-  isPublished: boolean;
-}
-
-export function toAdminWorkStep(item: {
-  id: string;
-  title: string;
-  text: string | null;
-  sortOrder: number;
-  isPublished: boolean;
-}): AdminWorkStepDto {
-  return {
-    id: item.id,
-    title: item.title,
-    text: item.text,
-    sortOrder: item.sortOrder,
-    isPublished: item.isPublished,
-  };
-}
-
 export interface AdminReviewDto {
   id: string;
   author: string;
@@ -239,32 +185,5 @@ export function toAdminThankLetter(item: {
     sortOrder: item.sortOrder,
     isPublished: item.isPublished,
     updatedAt: item.updatedAt.toISOString(),
-  };
-}
-
-export interface AdminTrustStatDto {
-  id: string;
-  value: string;
-  unit: string | null;
-  label: string;
-  sortOrder: number;
-  isPublished: boolean;
-}
-
-export function toAdminTrustStat(item: {
-  id: string;
-  value: string;
-  unit: string | null;
-  label: string;
-  sortOrder: number;
-  isPublished: boolean;
-}): AdminTrustStatDto {
-  return {
-    id: item.id,
-    value: item.value,
-    unit: item.unit,
-    label: item.label,
-    sortOrder: item.sortOrder,
-    isPublished: item.isPublished,
   };
 }

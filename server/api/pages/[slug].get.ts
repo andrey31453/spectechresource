@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
   const citySlug = await loadCityUrlSlug(prisma);
   const isAbout = page.slug === ABOUT_SLUG;
 
-  const [reviews, letters, advantages, stats] = isAbout
+  const [reviews, letters] = isAbout
     ? await Promise.all([
         prisma.review.findMany({
           where: { isPublished: true },
@@ -57,18 +57,8 @@ export default defineEventHandler(async (event) => {
           where: { isPublished: true },
           orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
         }),
-        prisma.advantage.findMany({
-          where: { isPublished: true },
-          orderBy: { sortOrder: "asc" },
-          select: { title: true, text: true, icon: true },
-        }),
-        prisma.trustStat.findMany({
-          where: { isPublished: true },
-          orderBy: { sortOrder: "asc" },
-          select: { value: true, unit: true, label: true },
-        }),
       ])
-    : [[], [], [], []];
+    : [[], []];
 
   return {
     slug: page.slug,
@@ -92,8 +82,6 @@ export default defineEventHandler(async (event) => {
     faq: toFaq(faq),
     reviews: reviews.map(toReview),
     letters: letters.map(toThankLetter),
-    advantages,
-    stats,
     updatedAt: page.updatedAt.toISOString(),
     canonicalPath: `/${page.slug}`,
   };

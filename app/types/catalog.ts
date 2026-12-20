@@ -124,9 +124,6 @@ export interface HomeDto {
   categories: HomeCategoryDto[];
   products: ProductCardDto[];
   services: ServiceCardDto[];
-  advantages: Array<{ title: string; text: string | null; icon: string | null }>;
-  steps: Array<{ title: string; text: string | null }>;
-  stats: Array<{ value: string; unit: string | null; label: string }>;
   faq: FaqDto[];
   about: { slug: string; title: string; href: string } | null;
 }
@@ -169,8 +166,6 @@ export interface PageDetailDto {
   faq: FaqDto[];
   reviews: ReviewDto[];
   letters: ThankLetterDto[];
-  advantages: Array<{ title: string; text: string | null; icon: string | null }>;
-  stats: Array<{ value: string; unit: string | null; label: string }>;
   updatedAt: string;
   canonicalPath: string;
 }
