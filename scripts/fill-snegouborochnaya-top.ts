@@ -150,6 +150,8 @@ function buildContent(urls: string[]): string {
     .join("\n\n");
 
   return [
+    "[kicker:Техника]",
+    "",
     "## Техника для вывоза снега в Москве",
     "",
     intro,

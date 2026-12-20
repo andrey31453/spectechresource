@@ -75,7 +75,7 @@ const ctaPhone =
       </div>
     </section>
 
-    <section v-if="category.seoTextParts.length" class="bg-white" data-description-bottom>
+    <section v-if="category.seoTextParts.length" class="overflow-x-clip bg-white" data-description-bottom>
       <div :class="shell">
         <SectionKicker text="Описание" />
         <ServiceDescription :parts="category.seoTextParts" :html-class="proseHeading" />

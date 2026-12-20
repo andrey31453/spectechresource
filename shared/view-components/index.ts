@@ -287,6 +287,234 @@ export const INTERACTIVE_IMAGES: BlockComponentDefinition = {
   parseBlock: parseInteractiveImages,
 };
 
+// ─────────────────────────── BeforeAfter ───────────────────────────
+
+export interface BeforeAfterData {
+  before: string;
+  beforeAlt: string | null;
+  after: string;
+  afterAlt: string | null;
+  beforeLabel: string;
+  afterLabel: string;
+  caption: string | null;
+  stepsTitle: string | null;
+  steps: string[];
+  cta: string | null;
+  kicker: string | null;
+  title: string | null;
+  lead: string | null;
+}
+
+const BEFORE_AFTER_KEYS = new Set(["before", "after", "beforeAlt", "afterAlt", "caption", "step"]);
+const BEFORE_AFTER_ATTRS = new Set(["beforeLabel", "afterLabel", "stepsTitle", "cta", "kicker", "title", "lead"]);
+const MAX_BEFORE_AFTER_STEPS = 8;
+const MAX_BEFORE_AFTER_LABEL = 24;
+const MAX_BEFORE_AFTER_LEAD = 600;
+
+function parseBeforeAfter(
+  attrs: Record<string, string>,
+  body: string,
+): ViewComponentParseResult {
+  for (const key of Object.keys(attrs)) {
+    if (!BEFORE_AFTER_ATTRS.has(key)) return { ok: false, message: `Неизвестный атрибут «${key}»` };
+  }
+
+  const beforeLabel = (attrs.beforeLabel ?? "ДО").trim() || "ДО";
+  const afterLabel = (attrs.afterLabel ?? "ПОСЛЕ").trim() || "ПОСЛЕ";
+  if (beforeLabel.length > MAX_BEFORE_AFTER_LABEL || afterLabel.length > MAX_BEFORE_AFTER_LABEL) {
+    return { ok: false, message: `Подписи — не больше ${MAX_BEFORE_AFTER_LABEL} символов` };
+  }
+
+  const stepsTitle = (attrs.stepsTitle ?? "").trim() || null;
+  const cta = (attrs.cta ?? "").trim() || null;
+  const kicker = (attrs.kicker ?? "").trim() || null;
+  const title = (attrs.title ?? "").trim() || null;
+  const lead = (attrs.lead ?? "").trim() || null;
+  if (lead && lead.length > MAX_BEFORE_AFTER_LEAD) {
+    return { ok: false, message: `lead — не больше ${MAX_BEFORE_AFTER_LEAD} символов` };
+  }
+
+  let before: string | null = null;
+  let beforeAlt: string | null = null;
+  let after: string | null = null;
+  let afterAlt: string | null = null;
+  let caption: string | null = null;
+  const steps: string[] = [];
+
+  const lines = body.replace(/\r\n/g, "\n").split("\n");
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("[[")) return { ok: false, message: `Неизвестная строка «${line}»` };
+
+    const kv = /^([A-Za-z][A-Za-z0-9]*)\s*:\s*(.*)$/.exec(line);
+    if (!kv) return { ok: false, message: `Неизвестная строка «${line}»` };
+
+    const key = kv[1]!;
+    const value = kv[2]!.trim();
+    if (!BEFORE_AFTER_KEYS.has(key)) return { ok: false, message: `Неизвестный ключ «${key}»` };
+
+    if (key === "before" || key === "after") {
+      if (!value) return { ok: false, message: `${key}: укажите адрес изображения` };
+      if (!isBannerImageUrl(value)) return { ok: false, message: `${key}: укажите /uploads/… или HTTP(S)-адрес` };
+      if (key === "before") before = value;
+      else after = value;
+    } else if (key === "beforeAlt") {
+      beforeAlt = value || null;
+    } else if (key === "afterAlt") {
+      afterAlt = value || null;
+    } else if (key === "caption") {
+      caption = value || null;
+    } else {
+      if (!value) return { ok: false, message: "step: укажите текст пункта" };
+      if (steps.length >= MAX_BEFORE_AFTER_STEPS) return { ok: false, message: `Не больше ${MAX_BEFORE_AFTER_STEPS} пунктов` };
+      steps.push(value);
+    }
+  }
+
+  if (!before) return { ok: false, message: "Добавьте кадр «до» (строка before:)" };
+  if (!after) return { ok: false, message: "Добавьте кадр «после» (строка after:)" };
+
+  return {
+    ok: true,
+    data: {
+      before,
+      beforeAlt,
+      after,
+      afterAlt,
+      beforeLabel,
+      afterLabel,
+      caption,
+      stepsTitle,
+      steps,
+      cta,
+      kicker,
+      title,
+      lead,
+    } satisfies BeforeAfterData,
+  };
+}
+
+const BEFORE_AFTER_EXAMPLE = `[[BeforeAfter kicker="Результат" title="Парковка до и после вывоза снега" lead="Двигайте ползунок: слева площадка после снегопада, справа — после вывоза снега." stepsTitle="Что происходит между кадрами" cta="Заказать вывоз снега с парковки"]]
+
+before: /uploads/2026/12/parkovka-do-full.webp
+beforeAlt: Парковка до уборки: машины под снегом, вдоль проезда снежные валы
+after: /uploads/2026/12/parkovka-posle-full.webp
+afterAlt: Та же парковка после вывоза снега: чистый асфальт и видимая разметка
+caption: Парковка торгового центра: до и после вывоза снега.
+step: погрузчик собирает валы и грузит снег в самосвалы
+step: самосвалы вывозят снег на снегоплавильный полигон
+step: асфальт и разметка свободны, парковку можно открывать
+
+[[/BeforeAfter]]`;
+
+export const BEFORE_AFTER: BlockComponentDefinition = {
+  name: "BeforeAfter",
+  component: "BeforeAfter",
+  kind: "block",
+  title: "Кадры «до и после»",
+  summary:
+    "Сравнение двух кадров ползунком: слева исходная площадка, справа результат. Сверху — кикер с жёлтой полосой, заголовок и подводка; сбоку — список шагов между кадрами и кнопка заявки.",
+  fields: [
+    { key: "before", title: "Кадр «до»", required: true, description: "Начинает сравнение. /uploads/… или HTTP(S)-адрес." },
+    { key: "after", title: "Кадр «после»", required: true, description: "Второй кадр. /uploads/… или HTTP(S)-адрес." },
+    { key: "beforeAlt", title: "Alt кадра «до»", required: false, description: "Описание изображения для доступности." },
+    { key: "afterAlt", title: "Alt кадра «после»", required: false, description: "Описание изображения для доступности." },
+    { key: "caption", title: "Подпись под кадром", required: false, description: "Одна строка под ползунком." },
+    { key: "step", title: "Пункт списка", required: false, description: "Один пункт «что происходит между кадрами»; повторяется." },
+  ],
+  blocks: [],
+  example: BEFORE_AFTER_EXAMPLE,
+  parseBlock: parseBeforeAfter,
+};
+
+// ─────────────────────────── SnowCalculator ───────────────────────────
+
+export interface SnowCalculatorData {
+  /** Заголовок блока (h2 на тёмной полосе). */
+  title: string;
+  /** Подводка под заголовком. */
+  lead: string;
+  /** Объём кузова самосвала, м³. */
+  truckVolume: number;
+  /** Число самосвалов в одной подаче. */
+  trucksPerBatch: number;
+  /** Подпись кнопки; к объёму дописывается «<объём> м³». */
+  cta: string;
+}
+
+const SNOW_CALCULATOR_ATTRS = new Set(["title", "lead", "truckVolume", "trucksPerBatch", "cta"]);
+const MAX_SNOW_TITLE_LENGTH = 120;
+const MAX_SNOW_LEAD_LENGTH = 320;
+const MAX_SNOW_CTA_LENGTH = 60;
+const DEFAULT_SNOW_TITLE = "Сколько снега и сколько самосвалов нужно";
+const DEFAULT_SNOW_LEAD =
+  "Укажите площадь и высоту снега — калькулятор посчитает объём и число рейсов самосвала, чтобы понимать масштаб работ до звонка.";
+
+function parseIntAttr(
+  raw: string | undefined,
+  fallback: number,
+  min: number,
+  max: number,
+  key: string,
+): { ok: true; value: number } | { ok: false; message: string } {
+  if (raw === undefined) return { ok: true, value: fallback };
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    return { ok: false, message: `${key} — целое число от ${min} до ${max}` };
+  }
+  return { ok: true, value };
+}
+
+function parseSnowCalculator(
+  attrs: Record<string, string>,
+  body: string,
+): ViewComponentParseResult {
+  for (const key of Object.keys(attrs)) {
+    if (!SNOW_CALCULATOR_ATTRS.has(key)) return { ok: false, message: `Неизвестный атрибут «${key}»` };
+  }
+  if (body.trim()) return { ok: false, message: "Тело не нужно: настройки задаются атрибутами" };
+
+  const title = (attrs.title ?? DEFAULT_SNOW_TITLE).trim() || DEFAULT_SNOW_TITLE;
+  if (title.length > MAX_SNOW_TITLE_LENGTH) return { ok: false, message: `title — не больше ${MAX_SNOW_TITLE_LENGTH} символов` };
+  if (/[[\]]/.test(title)) return { ok: false, message: "title: уберите квадратные скобки" };
+
+  const lead = (attrs.lead ?? DEFAULT_SNOW_LEAD).trim();
+  if (lead.length > MAX_SNOW_LEAD_LENGTH) return { ok: false, message: `lead — не больше ${MAX_SNOW_LEAD_LENGTH} символов` };
+  if (/[[\]]/.test(lead)) return { ok: false, message: "lead: уберите квадратные скобки" };
+
+  const truckVolume = parseIntAttr(attrs.truckVolume, 20, 1, 100, "truckVolume");
+  if (!truckVolume.ok) return truckVolume;
+
+  const trucksPerBatch = parseIntAttr(attrs.trucksPerBatch, 10, 1, 50, "trucksPerBatch");
+  if (!trucksPerBatch.ok) return trucksPerBatch;
+
+  const cta = (attrs.cta ?? "Получить цену на").trim() || "Получить цену на";
+  if (cta.length > MAX_SNOW_CTA_LENGTH) return { ok: false, message: `cta — не больше ${MAX_SNOW_CTA_LENGTH} символов` };
+  if (/[[\]]/.test(cta)) return { ok: false, message: "cta: уберите квадратные скобки" };
+
+  return {
+    ok: true,
+    data: { title, lead, truckVolume: truckVolume.value, trucksPerBatch: trucksPerBatch.value, cta } satisfies SnowCalculatorData,
+  };
+}
+
+const SNOW_CALCULATOR_EXAMPLE = `[[SnowCalculator title="Сколько снега и сколько самосвалов нужно" lead="Укажите площадь и высоту снега — калькулятор посчитает объём и число рейсов самосвала." truckVolume=20 trucksPerBatch=10 cta="Получить цену на"]]
+[[/SnowCalculator]]`;
+
+export const SNOW_CALCULATOR: BlockComponentDefinition = {
+  name: "SnowCalculator",
+  component: "SnowCalculator",
+  kind: "block",
+  title: "Калькулятор снега",
+  summary:
+    "Тёмная полоса с заголовком и подводкой: по площади и высоте снега считает объём, число рейсов самосвала и подач. Тело не нужно; атрибуты — заголовок (title), подводка (lead), объём кузова (truckVolume), число машин в подаче (trucksPerBatch), подпись кнопки (cta).",
+  fields: [],
+  blocks: [],
+  example: SNOW_CALCULATOR_EXAMPLE,
+  parseBlock: parseSnowCalculator,
+};
+
 // ─────────────────────────── Листовые: кнопка и плашка ───────────────────────────
 
 function parseLeafText(value: string): ViewComponentParseResult {
@@ -321,8 +549,28 @@ export const BADGE: LeafComponentDefinition = {
   parseLeaf: parseLeafText,
 };
 
+export const KICKER: LeafComponentDefinition = {
+  name: "kicker",
+  component: "Kicker",
+  kind: "leaf",
+  title: "Кикер секции",
+  summary:
+    "Короткая подпись над заголовком с жёлтой скошенной полосой — как у белых секций. Отдельной строкой перед markdown-заголовком.",
+  fields: [{ key: "value", title: "Текст кикера", required: true, description: "1–2 слова, до 80 символов." }],
+  blocks: [],
+  example: "[kicker:Техника]",
+  parseLeaf: parseLeafText,
+};
+
 /** Все шорткоды: порядок массива — порядок во вкладке админки. */
-export const VIEW_COMPONENT_LIST: readonly ViewComponentDefinition[] = [INTERACTIVE_IMAGES, LEAD_BUTTON, BADGE];
+export const VIEW_COMPONENT_LIST: readonly ViewComponentDefinition[] = [
+  INTERACTIVE_IMAGES,
+  BEFORE_AFTER,
+  SNOW_CALCULATOR,
+  LEAD_BUTTON,
+  BADGE,
+  KICKER,
+];
 
 // Объект без прототипа: имена приходят из разметки, и имя вроде `constructor`
 // не должно «находить» унаследованный член Object.prototype.

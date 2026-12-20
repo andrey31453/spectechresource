@@ -25,7 +25,7 @@ type ContentPart =
 - `block` — `parseBlock(attrs, body)`;
 - `leaf` — `parseLeaf(value)`.
 
-Компоненты: `InteractiveImages` (block), `lead-button` и `badge` (leaf; файлы `LeadButton.vue`, `Badge.vue`).
+Компоненты: `InteractiveImages`, `BeforeAfter` и `SnowCalculator` (block), `lead-button`, `badge` и `kicker` (leaf; файлы `LeadButton.vue`, `Badge.vue`, `Kicker.vue`).
 Один реестр используют сервер (валидация и рендер), клиент (рендер и ленивая загрузка) и админка (вкладка «Компоненты»).
 
 ## Парсер и валидатор

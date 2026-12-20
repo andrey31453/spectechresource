@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   BADGE,
+  BEFORE_AFTER,
   getViewComponent,
   INTERACTIVE_IMAGES,
+  KICKER,
   LEAD_BUTTON,
+  SNOW_CALCULATOR,
   VIEW_COMPONENT_LIST,
+  type BeforeAfterData,
   type InteractiveImagesData,
+  type SnowCalculatorData,
 } from "#shared/view-components";
 import { renderContentParts, validateContent } from "~~/server/utils/content-render";
 
@@ -13,16 +18,37 @@ function parse(body: string, attrs: Record<string, string> = {}) {
   return INTERACTIVE_IMAGES.parseBlock(attrs, body);
 }
 
+function parseBeforeAfter(body: string, attrs: Record<string, string> = {}) {
+  return BEFORE_AFTER.parseBlock(attrs, body);
+}
+
+function parseSnowCalculator(attrs: Record<string, string> = {}, body = "") {
+  return SNOW_CALCULATOR.parseBlock(attrs, body);
+}
+
 describe("реестр вью-компонентов", () => {
-  it("содержит блочный и листовые шорткоды по имени", () => {
-    expect(VIEW_COMPONENT_LIST.map((component) => component.name)).toEqual(["InteractiveImages", "lead-button", "badge"]);
+  it("содержит блочные и листовые шорткоды по имени", () => {
+    expect(VIEW_COMPONENT_LIST.map((component) => component.name)).toEqual([
+      "InteractiveImages",
+      "BeforeAfter",
+      "SnowCalculator",
+      "lead-button",
+      "badge",
+      "kicker",
+    ]);
     expect(getViewComponent("InteractiveImages")).toBe(INTERACTIVE_IMAGES);
+    expect(getViewComponent("BeforeAfter")).toBe(BEFORE_AFTER);
+    expect(getViewComponent("SnowCalculator")).toBe(SNOW_CALCULATOR);
+    expect(getViewComponent("kicker")).toBe(KICKER);
     expect(getViewComponent("lead-button")?.kind).toBe("leaf");
     expect(getViewComponent("Nope")).toBeUndefined();
   });
 
-  it("пример из реестра проходит проверку", () => {
+  it("примеры из реестра проходят проверку", () => {
     expect(validateContent(INTERACTIVE_IMAGES.example)).toBeNull();
+    expect(validateContent(BEFORE_AFTER.example)).toBeNull();
+    expect(validateContent(SNOW_CALCULATOR.example)).toBeNull();
+    expect(validateContent(KICKER.example)).toBeNull();
   });
 });
 
@@ -109,13 +135,153 @@ describe("InteractiveImages: разбор тела", () => {
   });
 });
 
+describe("BeforeAfter: разбор тела", () => {
+  const body = [
+    "before: /uploads/2026/12/parkovka-do.jpg",
+    "beforeAlt: Парковка до уборки",
+    "after: /uploads/2026/12/parkovka-posle.jpg",
+    "afterAlt: Парковка после вывоза",
+    "caption: Парковка торгового центра: до и после.",
+    "step: погрузчик грузит снег в самосвалы",
+    "step: самосвалы вывозят снег на полигон",
+  ].join("\n");
+
+  it("собирает два кадра, подпись и шаги", () => {
+    const result = parseBeforeAfter(body, { stepsTitle: "Что между кадрами", cta: "Заказать вывоз" });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const data = result.data as BeforeAfterData;
+    expect(data).toMatchObject({
+      before: "/uploads/2026/12/parkovka-do.jpg",
+      beforeAlt: "Парковка до уборки",
+      after: "/uploads/2026/12/parkovka-posle.jpg",
+      afterAlt: "Парковка после вывоза",
+      caption: "Парковка торгового центра: до и после.",
+      stepsTitle: "Что между кадрами",
+      cta: "Заказать вывоз",
+      beforeLabel: "ДО",
+      afterLabel: "ПОСЛЕ",
+      kicker: null,
+      title: null,
+      lead: null,
+    });
+    expect(data.steps).toEqual(["погрузчик грузит снег в самосвалы", "самосвалы вывозят снег на полигон"]);
+  });
+
+  it("принимает кикер, заголовок и подводку", () => {
+    const result = parseBeforeAfter(body, {
+      kicker: "Результат",
+      title: "Парковка до и после вывоза снега",
+      lead: "Двигайте ползунок.",
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data as BeforeAfterData).toMatchObject({
+      kicker: "Результат",
+      title: "Парковка до и после вывоза снега",
+      lead: "Двигайте ползунок.",
+    });
+  });
+
+  it("подписи кадров задаются атрибутами", () => {
+    const result = parseBeforeAfter(body, { beforeLabel: "Было", afterLabel: "Стало" });
+    expect(result.ok && (result.data as BeforeAfterData).beforeLabel).toBe("Было");
+    expect(result.ok && (result.data as BeforeAfterData).afterLabel).toBe("Стало");
+  });
+
+  it("требует оба кадра", () => {
+    expect(parseBeforeAfter("after: /uploads/2026/12/a.jpg")).toMatchObject({ ok: false });
+    expect(parseBeforeAfter("before: /uploads/2026/12/a.jpg")).toMatchObject({ ok: false });
+  });
+
+  it("отклоняет небезопасный адрес изображения", () => {
+    expect(parseBeforeAfter("before: javascript:alert(1)\nafter: /uploads/2026/12/a.jpg")).toMatchObject({ ok: false });
+  });
+
+  it("отклоняет неизвестный атрибут и ключ", () => {
+    expect(parseBeforeAfter(body, { mode: "one" })).toMatchObject({ ok: false });
+    expect(parseBeforeAfter("before: /uploads/2026/12/a.jpg\nafter: /uploads/2026/12/b.jpg\ncolor: red")).toMatchObject({ ok: false });
+  });
+
+  it("ограничивает число пунктов", () => {
+    const many = [
+      "before: /uploads/2026/12/a.jpg",
+      "after: /uploads/2026/12/b.jpg",
+      ...Array.from({ length: 9 }, (_, index) => `step: пункт ${index}`),
+    ].join("\n");
+    expect(parseBeforeAfter(many)).toMatchObject({ ok: false });
+  });
+});
+
+describe("SnowCalculator: разбор атрибутов", () => {
+  it("подставляет значения по умолчанию без атрибутов", () => {
+    const result = parseSnowCalculator();
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const data = result.data as SnowCalculatorData;
+    expect(data).toMatchObject({
+      truckVolume: 20,
+      trucksPerBatch: 10,
+      cta: "Получить цену на",
+    });
+    expect(data.title).toBe("Сколько снега и сколько самосвалов нужно");
+    expect(data.lead.length).toBeGreaterThan(0);
+  });
+
+  it("читает заголовок, подводку и настройки", () => {
+    const result = parseSnowCalculator({
+      title: "Калькулятор",
+      lead: "Подводка под заголовком",
+      truckVolume: "30",
+      trucksPerBatch: "5",
+      cta: "Заказать вывоз",
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data as SnowCalculatorData).toEqual({
+      title: "Калькулятор",
+      lead: "Подводка под заголовком",
+      truckVolume: 30,
+      trucksPerBatch: 5,
+      cta: "Заказать вывоз",
+    });
+  });
+
+  it("отклоняет неизвестный атрибут и нечисловые значения", () => {
+    expect(parseSnowCalculator({ mode: "one" })).toMatchObject({ ok: false });
+    expect(parseSnowCalculator({ truckVolume: "20.5" })).toMatchObject({ ok: false });
+    expect(parseSnowCalculator({ truckVolume: "0" })).toMatchObject({ ok: false });
+    expect(parseSnowCalculator({ trucksPerBatch: "200" })).toMatchObject({ ok: false });
+  });
+
+  it("отклоняет тело, длинные и небезопасные тексты", () => {
+    expect(parseSnowCalculator({}, "truckVolume: 20")).toMatchObject({ ok: false });
+    expect(parseSnowCalculator({ cta: "a".repeat(61) })).toMatchObject({ ok: false });
+    expect(parseSnowCalculator({ cta: "a[b" })).toMatchObject({ ok: false });
+    expect(parseSnowCalculator({ title: "a".repeat(121) })).toMatchObject({ ok: false });
+    expect(parseSnowCalculator({ lead: "a".repeat(321) })).toMatchObject({ ok: false });
+    expect(parseSnowCalculator({ title: "a[b" })).toMatchObject({ ok: false });
+  });
+
+  it("работает через валидатор и рендер как блочный шорткод", () => {
+    const content = `## Калькулятор\n\n${SNOW_CALCULATOR.example}`;
+    expect(validateContent(content)).toBeNull();
+    const parts = renderContentParts(content);
+    expect(parts.map((part) => (part.kind === "component" ? "component" : "html"))).toEqual(["html", "component"]);
+    expect(parts[1]).toMatchObject({ kind: "component", name: "SnowCalculator" });
+  });
+});
+
 describe("листовые шорткоды", () => {
   it("проверяют текст", () => {
     expect(LEAD_BUTTON.parseLeaf("Рассчитать стоимость")).toEqual({ ok: true, data: { label: "Рассчитать стоимость" } });
     expect(BADGE.parseLeaf("❄ ЗИМА")).toEqual({ ok: true, data: { label: "❄ ЗИМА" } });
+    expect(KICKER.parseLeaf("Техника")).toEqual({ ok: true, data: { label: "Техника" } });
     expect(LEAD_BUTTON.parseLeaf("  ")).toMatchObject({ ok: false });
     expect(BADGE.parseLeaf("a".repeat(81))).toMatchObject({ ok: false });
     expect(BADGE.parseLeaf("a[b")).toMatchObject({ ok: false });
+    expect(KICKER.parseLeaf("")).toMatchObject({ ok: false });
   });
 
   it("работают через валидатор и рендер как обычные шорткоды", () => {
@@ -125,6 +291,15 @@ describe("листовые шорткоды", () => {
     expect(parts.map((part) => part.kind === "component" ? "component" : "html")).toEqual(["component", "html", "component"]);
     expect(validateContent("[badge:]")).toMatch(/badge/);
     expect(validateContent("[unknown-x:Привет]")).toMatch(/Неизвестный шорткод/);
+  });
+
+  it("кикер идёт отдельной строкой перед заголовком", () => {
+    const content = "[kicker:Техника]\n\n## Техника для вывоза снега в Москве";
+    expect(validateContent(content)).toBeNull();
+    const parts = renderContentParts(content);
+    expect(parts[0]).toMatchObject({ kind: "component", name: "kicker", data: { label: "Техника" } });
+    expect(parts[1]).toMatchObject({ kind: "html" });
+    expect(validateContent("Текст [kicker:Техника] в строке")).not.toBeNull();
   });
 });
 
