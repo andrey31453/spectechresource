@@ -6,10 +6,12 @@ import {
   INTERACTIVE_IMAGES,
   KICKER,
   LEAD_BUTTON,
+  SEASON_CONTRACT,
   SNOW_CALCULATOR,
   VIEW_COMPONENT_LIST,
   type BeforeAfterData,
   type InteractiveImagesData,
+  type SeasonContractData,
   type SnowCalculatorData,
 } from "#shared/view-components";
 import { renderContentParts, validateContent } from "~~/server/utils/content-render";
@@ -26,12 +28,17 @@ function parseSnowCalculator(attrs: Record<string, string> = {}, body = "") {
   return SNOW_CALCULATOR.parseBlock(attrs, body);
 }
 
+function parseSeasonContract(attrs: Record<string, string> = {}, body = "") {
+  return SEASON_CONTRACT.parseBlock(attrs, body);
+}
+
 describe("реестр вью-компонентов", () => {
   it("содержит блочные и листовые шорткоды по имени", () => {
     expect(VIEW_COMPONENT_LIST.map((component) => component.name)).toEqual([
       "InteractiveImages",
       "BeforeAfter",
       "SnowCalculator",
+      "SeasonContract",
       "lead-button",
       "badge",
       "kicker",
@@ -39,6 +46,7 @@ describe("реестр вью-компонентов", () => {
     expect(getViewComponent("InteractiveImages")).toBe(INTERACTIVE_IMAGES);
     expect(getViewComponent("BeforeAfter")).toBe(BEFORE_AFTER);
     expect(getViewComponent("SnowCalculator")).toBe(SNOW_CALCULATOR);
+    expect(getViewComponent("SeasonContract")).toBe(SEASON_CONTRACT);
     expect(getViewComponent("kicker")).toBe(KICKER);
     expect(getViewComponent("lead-button")?.kind).toBe("leaf");
     expect(getViewComponent("Nope")).toBeUndefined();
@@ -48,6 +56,7 @@ describe("реестр вью-компонентов", () => {
     expect(validateContent(INTERACTIVE_IMAGES.example)).toBeNull();
     expect(validateContent(BEFORE_AFTER.example)).toBeNull();
     expect(validateContent(SNOW_CALCULATOR.example)).toBeNull();
+    expect(validateContent(SEASON_CONTRACT.example)).toBeNull();
     expect(validateContent(KICKER.example)).toBeNull();
   });
 });
@@ -270,6 +279,82 @@ describe("SnowCalculator: разбор атрибутов", () => {
     const parts = renderContentParts(content);
     expect(parts.map((part) => (part.kind === "component" ? "component" : "html"))).toEqual(["html", "component"]);
     expect(parts[1]).toMatchObject({ kind: "component", name: "SnowCalculator" });
+  });
+});
+
+describe("SeasonContract: разбор тела и атрибутов", () => {
+  const body = [
+    "point: подаём технику по договору раньше разовых заказов",
+    "point: цена фиксируется на весь сезон",
+  ].join("\n");
+
+  it("подставляет кикер и кнопку по умолчанию", () => {
+    const result = parseSeasonContract({ title: "Снегопад в прогнозе" }, body);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data as SeasonContractData).toMatchObject({
+      kicker: "Договор на сезон",
+      title: "Снегопад в прогнозе",
+      cta: "Обсудить договор на сезон",
+      lead: null,
+      pointsTitle: null,
+      note: null,
+    });
+    expect((result.data as SeasonContractData).points).toEqual([
+      "подаём технику по договору раньше разовых заказов",
+      "цена фиксируется на весь сезон",
+    ]);
+  });
+
+  it("читает заголовки, подводку, сноску и пункты", () => {
+    const result = parseSeasonContract(
+      {
+        kicker: "Сезон",
+        title: "Снегопад в прогнозе",
+        lead: "Подводка",
+        pointsTitle: "Что даёт договор",
+        cta: "Обсудить",
+        note: "С НДС",
+      },
+      body,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data as SeasonContractData).toMatchObject({
+      kicker: "Сезон",
+      title: "Снегопад в прогнозе",
+      lead: "Подводка",
+      pointsTitle: "Что даёт договор",
+      cta: "Обсудить",
+      note: "С НДС",
+    });
+  });
+
+  it("требует заголовок и хотя бы один пункт", () => {
+    expect(parseSeasonContract({}, body)).toMatchObject({ ok: false });
+    expect(parseSeasonContract({ title: "Заголовок" }, "")).toMatchObject({ ok: false });
+  });
+
+  it("отклоняет неизвестный атрибут и ключ", () => {
+    expect(parseSeasonContract({ title: "X", mode: "one" }, body)).toMatchObject({ ok: false });
+    expect(parseSeasonContract({ title: "X" }, "color: red")).toMatchObject({ ok: false });
+  });
+
+  it("ограничивает длины и число пунктов, запрещает скобки", () => {
+    expect(parseSeasonContract({ title: "a".repeat(161) }, body)).toMatchObject({ ok: false });
+    expect(parseSeasonContract({ title: "a[b" }, body)).toMatchObject({ ok: false });
+    expect(parseSeasonContract({ title: "X", kicker: "a".repeat(41) }, body)).toMatchObject({ ok: false });
+    expect(parseSeasonContract({ title: "X" }, `point: ${"a".repeat(221)}`)).toMatchObject({ ok: false });
+    expect(parseSeasonContract({ title: "X" }, "point: a[b")).toMatchObject({ ok: false });
+    expect(parseSeasonContract({ title: "X" }, Array.from({ length: 7 }, (_, index) => `point: пункт ${index}`).join("\n"))).toMatchObject({ ok: false });
+  });
+
+  it("работает через валидатор и рендер как блочный шорткод", () => {
+    const content = `## Заголовок\n\n${SEASON_CONTRACT.example}`;
+    expect(validateContent(content)).toBeNull();
+    const parts = renderContentParts(content);
+    expect(parts.map((part) => (part.kind === "component" ? "component" : "html"))).toEqual(["html", "component"]);
+    expect(parts[1]).toMatchObject({ kind: "component", name: "SeasonContract" });
   });
 });
 

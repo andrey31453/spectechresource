@@ -515,6 +515,140 @@ export const SNOW_CALCULATOR: BlockComponentDefinition = {
   parseBlock: parseSnowCalculator,
 };
 
+// ─────────────────────────── SeasonContract ───────────────────────────
+
+export interface SeasonContractData {
+  /** Кикер полосы (тёмный тон), по умолчанию «Договор на сезон». */
+  kicker: string;
+  /** Заголовок блока (h2 на тёмной полосе). */
+  title: string;
+  /** Подводка под заголовком. */
+  lead: string | null;
+  /** Заголовок над списком пунктов; без него панель начинается со списка. */
+  pointsTitle: string | null;
+  /** Пункты «что даёт договор» (строки `point:`, до 6). */
+  points: string[];
+  /** Подпись кнопки заявки. */
+  cta: string;
+  /** Необязательная сноска под списком. */
+  note: string | null;
+}
+
+const SEASON_CONTRACT_ATTRS = new Set(["kicker", "title", "lead", "pointsTitle", "cta", "note"]);
+const SEASON_POINT_KEYS = new Set(["point"]);
+const MAX_SEASON_KICKER_LENGTH = 40;
+const MAX_SEASON_TITLE_LENGTH = 160;
+const MAX_SEASON_LEAD_LENGTH = 600;
+const MAX_SEASON_POINTS_TITLE_LENGTH = 120;
+const MAX_SEASON_NOTE_LENGTH = 240;
+const MAX_SEASON_CTA_LENGTH = 60;
+const MAX_SEASON_POINT_LENGTH = 220;
+const MAX_SEASON_POINTS = 6;
+const DEFAULT_SEASON_KICKER = "Договор на сезон";
+const DEFAULT_SEASON_CTA = "Обсудить договор на сезон";
+
+/** Однострочное значение: без квадратных скобок и в пределах длины, либо `null` (пустое). */
+function seasonText(
+  raw: string | undefined,
+  max: number,
+  key: string,
+): { ok: true; value: string | null } | { ok: false; message: string } {
+  const value = (raw ?? "").trim();
+  if (!value) return { ok: true, value: null };
+  if (value.length > max) return { ok: false, message: `${key} — не больше ${max} символов` };
+  if (/[[\]]/.test(value)) return { ok: false, message: `${key}: уберите квадратные скобки` };
+  return { ok: true, value };
+}
+
+function parseSeasonContract(
+  attrs: Record<string, string>,
+  body: string,
+): ViewComponentParseResult {
+  for (const key of Object.keys(attrs)) {
+    if (!SEASON_CONTRACT_ATTRS.has(key)) return { ok: false, message: `Неизвестный атрибут «${key}»` };
+  }
+
+  const kicker = (attrs.kicker ?? DEFAULT_SEASON_KICKER).trim() || DEFAULT_SEASON_KICKER;
+  if (kicker.length > MAX_SEASON_KICKER_LENGTH) return { ok: false, message: `kicker — не больше ${MAX_SEASON_KICKER_LENGTH} символов` };
+  if (/[[\]]/.test(kicker)) return { ok: false, message: "kicker: уберите квадратные скобки" };
+
+  const title = (attrs.title ?? "").trim();
+  if (!title) return { ok: false, message: "Укажите заголовок title" };
+  if (title.length > MAX_SEASON_TITLE_LENGTH) return { ok: false, message: `title — не больше ${MAX_SEASON_TITLE_LENGTH} символов` };
+  if (/[[\]]/.test(title)) return { ok: false, message: "title: уберите квадратные скобки" };
+
+  const lead = seasonText(attrs.lead, MAX_SEASON_LEAD_LENGTH, "lead");
+  if (!lead.ok) return lead;
+
+  const pointsTitle = seasonText(attrs.pointsTitle, MAX_SEASON_POINTS_TITLE_LENGTH, "pointsTitle");
+  if (!pointsTitle.ok) return pointsTitle;
+
+  const note = seasonText(attrs.note, MAX_SEASON_NOTE_LENGTH, "note");
+  if (!note.ok) return note;
+
+  const cta = (attrs.cta ?? DEFAULT_SEASON_CTA).trim() || DEFAULT_SEASON_CTA;
+  if (cta.length > MAX_SEASON_CTA_LENGTH) return { ok: false, message: `cta — не больше ${MAX_SEASON_CTA_LENGTH} символов` };
+  if (/[[\]]/.test(cta)) return { ok: false, message: "cta: уберите квадратные скобки" };
+
+  const points: string[] = [];
+  for (const raw of body.replace(/\r\n/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("[[")) return { ok: false, message: `Неизвестная строка «${line}»` };
+
+    const kv = /^([A-Za-z][A-Za-z0-9]*)\s*:\s*(.*)$/.exec(line);
+    if (!kv) return { ok: false, message: `Неизвестная строка «${line}»` };
+
+    const key = kv[1]!;
+    const value = kv[2]!.trim();
+    if (!SEASON_POINT_KEYS.has(key)) return { ok: false, message: `Неизвестный ключ «${key}»` };
+    if (!value) return { ok: false, message: "point: укажите текст пункта" };
+    if (value.length > MAX_SEASON_POINT_LENGTH) return { ok: false, message: `point — не больше ${MAX_SEASON_POINT_LENGTH} символов` };
+    if (/[[\]]/.test(value)) return { ok: false, message: "point: уберите квадратные скобки" };
+    if (points.length >= MAX_SEASON_POINTS) return { ok: false, message: `Не больше ${MAX_SEASON_POINTS} пунктов` };
+
+    points.push(value);
+  }
+
+  if (!points.length) return { ok: false, message: "Добавьте хотя бы один пункт (строка point:)" };
+
+  return {
+    ok: true,
+    data: {
+      kicker,
+      title,
+      lead: lead.value,
+      pointsTitle: pointsTitle.value,
+      points,
+      cta,
+      note: note.value,
+    } satisfies SeasonContractData,
+  };
+}
+
+const SEASON_CONTRACT_EXAMPLE = `[[SeasonContract kicker="Договор на сезон" title="Снегопад в прогнозе: самосвалы лучше закрепить заранее" lead="Закрепите технику за площадкой заранее: в сильный снегопад машины уходят по договорам." pointsTitle="Что даёт договор на сезон" cta="Обсудить договор на сезон" note="Договор и закрывающие документы — с НДС."]]
+
+point: подаём технику по договору раньше разовых заказов
+point: цена за рейс, смену и кубометр фиксируется на весь сезон
+point: график согласуем заранее, включая ночные смены
+
+[[/SeasonContract]]`;
+
+export const SEASON_CONTRACT: BlockComponentDefinition = {
+  name: "SeasonContract",
+  component: "SeasonContract",
+  kind: "block",
+  title: "Договор на сезон",
+  summary:
+    "Тёмная полоса во всю ширину: слева кикер, заголовок, подводка и кнопка заявки; справа панель «что даёт договор» с нумерованными пунктами. Тело — строки `point:` (до 6); настройки — атрибуты kicker, title, lead, pointsTitle, cta, note.",
+  fields: [
+    { key: "point", title: "Пункт списка", required: true, description: "Один пункт «что даёт договор»; повторяется до 6 раз." },
+  ],
+  blocks: [],
+  example: SEASON_CONTRACT_EXAMPLE,
+  parseBlock: parseSeasonContract,
+};
+
 // ─────────────────────────── Листовые: кнопка и плашка ───────────────────────────
 
 function parseLeafText(value: string): ViewComponentParseResult {
@@ -567,6 +701,7 @@ export const VIEW_COMPONENT_LIST: readonly ViewComponentDefinition[] = [
   INTERACTIVE_IMAGES,
   BEFORE_AFTER,
   SNOW_CALCULATOR,
+  SEASON_CONTRACT,
   LEAD_BUTTON,
   BADGE,
   KICKER,
