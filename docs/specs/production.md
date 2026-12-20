@@ -99,3 +99,13 @@ pg_dump и JSON прежних id/slug/gallery в `/opt/spectech/backups/covers-
   дубли (оставляет опубликованную карточку с категорией и большим числом характеристик), переносит заявки
   на оставшуюся карточку и проверяет, что дублей не осталось. Файл прежних строк пишется в
   `/opt/spectech/backups/product-duplicates-*.json`; другие таблицы не меняются.
+- Описания категорий (текстовые поля `description`, `descriptionTop`, `shortDesc`, `worksPerformed`,
+  `seoTitle`, `seoDescription`, `seoText`) переносятся отдельным workflow `Sync production category
+  descriptions` с фразой `SYNC CATEGORY DESCRIPTIONS`. Payload — JSON из
+  `deploy/export-category-descriptions.ts` (можно сузить `--fields=…` до изменённых полей); фото, на
+  которые ссылаются тексты, едут в `category-descriptions.tar.gz` из release (`photos_release`).
+  Workflow делает `pg_dump`, распаковывает фото в `/opt/spectech/shared/uploads` (существующие файлы
+  не заменяются — сверка `cmp`), затем `deploy/sync-category-descriptions.ts` проверяет наличие всех
+  вариантов фото и в одной транзакции меняет только перечисленные поля указанных категорий; прежние
+  значения пишутся в `/opt/spectech/backups/category-descriptions-*.json`, конкурентное изменение
+  отменяет транзакцию. Откат: вернуть поля из JSON после проверки отсутствия последующих правок.

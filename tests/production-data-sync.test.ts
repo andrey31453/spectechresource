@@ -22,6 +22,14 @@ const bannerWorkflow = readFileSync(
   new URL("../.github/workflows/production-home-banner.yml", import.meta.url),
   "utf8",
 );
+const descriptionsScript = readFileSync(
+  new URL("../deploy/sync-category-descriptions.ts", import.meta.url),
+  "utf8",
+);
+const descriptionsWorkflow = readFileSync(
+  new URL("../.github/workflows/production-category-descriptions.yml", import.meta.url),
+  "utf8",
+);
 
 describe("production about content sync", () => {
   it("requires the explicit confirmation and writes only about content", () => {
@@ -72,5 +80,23 @@ describe("production home banner sync", () => {
     expect(bannerWorkflow).toContain("CONFIRM_BANNER='SYNC HOME BANNER'");
     expect(bannerWorkflow).toContain("group: production-deploy");
     expect(bannerWorkflow).toContain("cancel-in-progress: false");
+  });
+});
+
+describe("production category descriptions sync", () => {
+  it("requires the explicit confirmation, a backup path and touches only category text fields", () => {
+    expect(descriptionsScript).toContain('CONFIRM_CATEGORY_DESCRIPTIONS !== "SYNC CATEGORY DESCRIPTIONS"');
+    expect(descriptionsScript).toContain('backupPath?.startsWith("/opt/spectech/backups/")');
+    expect(descriptionsScript).toContain("tx.category.updateMany");
+    expect(descriptionsScript).toContain("uploadGroupPaths");
+    expect(descriptionsScript).not.toMatch(/prisma\.(product|page|lead|adminUser|banner|review|thankLetter|faqItem|city|siteSettings)\.(create|update|delete|upsert)/);
+    expect(descriptionsScript).not.toMatch(/category\.(create|delete|upsert)/);
+  });
+
+  it("backs up the database and stays serial with deploy", () => {
+    expect(descriptionsWorkflow).toContain("pg_dump -Fc spectech");
+    expect(descriptionsWorkflow).toContain("CONFIRM_CATEGORY_DESCRIPTIONS='SYNC CATEGORY DESCRIPTIONS'");
+    expect(descriptionsWorkflow).toContain("group: production-deploy");
+    expect(descriptionsWorkflow).toContain("cancel-in-progress: false");
   });
 });
