@@ -109,7 +109,7 @@ async function remove() {
       <AdminField
         label="Текст страницы (markdown)"
         :error="fieldErrors.content"
-        hint="Заголовки ##, списки «- », цитаты «> », **жирный**, _курсив_, ссылки [текст](https://…)"
+        hint="Заголовки ##, списки «- », цитаты «> », **жирный**, _курсив_, ссылки [текст](https://…). Компоненты — вставкой [[Имя …]] (образцы: «Контент → Компоненты»)"
       >
         <textarea
           v-model="form.content"
@@ -123,7 +123,7 @@ async function remove() {
       <AdminField
         label="Нижний текст (markdown)"
         :error="fieldErrors.contentBottom"
-        hint="Выводится после связанных категорий"
+        hint="Выводится после связанных категорий. Компоненты — вставкой [[Имя …]] (образцы: «Контент → Компоненты»)"
       >
         <textarea
           v-model="form.contentBottom"

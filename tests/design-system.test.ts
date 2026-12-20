@@ -96,7 +96,7 @@ describe("shared design system", () => {
     expect(read("app/assets/css/tailwind.css")).toContain("--container-site: 90rem;");
     expect(read("app/assets/css/main.css")).toContain("--container: var(--container-site);");
     expect(read("app/assets/css/main.css")).toMatch(/body\.landing-page\s*\{\s*--shell: var\(--container-site\);/);
-    expect(read("app/pages/index.vue")).toMatch(/#faq\s*\{\s*--shell: var\(--container-site\);/);
+    expect(read("app/components/FaqSection.vue")).toContain("max-w-site px-5");
     expect(read("app/components/HomeParkCatalog.vue")).toContain("max-w-site px-5");
   });
   it("uses a subtle footer link background and flat color-based button hover", () => {
@@ -209,11 +209,13 @@ describe("shared design system", () => {
     expect(banner).toContain("h-[min(22.3005vw,428.17px)]");
     expect(banner).toContain("object-center");
     expect(banner).toContain("[&_h2]:tracking-normal");
-    expect(banner).toContain("rounded-none bg-flame");
-    expect(banner).toContain("text-[clamp(13px,0.95vw,16px)]");
-    expect(banner).toContain("inline-flex min-h-11");
-    expect(banner).toContain("[font-family:var(--font-logo)] font-black italic");
     expect(banner).not.toContain("pt-[96px]");
+    // Разметку кнопки баннера вынесли в листовой компонент `LeadButton` (единый движок шорткодов).
+    const button = read("app/components/view-components/LeadButton.vue");
+    expect(button).toContain("rounded-none bg-flame");
+    expect(button).toContain("text-[clamp(13px,0.95vw,16px)]");
+    expect(button).toContain("inline-flex min-h-11");
+    expect(button).toContain("[font-family:var(--font-logo)] font-black italic");
   });
   it("uses the same fixed 50/25/25 columns for every price table", () => {
     const prices = read("app/pages/stoimost.vue");

@@ -1,6 +1,7 @@
 import { CategoryCreateSchema } from "#shared/schemas/catalog";
 import { requireAdmin } from "../../../utils/admin-guard";
 import { readValidBody, throwConflict, throwNotFound } from "../../../utils/admin-request";
+import { assertValidContent } from "../../../utils/content-render";
 import { toAdminCategoryListItem } from "../../../utils/catalog-admin";
 import { isUniqueViolation } from "../../../utils/leads";
 import { publishedProductSlugTaken } from "../../../utils/product-slugs";
@@ -9,6 +10,11 @@ import { publishedProductSlugTaken } from "../../../utils/product-slugs";
 export default defineEventHandler(async (event) => {
   requireAdmin(event);
   const input = await readValidBody(event, CategoryCreateSchema);
+  assertValidContent({
+    descriptionTop: input.descriptionTop,
+    worksPerformed: input.worksPerformed,
+    seoText: input.seoText,
+  });
   const prisma = usePrisma();
 
   if (input.parentId) {

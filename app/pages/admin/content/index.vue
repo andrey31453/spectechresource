@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AdminContentDto } from "~/types/admin-content";
+import { VIEW_COMPONENT_LIST } from "#shared/view-components";
 
 definePageMeta({ layout: "admin" });
 
@@ -20,6 +21,7 @@ const TABS = [
   { key: "faq", label: "FAQ" },
   { key: "reviews", label: "Отзывы" },
   { key: "letters", label: "Благодарности" },
+  { key: "components", label: "Компоненты" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -34,6 +36,7 @@ const counts = computed<Record<TabKey, number>>(() => ({
   faq: content.value?.faq.length ?? 0,
   reviews: content.value?.reviews.length ?? 0,
   letters: content.value?.letters.length ?? 0,
+  components: VIEW_COMPONENT_LIST.length,
 }));
 </script>
 
@@ -77,7 +80,8 @@ const counts = computed<Record<TabKey, number>>(() => ({
         :items="content.reviews"
         @saved="refresh"
       />
-      <AdminThankLettersSection v-else :items="content.letters" @saved="refresh" />
+      <AdminThankLettersSection v-else-if="tab === 'letters'" :items="content.letters" @saved="refresh" />
+      <AdminComponentsSection v-else />
     </template>
   </div>
 </template>

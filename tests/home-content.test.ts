@@ -104,20 +104,21 @@ describe("consolidated homepage content", () => {
     for (const tag of navigation) expect(tag).not.toContain("border-");
   });
 
-  it("uses a light always-open single-column homepage FAQ and a single-column shared FAQ", () => {
-    const faq = home.slice(home.indexOf('<section id="faq"'), home.indexOf('</main>'));
-    expect(faq).toContain('id="faq" class="band on-light"');
+  it("renders one shared always-open single-column FAQ on home, category and page", () => {
+    const faq = read("app/components/FaqSection.vue");
     expect(faq).toContain("grid-cols-1 gap-4");
     expect(faq).toContain("max-h-[min(60vh,600px)]");
     expect(faq).toContain("overflow-y-auto");
-    expect(faq).toContain('[scrollbar-gutter:stable]');
-    expect(faq).toContain('role="region" aria-labelledby="faq-title" tabindex="0" data-faq-scroll');
-    expect(faq).toContain('id="faq-title"');
-    expect(faq).not.toContain("data-palette");
+    expect(faq).toContain("[scrollbar-gutter:stable]");
+    expect(faq).toContain('role="region"');
+    expect(faq).toContain("data-faq-scroll");
     expect(faq).not.toContain("<details");
     expect(faq).not.toContain("<summary");
     expect(faq).not.toContain("grid-cols-2");
-    expect(read("app/components/FaqList.vue")).toContain('class="grid grid-cols-1 gap-3"');
+    expect(home).toContain("<FaqSection");
+    expect(home).toContain('schema-key="home-faq"');
+    expect(read("app/components/CategoryLanding.vue")).toContain("<FaqSection");
+    expect(read("app/pages/[slug].vue")).toContain("<FaqSection");
   });
 
   it("keeps the primary catalog and removes redundant sections", () => {
@@ -152,7 +153,7 @@ describe("consolidated homepage content", () => {
 
   it("places all twelve approved copy blocks between the unchanged catalog and FAQ", () => {
     expect(home.indexOf('<HomeEditorialSections')).toBeGreaterThan(home.indexOf('<HomeParkCatalog'));
-    expect(home.indexOf('<HomeEditorialSections')).toBeLessThan(home.indexOf('<section id="faq"'));
+    expect(home.indexOf('<HomeEditorialSections')).toBeLessThan(home.indexOf('<FaqSection'));
     const ids = [...editorial.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
     expect(ids).toEqual(["geografiya", "podbor", "uslugi", "formaty", "vybor", "podgotovka", "smena", "poryadok", "dokumenty", "cta"]);
     expect(editorial.indexOf('id="geografiya"')).toBeLessThan(editorial.indexOf('id="podbor"'));
@@ -167,7 +168,7 @@ describe("consolidated homepage content", () => {
 
   it("keeps the final editorial CTA immediately before the homepage FAQ", () => {
     expect(editorial).toMatch(/<section id="cta"[^]*?<\/section>\s*<\/div>\s*<\/template>\s*$/);
-    expect(home).toMatch(/<HomeEditorialSections\b[^>]*\/>\s*<section id="faq"/);
+    expect(home).toMatch(/<HomeEditorialSections\b[^>]*\/>\s*<FaqSection/);
   });
 
   it("uses API descriptions with a neutral fallback in the service cards", () => {

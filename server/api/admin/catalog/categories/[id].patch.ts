@@ -1,6 +1,7 @@
 import { CategoryUpdateSchema } from "#shared/schemas/catalog";
 import { requireAdmin } from "../../../../utils/admin-guard";
 import { readValidBody, requirePathParam, throwConflict, throwFieldError, throwNotFound } from "../../../../utils/admin-request";
+import { assertValidContent } from "../../../../utils/content-render";
 import { toAdminCategoryListItem } from "../../../../utils/catalog-admin";
 import { isUniqueViolation } from "../../../../utils/leads";
 import { publishedProductSlugTaken } from "../../../../utils/product-slugs";
@@ -13,6 +14,11 @@ export default defineEventHandler(async (event) => {
   requireAdmin(event);
   const id = requirePathParam(event);
   const input = await readValidBody(event, CategoryUpdateSchema);
+  assertValidContent({
+    descriptionTop: input.descriptionTop,
+    worksPerformed: input.worksPerformed,
+    seoText: input.seoText,
+  });
   const prisma = usePrisma();
 
   const existing = await prisma.category.findUnique({

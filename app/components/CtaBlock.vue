@@ -57,10 +57,6 @@ const messengers = computed(() =>
       class="absolute inset-0"
       :class="oil ? 'bg-[#193033]' : 'bg-flame'"
     />
-    <div
-      aria-hidden="true"
-      class="absolute inset-0 [background-image:var(--site-grid-brand)] [background-size:56px_56px]"
-    />
 
     <div
       class="relative mx-auto max-w-site px-5 md:px-8"

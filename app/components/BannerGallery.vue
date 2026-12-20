@@ -9,7 +9,6 @@ const hidden = ref(false);
 const reduced = ref(false);
 const slide = computed(() => props.slides[active.value]);
 const root = ref<HTMLElement>();
-const { open } = useLeadDrawer();
 let timer: ReturnType<typeof setInterval> | undefined;
 let media: MediaQueryList | undefined;
 const blocked = computed(() => props.preview || props.slides.length < 2 || hovered.value || focused.value || paused.value || hidden.value || reduced.value);
@@ -34,11 +33,7 @@ onBeforeUnmount(() => { stop(); media?.removeEventListener("change", motion); do
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-80 max-[600px]:hidden bg-[linear-gradient(90deg,rgba(60,56,53,1)_0%,rgba(216,218,220,0)_78.125%,rgba(216,218,220,0)_100%)] mix-blend-multiply" />
       <div class="relative z-1 w-full [padding-inline:clamp(20px,5.479vw,105.2px)] lg:pt-[min(3.0083vw,57.76px)] lg:[&_h2_strong]:relative lg:[&_h2_strong]:top-[min(0.1823vw,3.5px)] lg:[&_h2_b]:relative lg:[&_h2_b]:top-[min(0.1823vw,3.5px)] [&>div>button]:whitespace-nowrap [&>div>button]:[overflow-wrap:normal] max-lg:[&_p]:max-w-full! max-[600px]:pt-6 max-[600px]:[&>div]:max-w-full!">
         <div class="min-w-0 max-w-[min(62vw,1250px)] [overflow-wrap:anywhere] max-lg:max-w-[65%] max-[600px]:max-w-full [&_h2]:m-0 [&_h2]:text-[clamp(32px,3.30257vw,63.4093px)] [&_h2]:font-bold [&_h2]:leading-none [&_h2]:tracking-normal [&_h2]:uppercase [&_h2]:text-white [&_h2_strong]:block [&_h2_strong]:text-[0.829407em] [&_h2_strong]:font-bold [&_h2_strong]:text-flame lg:[&_h2_strong]:-mt-[min(0.2266vw,4.35px)] [&_h2_b]:block [&_h2_b]:text-[0.829407em] [&_h2_b]:font-bold [&_h2_b]:text-flame lg:[&_h2_b]:-mt-[min(0.2266vw,4.35px)] [&_h3]:text-lg [&_h3]:uppercase [&_h3]:text-flame [&_p]:mt-6 [&_p]:mb-0 [&_p]:max-w-[min(23.4375vw,450px)] max-lg:[&_p]:max-w-full lg:[&_p]:mt-[min(1.6406vw,31.5px)] lg:[&_p]:ml-[min(0.1589vw,3.05px)] [&_p]:text-[clamp(17px,1.62766vw,31.2511px)] [&_p]:font-medium [&_p]:leading-[1.2] [&_p]:text-white [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:text-flame [&_a]:underline">
-          <template v-for="(part, index) in slide.parts" :key="`${slide.id}-${index}`">
-            <div v-if="part.kind === 'html'" v-html="part.html" />
-            <span v-else-if="part.kind === 'badge'" class="inline-flex max-w-full items-center rounded-full border border-flame/70 bg-flame/15 px-3 py-1 text-xs font-extrabold tracking-wide text-flame uppercase">{{ part.label }}</span>
-            <button v-else type="button" :disabled="preview" class="btn-skew mt-6 inline-flex min-h-11 max-w-full items-center justify-center rounded-none bg-flame [padding-inline:50px] text-[clamp(13px,0.95vw,16px)] leading-none [font-family:var(--font-logo)] font-black italic text-carbon transition-colors hover:bg-flame2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-70 lg:mt-[min(1.4115vw,27.1px)] lg:ml-[min(0.25vw,4.8px)]" @click="open({ sourceLabel: `Баннер: ${slide.title}`, sourceButton: part.label })">{{ part.label }}</button>
-          </template>
+          <ShortcodeContent :key="slide.id" :parts="slide.parts" :component-props="{ preview, sourceLabel: `Баннер: ${slide.title}` }" />
         </div>
       </div>
     </div>

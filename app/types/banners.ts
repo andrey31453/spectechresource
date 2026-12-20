@@ -1,2 +1,12 @@
-export type BannerPart = { kind: "html"; html: string } | { kind: "button" | "badge"; label: string };
-export interface BannerSlide { id: string; title: string; image: string; markerText: string | null; markerImage: string | null; parts: BannerPart[]; }
+import type { ContentPart } from "#shared/utils/shortcodes";
+
+export type BannerPart = ContentPart;
+
+export interface BannerSlide {
+  id: string;
+  title: string;
+  image: string;
+  markerText: string | null;
+  markerImage: string | null;
+  parts: BannerPart[];
+}

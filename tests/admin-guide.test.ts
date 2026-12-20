@@ -40,6 +40,15 @@ describe("руководство администратора", () => {
     expect(products.steps.join(" ")).toContain("корневые разделы для товаров недоступны");
     expect(products.notes.join(" ")).toContain("публикация автоматически выключается");
     expect(catalog.notes.join(" ")).toContain("Категорию с товарами нельзя сделать корневой");
+    expect(catalog.notes.join(" ")).toContain("SEO-текст» — в нижней части");
+  });
+
+  it("описывает вкладку компонентов и вставку шорткодов", () => {
+    const content = ADMIN_GUIDE.find((guide) => guide.id === "content")!;
+    const pages = ADMIN_GUIDE.find((guide) => guide.id === "pages")!;
+    expect(content.steps.join(" ")).toContain("Компоненты");
+    expect(content.notes.join(" ")).toContain("шорткодом [[Имя");
+    expect(pages.steps.join(" ")).toContain("шорткодом [[Имя");
   });
 
   it.each([

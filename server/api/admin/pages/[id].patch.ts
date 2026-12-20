@@ -1,6 +1,7 @@
 import { PageUpdateSchema } from "#shared/schemas/admin-pages";
 import { requireAdmin } from "../../../utils/admin-guard";
 import { readValidBody, requirePathParam, throwConflict, throwNotFound } from "../../../utils/admin-request";
+import { assertValidContent } from "../../../utils/content-render";
 import { savePageSlugRedirect } from "../../../utils/page-slugs";
 import { toAdminPage } from "../../../utils/pages-admin";
 import { pageCategoriesRelation, validatePageCategories } from "../../../utils/page-equipment";
@@ -14,6 +15,7 @@ export default defineEventHandler(async (event) => {
   requireAdmin(event);
   const id = requirePathParam(event);
   const input = await readValidBody(event, PageUpdateSchema);
+  assertValidContent({ content: input.content, contentBottom: input.contentBottom });
   const prisma = usePrisma();
 
   const existing = await prisma.page.findUnique({ where: { id }, select: { slug: true } });

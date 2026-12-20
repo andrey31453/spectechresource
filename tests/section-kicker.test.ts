@@ -47,7 +47,8 @@ describe("section kicker", () => {
     }
     expect(editorial.match(/tone="dark"/g)).toHaveLength(5);
     expect(read("app/components/HomeParkCatalog.vue")).not.toContain("<SectionKicker");
-    expect(read("app/pages/index.vue")).toContain('<SectionKicker text="Вопросы"');
+    expect(read("app/components/FaqSection.vue")).toContain("<SectionKicker");
+    expect(read("app/pages/index.vue")).toContain("<FaqSection");
     const about = read("app/components/AboutCompany.vue");
     expect(about.match(/<SectionKicker\b/g)).toHaveLength(3);
     expect(about).toContain('<SectionKicker text="Преимущества" tone="dark"');

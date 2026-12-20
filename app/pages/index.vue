@@ -38,19 +38,7 @@ useHead({
   link: [{ rel: "stylesheet", href: "/landing/style.css", key: "landing-style", tagPriority: "low" }],
 });
 
-if (faq.value.length) {
-  useJsonLd("home-faq", {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faq.value.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  });
-}
-
-/** Keep the legacy FAQ stylesheet after Vite's injected styles in development. */
+/** Keep the legacy landing stylesheet after Vite's injected styles in development. */
 function moveStyleLast() {
   const link = document.head.querySelector<HTMLLinkElement>('link[data-hid="landing-style"]');
   if (!link || link === document.head.lastElementChild) return;
@@ -79,99 +67,16 @@ onBeforeUnmount(() => {
 
       <HomeEditorialSections :products="home?.products ?? []" :services="services" />
 
-      <section id="faq" class="band on-light">
-        <div class="shell">
-          <SectionKicker text="Вопросы" />
-          <h2 id="faq-title" class="h2">Частые вопросы об аренде</h2>
-          <p class="lead mt-4 max-w-4xl">
-            Собрали то, что чаще всего спрашивают до подписания договора: про
-            смену, топливо, доставку, документы и замену техники.
-          </p>
-          <div class="mt-10 grid max-h-[min(60vh,600px)] grid-cols-1 gap-4 overflow-y-auto pr-3 [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#333333]" role="region" aria-labelledby="faq-title" tabindex="0" data-faq-scroll>
-            <article
-              v-for="item in faq"
-              :key="item.question"
-              class="panel p-6 reveal"
-            >
-              <h3 class="h3">{{ item.question }}</h3>
-              <p class="panel__meta mt-3">{{ item.answer }}</p>
-            </article>
-          </div>
-        </div>
-      </section>
+      <FaqSection
+        id="faq"
+        :items="faq"
+        title="Частые вопросы об аренде"
+        kicker="Вопросы"
+        lead="Собрали то, что чаще всего спрашивают до подписания договора: про смену, топливо, доставку, документы и замену техники."
+        schema-key="home-faq"
+      />
 
     </main>
     <SiteFooter v-if="site" :site="site" />
   </div>
 </template>
-<style scoped>
-#faq {
-  --shell: var(--container-site);
-  --color-ink: #333;
-  --color-ink2: #4b535c;
-  --color-steel: #4b535c;
-  --color-ember-ink: #333;
-  --color-sand: #f9fafc;
-  --color-sand2: #edeff5;
-  --color-line: #e3e4e8;
-  --color-snow: #333;
-  --color-mist: #4b535c;
-  --color-flame: #ffdc00;
-  --color-flame2: #ffe45c;
-  --grad-flame: linear-gradient(#ffe45c, #ffdc00);
-  color: #333;
-  background: #f9fafc;
-  background-image: none !important;
-}
-#faq::before,
-#faq::after {
-  display: none !important;
-}
-#faq :deep(.h2) {
-  font-size: clamp(28px, 3.06vw, 58.66px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: normal;
-  text-transform: none;
-}
-#faq :deep(.h3) {
-  color: #333;
-  letter-spacing: normal;
-  text-transform: none;
-}
-#faq :deep(.panel) {
-  border-color: #e3e4e8;
-  border-radius: 8px;
-  background: #edeff5;
-  color: #333;
-  box-shadow: none;
-}
-#faq :deep(.panel__meta) {
-  color: #333;
-}
-[data-faq-scroll] {
-  scrollbar-color: #ffdc00 #e3e4e8;
-  scrollbar-width: thin;
-}
-@supports selector(::-webkit-scrollbar) {
-  [data-faq-scroll] {
-    scrollbar-color: auto;
-    scrollbar-width: auto;
-  }
-  [data-faq-scroll]::-webkit-scrollbar {
-    width: 10px;
-  }
-  [data-faq-scroll]::-webkit-scrollbar-track {
-    border-radius: 999px;
-    background: #e3e4e8;
-  }
-  [data-faq-scroll]::-webkit-scrollbar-thumb {
-    border: 2px solid #e3e4e8;
-    border-radius: 999px;
-    background: #ffdc00;
-  }
-  [data-faq-scroll]::-webkit-scrollbar-thumb:hover {
-    background: #ffe45c;
-  }
-}
-</style>

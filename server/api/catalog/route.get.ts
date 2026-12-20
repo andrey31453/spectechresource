@@ -1,6 +1,6 @@
 import type { PrismaClient } from "../../../generated/prisma/client";
 import { catalogSlugFromHref } from "../../../shared/utils/catalog-urls";
-import { renderMarkdown } from "../../utils/markdown";
+import { renderContentParts } from "../../utils/content-render";
 import { minimumShiftPrices, toCategoryCard, toFaq, toProductCard, toProductListCard, categoryHref } from "../../utils/dto";
 import { buildCategoryIndex, descendantCategoryIds, loadPublishedCategories, type CategoryIndex, type CategoryRow } from "../../utils/catalog-tree";
 import { loadCityUrlSlug } from "../../utils/site-city";
@@ -105,8 +105,8 @@ async function categoryDetail(
     nameGenitive: category.nameGenitive,
     h1: category.h1,
     shortDesc: category.shortDesc,
-    descriptionTopHtml: category.descriptionTop ? renderMarkdown(category.descriptionTop) : null,
-    worksPerformedHtml: category.worksPerformed ? renderMarkdown(category.worksPerformed) : null,
+    descriptionTopParts: renderContentParts(category.descriptionTop),
+    worksPerformedParts: renderContentParts(category.worksPerformed),
     image: category.image ?? category.gallery[0] ?? null,
     gallery: category.gallery,
     priceFrom: category.priceFrom ? category.priceFrom.toFixed(2) : null,
@@ -118,7 +118,7 @@ async function categoryDetail(
     withoutCrewAvailable: category.withoutCrewAvailable,
     seoTitle: category.seoTitle,
     seoDescription: category.seoDescription,
-    seoTextHtml: category.seoText ? renderMarkdown(category.seoText) : null,
+    seoTextParts: renderContentParts(category.seoText),
     canonicalPath: categoryHref(category.slug, citySlug),
     breadcrumbs: breadcrumbs(category, index, citySlug),
     children: children.map((child) => toCategoryCard(

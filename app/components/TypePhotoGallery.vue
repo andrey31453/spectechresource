@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { imageVariantUrl } from "#shared/utils/uploads";
-const props = defineProps<{ photos: string[]; label: string }>();
+const props = withDefaults(
+  defineProps<{ photos: string[]; label: string; /** Кикер над заголовком полосы (страницы категорий). */ kicker?: string }>(),
+  { kicker: undefined },
+);
+/** Крупный заголовок полосы, совпадает с редакционным ритмом главной. */
+const heading = "m-0! max-w-5xl text-[clamp(28px,3.8vw,64px)]! leading-[1.08]! font-medium! tracking-normal! normal-case! [overflow-wrap:anywhere]";
 const viewer = ref<HTMLDialogElement | null>(null);
 const activeIndex = ref(0);
 const activePhoto = computed(() => props.photos[activeIndex.value]);
@@ -62,7 +67,8 @@ onBeforeUnmount(close);
 
 <template>
   <section v-if="photos.length" class="section min-w-0" data-type-gallery>
-    <h2>Фото техники</h2>
+    <SectionKicker v-if="kicker" :text="kicker" />
+    <h2 :class="kicker ? heading : ''">Фото техники</h2>
     <p class="muted">Нажмите на фото, чтобы рассмотреть подробнее.</p>
     <div class="flex max-w-full gap-3 overflow-x-auto overscroll-x-contain p-1 pb-3" data-gallery-strip>
       <button

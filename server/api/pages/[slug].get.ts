@@ -1,4 +1,4 @@
-import { renderMarkdown } from "../../utils/markdown";
+import { renderContentParts } from "../../utils/content-render";
 import { categoryHref, toFaq, toProductCard, toReview, toThankLetter } from "../../utils/dto";
 import { loadCityUrlSlug } from "../../utils/site-city";
 
@@ -65,8 +65,8 @@ export default defineEventHandler(async (event) => {
     title: page.title,
     description: page.description,
     image: page.image,
-    contentHtml: page.content ? renderMarkdown(page.content) : null,
-    contentBottomHtml: page.contentBottom ? renderMarkdown(page.contentBottom) : null,
+    contentParts: renderContentParts(page.content),
+    contentBottomParts: renderContentParts(page.contentBottom),
     seoTitle: page.seoTitle,
     seoDescription: page.seoDescription,
     equipment: {

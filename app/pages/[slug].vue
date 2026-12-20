@@ -57,11 +57,7 @@ usePageSeo({
 </script>
 
 <template>
-  <div v-if="category" class="page-main">
-    <div class="container">
-      <CategoryLanding :category="category" :site="site" />
-    </div>
-  </div>
+  <CategoryLanding v-if="category" :category="category" :site="site" />
 
   <div v-else-if="product" class="page-main">
     <div class="container">
@@ -95,7 +91,7 @@ usePageSeo({
     </section>
 
     <div class="mx-auto grid max-w-site gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
-      <ServiceDescription v-if="page.contentHtml" :html="page.contentHtml" data-description-top />
+      <ServiceDescription v-if="page.contentParts.length" :parts="page.contentParts" data-description-top />
       <aside class="self-start rounded-card border border-cement-line bg-white p-6 md:p-8 lg:sticky lg:top-28">
         <p class="mb-4 font-mono text-xs uppercase tracking-widest text-ember-ink">Для предметного расчёта</p>
         <h2 class="mb-5 text-2xl font-semibold leading-tight">Расскажите об объекте</h2>
@@ -115,17 +111,12 @@ usePageSeo({
       :products="page.equipment.products"
       :price-disclaimer="site?.priceDisclaimer"
     />
-    <div v-if="page.contentBottomHtml" class="mx-auto max-w-site px-5 py-16 md:px-8 md:py-24">
-      <ServiceDescription :html="page.contentBottomHtml" data-description-bottom />
+    <div v-if="page.contentBottomParts.length" class="mx-auto max-w-site px-5 py-16 md:px-8 md:py-24">
+      <ServiceDescription :parts="page.contentBottomParts" data-description-bottom />
     </div>
 
-    <section v-if="page.faq.length" class="border-t border-cement-line bg-white">
-      <div class="mx-auto max-w-site px-5 py-16 md:px-8 md:py-24">
-        <p class="mb-4 font-mono text-xs uppercase tracking-widest text-ember-ink">До начала работ</p>
-        <h2 class="mb-8 text-3xl font-semibold tracking-tight md:text-4xl">Разберём важные вопросы</h2>
-        <FaqList :items="page.faq" with-schema />
-      </div>
-    </section>
+    <FaqSection v-if="page.faq.length" :items="page.faq" title="Разберём важные вопросы" kicker="До начала работ" schema-key="page-faq" />
+
     <section class="bg-night text-snow">
       <div class="mx-auto flex max-w-site flex-col items-start justify-between gap-8 px-5 py-16 md:px-8 md:py-20 lg:flex-row lg:items-center">
         <div class="max-w-2xl">

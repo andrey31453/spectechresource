@@ -1,5 +1,7 @@
 /** DTO публичного API. Источник: server/api/* (см. docs/specs/data-restructure.md). */
 
+import type { ContentPart } from "#shared/utils/shortcodes";
+
 export type PriceUnit = "SHIFT" | "HOUR" | "PER_METER";
 
 export interface CityDto {
@@ -78,8 +80,8 @@ export interface CategoryDetailDto {
   nameGenitive: string | null;
   h1: string | null;
   shortDesc: string | null;
-  descriptionTopHtml: string | null;
-  worksPerformedHtml: string | null;
+  descriptionTopParts: ContentPart[];
+  worksPerformedParts: ContentPart[];
   image: string | null;
   gallery: string[];
   priceFrom: string | null;
@@ -91,7 +93,7 @@ export interface CategoryDetailDto {
   withoutCrewAvailable: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
-  seoTextHtml: string | null;
+  seoTextParts: ContentPart[];
   canonicalPath: string;
   breadcrumbs: BreadcrumbDto[];
   children: CategoryCardDto[];
@@ -155,8 +157,8 @@ export interface PageDetailDto {
   title: string;
   description: string | null;
   image: string | null;
-  contentHtml: string | null;
-  contentBottomHtml: string | null;
+  contentParts: ContentPart[];
+  contentBottomParts: ContentPart[];
   seoTitle: string | null;
   seoDescription: string | null;
   equipment: {

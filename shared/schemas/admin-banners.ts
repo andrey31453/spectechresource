@@ -1,12 +1,13 @@
 import * as v from "valibot";
 import { optionalText, requiredText, sortOrderField } from "#shared/schemas/catalog";
-import { isBannerImageUrl, validBannerContent } from "#shared/utils/banners";
+import { isBannerImageUrl } from "#shared/utils/banners";
 
 const image = v.pipe(v.string("Загрузите изображение"), v.trim(), v.minLength(1, "Загрузите изображение"), v.maxLength(2048), v.check(isBannerImageUrl, "Укажите публичный путь или HTTP(S)-адрес"));
 const ids = v.pipe(v.array(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(100))), v.maxLength(1000), v.check((items) => new Set(items).size === items.length, "Значения не должны повторяться"));
 const common = {
   title: requiredText(120, "название"),
-  content: v.pipe(requiredText(4000, "текст баннера"), v.check(validBannerContent, "Шорткоды отдельной строкой: [lead-button:Текст кнопки] или [badge:❄ ЗИМА], до 80 символов")),
+  // Корректность шорткодов проверяет `assertValidContent` в хэндлере — сообщение точное, с полем.
+  content: requiredText(4000, "текст баннера"),
   image,
   markerText: optionalText(80, "текст маркера"),
   markerImage: v.pipe(optionalText(2048, "адрес значка"), v.check((url) => !url || isBannerImageUrl(url), "Укажите публичный путь или HTTP(S)-адрес")),

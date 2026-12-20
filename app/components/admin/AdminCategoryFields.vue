@@ -118,7 +118,7 @@ const parentOptions = computed(() =>
   <AdminField
     label="Описание сверху (markdown)"
     :error="errors.descriptionTop"
-    hint="Перед списком товаров"
+    hint="Перед списком товаров. Компоненты — вставкой [[Имя …]] (образцы: «Контент → Компоненты»)"
   >
     <textarea v-model="form.descriptionTop" class="field__input field__textarea" name="descriptionTop" rows="6" />
   </AdminField>
@@ -126,7 +126,7 @@ const parentOptions = computed(() =>
   <AdminField
     label="Какие работы выполняет (markdown)"
     :error="errors.worksPerformed"
-    hint="Выводится на странице категории"
+    hint="Выводится на странице категории. Компоненты — вставкой [[Имя …]]"
   >
     <textarea v-model="form.worksPerformed" class="field__input field__textarea" name="worksPerformed" rows="5" />
   </AdminField>
@@ -156,7 +156,11 @@ const parentOptions = computed(() =>
         <input v-model="form.seoDescription" class="field__input" type="text" name="seoDescription">
       </AdminField>
     </div>
-    <AdminField label="SEO-текст (markdown)" :error="errors.seoText">
+    <AdminField
+      label="SEO-текст (markdown)"
+      :error="errors.seoText"
+      hint="Нижний текст: выводится над блоком «Свяжитесь с нами». Компоненты — вставкой [[Имя …]] (образцы: «Контент → Компоненты»)"
+    >
       <textarea v-model="form.seoText" class="field__input field__textarea" name="seoText" rows="6" />
     </AdminField>
   </details>

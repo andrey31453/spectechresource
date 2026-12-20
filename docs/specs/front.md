@@ -1,5 +1,50 @@
 # Спека: фронтенд сайта (этап 5)
 
+## FAQ: один компонент (20.12.2026)
+
+Раздел FAQ вынесен в единый компонент `app/components/FaqSection.vue` и используется на главной
+(`app/pages/index.vue`, `id="faq"`, `schema-key="home-faq"`), на страницах категорий
+(`app/components/CategoryLanding.vue`, `schema-key="category-faq"`) и на услугах/страницах
+(`app/pages/[slug].vue`, `schema-key="page-faq"`). Стиль снят с главной 1:1: полоса `#F9FAFC`,
+контейнер `max-w-site px-5 py-14 md:px-8 md:py-[84px]`, кикер `SectionKicker`, `h2`
+`clamp(28px,3.06vw,58.66px)`/500, всегда раскрытые карточки `#EDEFF5` в рамке `#E3E4E8`,
+радиус 8, padding 24, жёлтая полоска 46×2 сверху (left 18), вопрос `clamp(1.1rem,2vw,1.4rem)`/700,
+ответ 0.9rem/1.6; прокрутка `min(60vh,600px)` с жёлтым скроллбаром. Прежний аккордеон
+`app/components/FaqList.vue` удалён. JSON-LD `FAQPage` строит сам `FaqSection` по `schema-key`.
+
+Проверено: `lint` 0 ошибок, `build`; тесты (`home-content`, `section-kicker`, `design-system`,
+`category-landing`) — зелёные. CDP: карточка FAQ на `/` и на категории совпадает по фону/рамке/
+радиусу/полоске, кикер с полосой `#FFDC00`; `audit:visual` — без переполнения, контраст AA.
+Не проверено: Safari/iOS и сравнение скриншотами (модель без входа изображений, §0).
+
+## Страницы категорий: ритм главной (20.12.2026)
+
+По запросу страницы категорий приведены к стилистике главной. `app/components/CategoryLanding.vue`
+собран из полноэкранных полос (`bg-white` / `bg-canvas` `#F3F4F8`), внутри — общий `shell`
+(`mx-auto w-full max-w-site px-6 py-14 md:px-12 md:py-20 lg:px-[72px]`), над каждым заголовком —
+`SectionKicker` (светлый тон: жёлтая скошенная полоса `#FFDC00`, уходящая до края страницы).
+Кикеры: интро — родительский раздел каталога из крошек (у корневой категории «Каталог»),
+далее «Подкатегории», «Техника», «Галерея», «Описание», «Работы», «Похожая техника»,
+«Вопросы и ответы». Полоса описания использует `ServiceDescription :html-class` — markdown-`h2`
+первой строки получает кегль секции полосы; у `ServiceDescription` появился необязательный
+проп `htmlClass`. Контактная полоса — обычный тёмный блок `bg-carbon text-white` с кикером
+`tone="dark"` (как «География» главной), без `oil` и без декоративной сетки; у `CtaBlock`
+убран фоновый слой `--site-grid-brand` (действует и на `/catalog`, `/kontakty`, `/stoimost`).
+Обёртка `.container` для ветки категории в `app/pages/[slug].vue` убрана, поэтому полосы идут
+от края до края. `TypePhotoGallery` получил необязательный проп `kicker`; поведение страницы
+товара не меняется. Данные, DTO, API и админка не затронуты.
+
+Проверено: `lint` 0 ошибок, `build` успешно; новые тесты `tests/category-landing.test.ts` (5)
+и тесты галереи/кикера/каталога зелёные. CDP (375/768/1280): полосы `left:0` шириной во весь
+экран, `::before` кикера `left:-100vw`, фон `rgb(255,220,0)`, гориз. переполнения нет
+(`documentElement.scrollWidth == clientWidth`); контактная полоса `bg` `rgb(38,38,38)`,
+0 узлов с `--site-grid`; `h2`/проза её — white. `audit:visual` — 0 переполнения, контраст AA,
+0 ошибок консоли, фото не битые. Флаги «за краем» `<input>/<span>` и цель 166×20 px — прежние
+(скрытая панель заявки) и совпадают с неизменённой `/catalog`.
+Не проверено: Safari/iOS и визуальная оценка по скриншотам (модель без входа изображений, §0).
+Риски: боковой отступ полос `lg:px-[72px]` не совпадает с внутренним паддингом тёмной полосы
+на других страницах — при необходимости выравнивания правится отдельно.
+
 ## Контент: удалены неиспользуемые блоки (20.12.2026)
 
 Блоки «Преимущества», «Порядок работы» и «Цифры доверия» удалены из БД и админки — на публичных
@@ -403,7 +448,7 @@ P0–P2 и открытые вопросы. Там же зафиксирован
 **Композаблы:** `useSite`, `usePageSeo` (мета + canonical), `useJsonLd`, `throwIfError`.
 **Утилиты:** `price.ts` (`formatPrice`, `formatPriceFrom`, `PRICE_UNIT_LABEL`), `routes.ts` (`typePath`, `categoryPath`,
 `servicePath`), `phone.ts` (`telHref`), `plural.ts` (`pluralRu` — «3 вида», «12 видов»).
-**Компоненты:** `SiteHeader`, `SiteFooter`, `SiteBreadcrumbs`, `CatalogGrid`, `CtaBlock`, `FaqList`,
+**Компоненты:** `SiteHeader`, `SiteFooter`, `SiteBreadcrumbs`, `CatalogGrid`, `CtaBlock`, `FaqSection`,
 `SiteButton` (внутренняя ссылка — `to`, внешняя и `tel:` — `href`; `variant` `primary`/`ghost`,
 `tone` `light`/`dark`/`on-brand`), `SiteIcon` (встроенный набор контурных иконок, неизвестное имя → `shield`),
 `SectionHead` (моно-кикер с линией, `h2` и лид; `h1` остаётся только в hero страницы).
@@ -689,7 +734,7 @@ Tailwind CSS 4.3.5 через `@tailwindcss/vite` (ADR-7). Порядок CSS в
 
 - **URL без завершающего слеша** (ADR-6); смена слагов даёт 301 через карту `Redirect` — ссылки строим только через `routes.ts`.
 - **SEO на каждой странице:** ровно один `<h1>`, мета и canonical — через `usePageSeo`, JSON-LD — `useJsonLd` с фиксированным ключом
-  (`Organization` в layout, `BreadcrumbList`, `FAQPage` в `FaqList`, `Product` на посадочной). Дубли ключей ломают разметку.
+  (`Organization` в layout, `BreadcrumbList`, `FAQPage` в `FaqSection`, `Product` на посадочной). Дубли ключей ломают разметку.
 - **Деньги — строки** (`Decimal` в БД): не приводить к числу на клиенте, форматировать `formatPrice`/`formatPriceFrom`.
 - **Заявка:** сначала `Lead` в БД, затем CRM (ADR-5); валидация одна на форму и API. Ошибку CRM пользователю не показываем как потерю заявки.
 - **Публичного кэша нет** — изменения из админки видны сразу; не включать ISR/`cache` на публичных маршрутах.
