@@ -54,7 +54,10 @@ jobs:
           tar -xzf /opt/spectech/category-descriptions.tar.gz -C /opt/spectech/category-descriptions-staging
           find /opt/spectech/category-descriptions-staging -type f -print0 | while IFS= read -r -d '' file; do
             relative=${file#/opt/spectech/category-descriptions-staging/}
-            [[ "$relative" =~ ^[0-9]{4}/[0-9]{2}/[a-f0-9-]+-(small|medium|full)\.webp$ ]] || exit 1
+            if [[ ! "$relative" =~ ^[0-9]{4}/[0-9]{2}/[a-f0-9-]+-(small|medium|full)\.webp$ ]]; then
+              echo "unexpected archive member: $relative" >&2
+              exit 1
+            fi
             target=/opt/spectech/shared/uploads/$relative
             if test -e "$target"; then cmp "$file" "$target"; else install -D -o spectech -g spectech -m 640 "$file" "$target"; fi
           done
