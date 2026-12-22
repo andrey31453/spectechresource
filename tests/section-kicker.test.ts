@@ -50,8 +50,9 @@ describe("section kicker", () => {
     expect(read("app/components/FaqSection.vue")).toContain("<SectionKicker");
     expect(read("app/pages/index.vue")).toContain("<FaqSection");
     const about = read("app/components/AboutCompany.vue");
-    expect(about.match(/<SectionKicker\b/g)).toHaveLength(3);
+    expect(about.match(/<SectionKicker\b/g)).toHaveLength(4);
     expect(about).toContain('<SectionKicker text="Преимущества" tone="dark"');
+    expect(about).toContain('<SectionKicker text="Клиенты"');
   });
 
   it("paints only the geography kicker with the flame→orange text gradient", () => {
