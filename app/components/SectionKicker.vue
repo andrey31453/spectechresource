@@ -29,7 +29,7 @@ const line =
 
 <template>
   <p
-    class="relative m-0! mb-[clamp(20px,2.6vw,50px)] inline-flex items-center font-sans leading-none font-bold tracking-normal uppercase"
+    class="relative mx-0! mt-0! mb-[clamp(20px,2.6vw,50px)] inline-flex items-center font-sans leading-none font-bold tracking-normal uppercase"
     :class="[
       tone === 'dark'
         ? 'text-[clamp(18px,1.912vw,36.72px)]! text-flame!'

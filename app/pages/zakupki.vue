@@ -94,7 +94,7 @@ const attachments = [
       <div class="mx-auto grid max-w-site gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-20">
         <div class="self-start">
           <SectionKicker text="Запрос" />
-          <h2 class="mb-5 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">Что приложить к запросу</h2>
+          <h2 class="mt-0! mb-5 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">Что приложить к запросу</h2>
           <ul class="mb-8 grid list-none gap-4 p-0 text-base leading-relaxed text-ink2">
             <li v-for="item in attachments" :key="item" class="flex gap-3">
               <span aria-hidden="true" class="mt-2.5 h-1.5 w-1.5 shrink-0 bg-flame" />
