@@ -7,7 +7,7 @@ import { toFieldErrors, type FieldError } from "./errors";
  * Ошибки сформулированы по-русски и годятся для показа у поля.
  */
 
-/** Откуда пришла заявка: блоки формы на сайте. */
+/** Откуда пришла заявка: блоки формы на сайте. `tender` — страница «Закупки». */
 export const LEAD_PLACES = [
   "hero",
   "callback",
@@ -15,9 +15,24 @@ export const LEAD_PLACES = [
   "equipment",
   "contacts",
   "footer",
+  "tender",
 ] as const;
 
 export type LeadPlace = (typeof LEAD_PLACES)[number];
+
+/** Тип запроса на странице «Закупки»: цена до публикации либо приглашение по процедуре. */
+export const LEAD_REQUEST_TYPES = ["price", "invitation"] as const;
+
+export type LeadRequestType = (typeof LEAD_REQUEST_TYPES)[number];
+
+export const LEAD_REQUEST_TYPE_LABELS: Record<LeadRequestType, string> = {
+  price: "Запрос цены (КП / НМЦК)",
+  invitation: "Приглашение к участию",
+};
+
+export function leadRequestTypeLabel(value: string): string {
+  return LEAD_REQUEST_TYPE_LABELS[value as LeadRequestType] ?? value;
+}
 
 const MAX = {
   name: 80,
@@ -27,6 +42,8 @@ const MAX = {
   url: 2048,
   utm: 200,
   categorySlug: 80,
+  organization: 200,
+  purchaseRef: 2048,
 } as const;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -67,6 +84,48 @@ const categorySlugField = v.optional(
   null,
 );
 
+/** Тип запроса по закупке: пустая строка — «не выбран», значение проверяем по списку. */
+const requestTypeField = v.optional(
+  v.pipe(
+    v.nullish(v.string()),
+    v.transform((value) => {
+      const text = typeof value === "string" ? value.trim() : "";
+      return text === "" ? null : text;
+    }),
+    v.check(
+      (value) => value === null || LEAD_REQUEST_TYPES.includes(value as LeadRequestType),
+      "Неизвестный тип запроса",
+    ),
+    v.transform((value) => (value === null ? null : (value as LeadRequestType))),
+  ),
+  null,
+);
+
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Дата без времени (`ГГГГ-ММ-ДД`) — «срок ответа» заказчика; пустая — `null`. */
+function isRealDate(value: string): boolean {
+  const match = DATE_ONLY_RE.exec(value);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+const responseDeadlineField = v.optional(
+  v.pipe(
+    v.nullish(v.string()),
+    v.transform((value) => (typeof value === "string" ? value.trim() : "")),
+    v.check((value) => value === "" || isRealDate(value), "Срок ответа — в формате ГГГГ-ММ-ДД"),
+    v.transform((value) => (value === "" ? null : value)),
+  ),
+  null,
+);
+
 export const LeadSchema = v.pipe(v.object({
   name: v.pipe(
     optionalText(MAX.name, `Имя — не больше ${MAX.name} символов`),
@@ -79,6 +138,11 @@ export const LeadSchema = v.pipe(v.object({
   ),
   email: emailField,
   comment: optionalText(MAX.comment, `Комментарий — не больше ${MAX.comment} символов`),
+  /** Поля страницы «Закупки» (place = "tender"): необязательны для других форм. */
+  requestType: requestTypeField,
+  organization: optionalText(MAX.organization, `Организация — не больше ${MAX.organization} символов`),
+  purchaseRef: optionalText(MAX.purchaseRef, `Номер или ссылка на закупку — не больше ${MAX.purchaseRef} символов`),
+  responseDeadline: responseDeadlineField,
   consent: v.literal(true, "Без согласия на обработку персональных данных заявку принять нельзя"),
   place: v.picklist(LEAD_PLACES, "Неизвестное место формы"),
   pageUrl: v.pipe(
@@ -113,6 +177,31 @@ export const LeadSchema = v.pipe(v.object({
   v.forward(
     v.partialCheck([["phone"], ["email"]], (input) => input.phone !== null || input.email !== null, "Укажите телефон или e-mail"),
     ["phone"],
+  ),
+  /**
+   * Заявка по закупке требует три поля: тип запроса, организацию и рабочий e-mail.
+   * Проверяем на уровне объекта и адресуем ошибку конкретному полю, а не форме целиком.
+   */
+  v.forward(
+    v.check(
+      (input) => input.place !== "tender" || input.requestType !== null,
+      "Выберите тип запроса — цену или приглашение к участию",
+    ),
+    ["requestType"],
+  ),
+  v.forward(
+    v.check(
+      (input) => input.place !== "tender" || input.organization !== null,
+      "Укажите организацию заказчика",
+    ),
+    ["organization"],
+  ),
+  v.forward(
+    v.check(
+      (input) => input.place !== "tender" || input.email !== null,
+      "Для заявки по закупке укажите рабочий e-mail",
+    ),
+    ["email"],
   ),
 );
 

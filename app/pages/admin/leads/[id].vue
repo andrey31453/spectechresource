@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { LEAD_STATUS_LABELS } from "#shared/schemas/leads-filters";
+import { leadRequestTypeLabel } from "#shared/schemas/leads";
 import { formatLeadDateTime } from "#shared/utils/leads-format";
 import type { AdminLeadDto, AdminLeadRetryResponse } from "~/types/admin-leads";
 import { leadPlaceLabel, leadStatusBadgeClass } from "~/utils/admin-leads";
@@ -31,6 +32,21 @@ const notice = ref<string | null>(null);
 
 /** Успешную заявку не повторяем: в CRM появился бы дубль лида. */
 const retryBlocked = computed(() => lead.value?.status === "SENT");
+
+/** Заявка из раздела «Закупки»: если заполнено хотя бы одно поле закупки. */
+const isTender = computed(() =>
+  Boolean(
+    lead.value?.requestType
+      || lead.value?.organization
+      || lead.value?.purchaseRef
+      || lead.value?.responseDeadline,
+  ),
+);
+
+/** Ссылка на закупку, только если это http(s)-адрес; иначе показываем как текст. */
+function purchaseHref(value: string): string | null {
+  return /^https?:\/\//i.test(value) ? value : null;
+}
 
 const utmRows = computed(() => {
   const item = lead.value;
@@ -108,6 +124,31 @@ async function retry() {
         <p class="lead-card__term">Комментарий</p>
         <p class="lead-card__value lead-card__value--pre">{{ lead.comment }}</p>
       </div>
+    </section>
+
+    <section v-if="isTender" class="lead-card__section">
+      <h2 class="lead-card__title">Запрос по закупке</h2>
+      <dl class="lead-card__grid">
+        <div v-if="lead.requestType" class="lead-card__row">
+          <dt class="lead-card__term">Тип запроса</dt>
+          <dd class="lead-card__value">{{ leadRequestTypeLabel(lead.requestType) }}</dd>
+        </div>
+        <div v-if="lead.organization" class="lead-card__row">
+          <dt class="lead-card__term">Организация</dt>
+          <dd class="lead-card__value">{{ lead.organization }}</dd>
+        </div>
+        <div v-if="lead.purchaseRef" class="lead-card__row">
+          <dt class="lead-card__term">Закупка</dt>
+          <dd class="lead-card__value">
+            <a v-if="purchaseHref(lead.purchaseRef)" :href="purchaseHref(lead.purchaseRef)!" target="_blank" rel="noopener">{{ lead.purchaseRef }}</a>
+            <span v-else>{{ lead.purchaseRef }}</span>
+          </dd>
+        </div>
+        <div v-if="lead.responseDeadline" class="lead-card__row">
+          <dt class="lead-card__term">Срок ответа</dt>
+          <dd class="lead-card__value">{{ lead.responseDeadline }}</dd>
+        </div>
+      </dl>
     </section>
 
     <section class="lead-card__section">

@@ -1,4 +1,5 @@
 import type { LeadStatusName } from "#shared/schemas/leads-filters";
+import { formatDateOnly } from "./leads";
 
 /**
  * DTO журнала заявок: Prisma-запись → плоский JSON для админки.
@@ -26,6 +27,11 @@ export interface AdminLeadDto extends AdminLeadListItemDto {
   sourceLabel: string | null;
   sourceButton: string | null;
   comment: string | null;
+  /** Поля заявки из раздела «Закупки». */
+  requestType: string | null;
+  organization: string | null;
+  purchaseRef: string | null;
+  responseDeadline: string | null;
   referer: string | null;
   utmSource: string | null;
   utmMedium: string | null;
@@ -61,6 +67,10 @@ export interface LeadDetailRow extends LeadListRow {
   sourceLabel?: string | null;
   sourceButton?: string | null;
   comment: string | null;
+  requestType?: string | null;
+  organization?: string | null;
+  purchaseRef?: string | null;
+  responseDeadline?: Date | null;
   referer: string | null;
   utmSource: string | null;
   utmMedium: string | null;
@@ -100,6 +110,10 @@ export function toAdminLead(lead: LeadDetailRow): AdminLeadDto {
     sourceLabel: lead.sourceLabel ?? null,
     sourceButton: lead.sourceButton ?? null,
     comment: lead.comment,
+    requestType: lead.requestType ?? null,
+    organization: lead.organization ?? null,
+    purchaseRef: lead.purchaseRef ?? null,
+    responseDeadline: formatDateOnly(lead.responseDeadline ?? null),
     referer: lead.referer,
     utmSource: lead.utmSource,
     utmMedium: lead.utmMedium,

@@ -119,6 +119,61 @@ describe("LeadSchema", () => {
   });
 });
 
+describe("tender leads", () => {
+  const tender = {
+    ...valid,
+    place: "tender",
+    phone: "",
+    requestType: "price",
+    organization: "ООО «Заказчик»",
+    email: "tender@company.ru",
+  };
+
+  it("заявка по закупке принимает тип запроса, организацию и e-mail", () => {
+    const result = v.safeParse(LeadSchema, { ...tender, purchaseRef: "№ 0123456789", responseDeadline: "2026-12-31" });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+
+    expect(result.output.requestType).toBe("price");
+    expect(result.output.organization).toBe("ООО «Заказчик»");
+    expect(result.output.purchaseRef).toBe("№ 0123456789");
+    expect(result.output.responseDeadline).toBe("2026-12-31");
+  });
+
+  it("без типа запроса, организации или e-mail отклоняет и указывает поля", () => {
+    const result = v.safeParse(LeadSchema, { ...valid, place: "tender", phone: "" });
+    expect(result.success).toBe(false);
+    if (result.success) return;
+
+    const fields = toLeadFieldErrors(result.issues).map((issue) => issue.field);
+    expect(fields).toContain("requestType");
+    expect(fields).toContain("organization");
+    expect(fields).toContain("email");
+  });
+
+  it("неизвестный тип запроса отклоняется", () => {
+    const result = v.safeParse(LeadSchema, { ...tender, requestType: "other" });
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(toLeadFieldErrors(result.issues).map((issue) => issue.field)).toContain("requestType");
+  });
+
+  it("срок ответа проверяется по формату даты", () => {
+    const bad = v.safeParse(LeadSchema, { ...tender, responseDeadline: "31.12.2026" });
+    expect(bad.success).toBe(false);
+    if (!bad.success) {
+      expect(toLeadFieldErrors(bad.issues).map((issue) => issue.field)).toContain("responseDeadline");
+    }
+
+    const empty = v.safeParse(LeadSchema, { ...tender, responseDeadline: "   " });
+    expect(empty.success && empty.output.responseDeadline).toBeNull();
+  });
+
+  it("обязательные поля закупки не влияют на другие формы", () => {
+    expect(v.safeParse(LeadSchema, valid).success).toBe(true);
+  });
+});
+
 describe("toLeadFieldErrors", () => {
   it("без телефона и e-mail выдаёт ошибку контакта", () => {
     const errors = issuesFor({ name: "", phone: "", email: "", consent: false });

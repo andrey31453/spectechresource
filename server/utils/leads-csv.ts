@@ -1,6 +1,8 @@
 import { LEAD_STATUS_LABELS } from "#shared/schemas/leads-filters";
+import { leadRequestTypeLabel } from "#shared/schemas/leads";
 import { toCsv } from "#shared/utils/csv";
 import { formatLeadDateTime } from "#shared/utils/leads-format";
+import { formatDateOnly } from "./leads";
 
 /**
  * Выгрузка журнала заявок в CSV: те же поля, что в карточке, плюс служебные.
@@ -17,6 +19,10 @@ export const LEAD_CSV_HEADERS = [
   "Телефон",
   "E-mail",
   "Комментарий",
+  "Тип запроса",
+  "Организация",
+  "Закупка",
+  "Срок ответа",
   "Форма",
   "Страница",
   "Заголовок страницы",
@@ -49,6 +55,10 @@ export interface LeadCsvSource {
   phone: string;
   email: string | null;
   comment: string | null;
+  requestType?: string | null;
+  organization?: string | null;
+  purchaseRef?: string | null;
+  responseDeadline?: Date | null;
   place: string;
   pageUrl: string;
   pageTitle: string | null;
@@ -79,6 +89,10 @@ export function leadToCsvRow(lead: LeadCsvSource): Array<string | number | null>
     lead.phone,
     lead.email,
     lead.comment,
+    lead.requestType ? leadRequestTypeLabel(lead.requestType) : null,
+    lead.organization ?? null,
+    lead.purchaseRef ?? null,
+    formatDateOnly(lead.responseDeadline ?? null),
     lead.place,
     lead.pageUrl,
     lead.pageTitle,

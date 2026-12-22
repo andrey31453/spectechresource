@@ -23,6 +23,10 @@ export interface AdminLeadDto extends AdminLeadListItemDto {
   sourceLabel: string | null;
   sourceButton: string | null;
   comment: string | null;
+  requestType: string | null;
+  organization: string | null;
+  purchaseRef: string | null;
+  responseDeadline: string | null;
   referer: string | null;
   utmSource: string | null;
   utmMedium: string | null;

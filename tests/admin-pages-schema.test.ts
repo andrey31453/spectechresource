@@ -53,7 +53,7 @@ describe("схема страницы", () => {
   });
 
   it("запрещает коды разделов сайта: такая страница никогда не откроется", () => {
-    for (const slug of ["admin", "api", "uploads", "katalog", "uslugi", "kontakty"]) {
+    for (const slug of ["admin", "api", "uploads", "katalog", "uslugi", "kontakty", "zakupki"]) {
       const fieldErrors = errors(PageCreateSchema, { ...validPage, slug });
       expect(fieldErrors).toContainEqual({
         field: "slug",

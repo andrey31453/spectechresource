@@ -354,7 +354,16 @@ model Lead {
   email   String?
   comment String?
 
-  /// Где оставлена заявка: "hero", "landing-form", "callback", "contacts".
+  /// Раздел «Закупки» (place = "tender"): тип запроса "price" (КП/НМЦК) или "invitation".
+  requestType String?
+  /// Организация заказчика — обязательна для заявок по закупкам.
+  organization String?
+  /// Номер процедуры или ссылка на извещение по закупке.
+  purchaseRef String?
+  /// Срок ответа на запрос цены/приглашение, который указал заказчик.
+  responseDeadline DateTime?
+
+  /// Где оставлена заявка: "hero", "landing-form", "callback", "contacts", "tender".
   place     String
   pageUrl   String
   pageTitle String?

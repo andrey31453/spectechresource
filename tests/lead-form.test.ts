@@ -60,6 +60,10 @@ describe("buildLeadPayload", () => {
       comment: null,
       consent: true,
       place: "hero",
+      requestType: null,
+      organization: null,
+      purchaseRef: null,
+      responseDeadline: null,
       pageUrl: "https://spectech.example/",
       pageTitle: null,
       sourceLabel: null,
@@ -74,6 +78,25 @@ describe("buildLeadPayload", () => {
       requestId: "2f0f9d3e-3a4b-4c5d-8e9f-0a1b2c3d4e5f",
       honeypot: "",
     });
+  });
+
+  it("передаёт поля заявки по закупке", () => {
+    const payload = buildLeadPayload({
+      ...base,
+      place: "tender",
+      phone: "",
+      email: "tender@company.ru",
+      requestType: "price",
+      organization: " ООО «Заказчик» ",
+      purchaseRef: "№ 0123456789",
+      responseDeadline: "2026-12-31",
+    });
+
+    expect(payload.place).toBe("tender");
+    expect(payload.requestType).toBe("price");
+    expect(payload.organization).toBe("ООО «Заказчик»");
+    expect(payload.purchaseRef).toBe("№ 0123456789");
+    expect(payload.responseDeadline).toBe("2026-12-31");
   });
 
   it("передаёт категорию, комментарий и ловушку для ботов", () => {

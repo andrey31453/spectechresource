@@ -11,6 +11,7 @@ export const LEAD_PLACE_LABELS: Record<LeadPlace, string> = {
   equipment: "Страница техники",
   contacts: "Контакты",
   footer: "Подвал сайта",
+  tender: "Закупки",
 };
 
 export function leadPlaceLabel(place: string): string {

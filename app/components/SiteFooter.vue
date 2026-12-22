@@ -77,6 +77,7 @@ const requisites = computed(() =>
               <NuxtLink :to="aboutHref" :class="link">О компании</NuxtLink>
               <NuxtLink to="/catalog" :class="link">Каталог</NuxtLink>
               <NuxtLink to="/stoimost" :class="link">Стоимость</NuxtLink>
+              <NuxtLink to="/zakupki" :class="link">Закупки</NuxtLink>
               <NuxtLink to="/kontakty" :class="link">Контакты</NuxtLink>
               <a href="/documents/dogovor-arendy-tehniki-s-ekipazhem.docx" :class="link">Договор аренды техники</a>
               <a href="/documents/kartochka-kompanii.docx" :class="link">Реквизиты (карточка компании)</a>

@@ -34,6 +34,7 @@ export default defineEventHandler(async (event) => {
     { path: "/", priority: "1.0" },
     { path: "/catalog", priority: "0.9" },
     { path: "/stoimost", priority: "0.8" },
+    { path: "/zakupki", priority: "0.7" },
     { path: "/kontakty", priority: "0.6" },
     ...categories.map((category) => ({
       path: categoryHref(category.slug, citySlug),

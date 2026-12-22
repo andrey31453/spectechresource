@@ -1,4 +1,5 @@
 import type { CrmLead } from "../utils/bitrix";
+import { leadRequestTypeLabel } from "#shared/schemas/leads";
 
 export interface MailConfig {
   apiToken: string;
@@ -28,6 +29,10 @@ export function buildMailPayload(lead: CrmLead, config: Pick<MailConfig, "from" 
     `Комментарий: ${lead.comment || "—"}`,
     `Категория: ${lead.categoryName || "—"}`,
     `Форма: ${lead.place}`,
+    `Тип запроса: ${lead.requestType ? leadRequestTypeLabel(lead.requestType) : "—"}`,
+    `Организация: ${lead.organization || "—"}`,
+    `Закупка: ${lead.purchaseRef || "—"}`,
+    `Срок ответа: ${lead.responseDeadline || "—"}`,
     `Источник: ${lead.sourceLabel || "—"}`,
     `Кнопка: ${lead.sourceButton || "—"}`,
     `Страница: ${lead.pageUrl}`,

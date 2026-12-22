@@ -1,5 +1,18 @@
 # Спека слайса `leads` — приём заявок и доставка в Битрикс24
 
+## Раздел «Закупки» — 22.12.2026
+
+Публичная страница `/zakupki` (`app/pages/zakupki.vue`, `app/components/TenderLeadForm.vue`)
+отправляет заявку с `place = "tender"`. Новые необязательные поля схемы
+(`shared/schemas/leads.ts`): `requestType` (`price` — КП/НМЦК, `invitation` — приглашение),
+`organization` (до 200), `purchaseRef` (номер или ссылка, до 2048), `responseDeadline`
+(`ГГГГ-ММ-ДД`). Для `place = "tender"` обязательны `requestType`, `organization` и непустой
+`email`; телефон остаётся необязательным. Валидация адресует ошибку конкретному полю.
+Поля сохраняются в `Lead` (nullable-столбцы, миграция `20261222120000_lead_tender_fields`),
+попадают в CRM-комментарий и текст письма Rusender, в карточку и CSV админки. Существующие
+формы (`hero`, `callback`, `equipment`, `contacts`, `footer`, `landing-form`) не меняются:
+новые поля у них пустые. Файл ТЗ в этой итерации не принимается (по согласованию).
+
 ## Источник заявки — 24.11.2026
 
 При открытии формы фиксируются URL, заголовок страницы, `sourceLabel` (главная,

@@ -89,6 +89,7 @@ const catalogActive = computed(() =>
             <NuxtLink v-for="category in categories" :key="category.id" :to="category.href" :class="[menuLink, isActive(category.href) ? menuActive : '']">{{ category.title }}</NuxtLink>
           </div>
         </details>
+        <NuxtLink to="/zakupki" :class="[navItem, isActive('/zakupki') ? 'text-flame' : '']">Закупки</NuxtLink>
         <NuxtLink :to="aboutLink" :class="[navItem, aboutActive ? 'text-flame' : '']">О компании</NuxtLink>
       </nav>
 
@@ -111,6 +112,7 @@ const catalogActive = computed(() =>
             <NuxtLink v-for="service in services" :key="service.slug" :to="service.href" :class="[menuLink, isActive(service.href) ? menuActive : '']">{{ service.title }}</NuxtLink>
             <NuxtLink to="/stoimost" :class="[menuLink, isActive('/stoimost') ? 'text-black' : '']">Стоимость</NuxtLink>
             <NuxtLink to="/#smena" :class="menuLink">Условия аренды</NuxtLink>
+            <NuxtLink to="/zakupki" :class="[menuLink, isActive('/zakupki') ? 'text-black' : '']">Закупки</NuxtLink>
             <NuxtLink :to="aboutLink" :class="menuLink">О компании</NuxtLink>
             <NuxtLink to="/kontakty" :class="[menuLink, isActive('/kontakty') ? 'text-black' : '']">Контакты</NuxtLink>
             <a :href="telHref(site.phone)" :class="menuLink">{{ displayPhone }}</a>

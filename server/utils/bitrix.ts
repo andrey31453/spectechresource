@@ -6,6 +6,8 @@
  * ответ CRM, обрезанный до 300 символов.
  */
 
+import { leadRequestTypeLabel } from "#shared/schemas/leads";
+
 export interface CrmLead {
   sourceLabel?: string | null;
   sourceButton?: string | null;
@@ -13,6 +15,11 @@ export interface CrmLead {
   phone: string;
   email: string | null;
   comment: string | null;
+  /** Поля заявки из раздела «Закупки» (place = "tender"). */
+  requestType?: string | null;
+  organization?: string | null;
+  purchaseRef?: string | null;
+  responseDeadline?: string | null;
   pageUrl: string;
   pageTitle: string | null;
   place: string;
@@ -74,6 +81,10 @@ export function mapLeadToBitrix(lead: CrmLead): BitrixLeadRequest {
   const comments = [
     lead.comment,
     `Форма: ${lead.place}`,
+    lead.requestType ? `Тип запроса: ${leadRequestTypeLabel(lead.requestType)}` : null,
+    lead.organization ? `Организация: ${lead.organization}` : null,
+    lead.purchaseRef ? `Закупка: ${lead.purchaseRef}` : null,
+    lead.responseDeadline ? `Срок ответа: ${lead.responseDeadline}` : null,
     lead.sourceLabel ? `Источник: ${lead.sourceLabel}` : null,
     lead.sourceButton ? `Кнопка: ${lead.sourceButton}` : null,
     `Страница: ${lead.pageUrl}${lead.pageTitle ? ` (${lead.pageTitle})` : ""}`,

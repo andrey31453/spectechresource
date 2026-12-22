@@ -48,6 +48,11 @@ export interface LeadPayloadInput {
   /** Абсолютный адрес страницы: схема требует `http://` или `https://`. */
   pageUrl: string;
   requestId: string;
+  /** Поля страницы «Закупки» (place = "tender"). */
+  requestType?: string | null;
+  organization?: string | null;
+  purchaseRef?: string | null;
+  responseDeadline?: string | null;
   /** Категория каталога, к которой относится заявка. */
   categorySlug?: string | null;
   /** Товар каталога, к которому относится заявка. */
@@ -76,6 +81,10 @@ export function buildLeadPayload(input: LeadPayloadInput) {
     comment: trimmedOrNull(input.comment, 2000),
     consent: input.consent,
     place: input.place,
+    requestType: trimmedOrNull(input.requestType, 20),
+    organization: trimmedOrNull(input.organization, 200),
+    purchaseRef: trimmedOrNull(input.purchaseRef, 2048),
+    responseDeadline: trimmedOrNull(input.responseDeadline, 10),
     pageUrl: input.pageUrl,
     pageTitle: trimmedOrNull(input.pageTitle, LIMITS.pageTitle),
     sourceLabel: trimmedOrNull(input.sourceLabel, 300),

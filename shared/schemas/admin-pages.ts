@@ -21,6 +21,7 @@ const RESERVED_SLUGS: readonly string[] = [
   "uslugi",
   "kontakty",
   "stoimost",
+  "zakupki",
   "_nuxt",
 ];
 /** Плоские адреса категорий и товаров начинаются с `arenda-` — страницы туда не пускаем. */

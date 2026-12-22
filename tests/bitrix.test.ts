@@ -81,6 +81,24 @@ describe("mapLeadToBitrix", () => {
     expect(fields.UTM_MEDIUM).toBe("cpc");
     expect(fields).not.toHaveProperty("UTM_CAMPAIGN");
   });
+
+  it("добавляет в комментарий поля заявки по закупке", () => {
+    const comments = String(
+      mapLeadToBitrix({
+        ...lead,
+        place: "tender",
+        requestType: "invitation",
+        organization: "ООО «Заказчик»",
+        purchaseRef: "№ 0123456789",
+        responseDeadline: "2026-12-31",
+      }).fields.COMMENTS,
+    );
+
+    expect(comments).toContain("Тип запроса: Приглашение к участию");
+    expect(comments).toContain("Организация: ООО «Заказчик»");
+    expect(comments).toContain("Закупка: № 0123456789");
+    expect(comments).toContain("Срок ответа: 2026-12-31");
+  });
 });
 
 

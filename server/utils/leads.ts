@@ -20,6 +20,16 @@ export interface LeadRefs {
   categoryName?: string | null;
 }
 
+/** `ГГГГ-ММ-ДД` → `Date` (UTC-полночь) для хранения в БД; пустая строка — `null`. */
+function parseDateOnly(value: string | null): Date | null {
+  return value ? new Date(`${value}T00:00:00.000Z`) : null;
+}
+
+/** `Date` из БД → `ГГГГ-ММ-ДД` для CRM, письма, админки и CSV. */
+export function formatDateOnly(value: Date | null): string | null {
+  return value ? value.toISOString().slice(0, 10) : null;
+}
+
 export interface LeadCreateData {
   productId?: string | null;
   requestId: string;
@@ -27,6 +37,11 @@ export interface LeadCreateData {
   phone: string;
   email: string | null;
   comment: string | null;
+  /** Поля заявки из раздела «Закупки» (place = "tender"). */
+  requestType: string | null;
+  organization: string | null;
+  purchaseRef: string | null;
+  responseDeadline: Date | null;
   place: string;
   pageUrl: string;
   pageTitle: string | null;
@@ -56,6 +71,10 @@ export function buildLeadCreateData(
     phone: input.phone ?? "",
     email: input.email,
     comment: input.comment,
+    requestType: input.requestType,
+    organization: input.organization,
+    purchaseRef: input.purchaseRef,
+    responseDeadline: parseDateOnly(input.responseDeadline),
     place: input.place,
     pageUrl: input.pageUrl,
     pageTitle: input.pageTitle,
@@ -83,6 +102,10 @@ export function toCrmLead(data: LeadCreateData, categoryName: string | null = nu
     phone: data.phone,
     email: data.email,
     comment: data.comment,
+    requestType: data.requestType,
+    organization: data.organization,
+    purchaseRef: data.purchaseRef,
+    responseDeadline: formatDateOnly(data.responseDeadline),
     pageUrl: data.pageUrl,
     pageTitle: data.pageTitle,
     sourceLabel: data.sourceLabel ?? null,
@@ -105,6 +128,10 @@ export interface LeadRecordSource {
   phone: string;
   email: string | null;
   comment: string | null;
+  requestType?: string | null;
+  organization?: string | null;
+  purchaseRef?: string | null;
+  responseDeadline?: Date | null;
   pageUrl: string;
   pageTitle: string | null;
   place: string;
@@ -124,6 +151,10 @@ export function crmLeadFromRecord(record: LeadRecordSource): CrmLead {
     phone: record.phone,
     email: record.email,
     comment: record.comment,
+    requestType: record.requestType ?? null,
+    organization: record.organization ?? null,
+    purchaseRef: record.purchaseRef ?? null,
+    responseDeadline: formatDateOnly(record.responseDeadline ?? null),
     pageUrl: record.pageUrl,
     pageTitle: record.pageTitle,
     sourceLabel: record.sourceLabel ?? null,

@@ -97,6 +97,22 @@ describe("leadsToCsv", () => {
     expect(row[LEAD_CSV_HEADERS.indexOf("Источник")]).toBe("Товар: CAT 320");
     expect(row[LEAD_CSV_HEADERS.indexOf("Кнопка")]).toBe("Заказать");
   });
+
+  it("выгружает поля заявки по закупке", () => {
+    const row = leadToCsvRow({
+      ...lead,
+      place: "tender",
+      requestType: "price",
+      organization: "ООО «Заказчик»",
+      purchaseRef: "№ 0123456789",
+      responseDeadline: new Date("2026-12-31T00:00:00.000Z"),
+    });
+
+    expect(row[LEAD_CSV_HEADERS.indexOf("Тип запроса")]).toBe("Запрос цены (КП / НМЦК)");
+    expect(row[LEAD_CSV_HEADERS.indexOf("Организация")]).toBe("ООО «Заказчик»");
+    expect(row[LEAD_CSV_HEADERS.indexOf("Закупка")]).toBe("№ 0123456789");
+    expect(row[LEAD_CSV_HEADERS.indexOf("Срок ответа")]).toBe("2026-12-31");
+  });
   it("первая строка — заголовки, дальше по строке на заявку", () => {
     const csv = leadsToCsv([lead]);
     const lines = csv.replace(/^\uFEFF/, "").trimEnd().split("\r\n");
