@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
   requireAdmin(event); const id = requirePathParam(event); const patch = await readValidBody(event, BannerUpdateSchema); const prisma = usePrisma();
   assertValidContent({ content: patch.content });
   const old = await prisma.banner.findUnique({ where: { id }, include: bannerInclude }); if (!old) throwNotFound("Баннер не найден");
-  const targets = mergeBannerTargets({ onHome: old.onHome, categoryIds: old.categories.map((x) => x.id), pageIds: old.pages.map((x) => x.id) }, patch);
+  const targets = mergeBannerTargets({ onHome: old.onHome, categoryIds: old.categories.map((x) => x.id), pageIds: old.pages.map((x) => x.id), paths: old.paths }, patch);
   if (!hasBannerTarget(targets)) throwFieldError("onHome", "Выберите страницы показа");
   await validateBannerTargets(prisma, patch);
   const { categoryIds, pageIds, ...fields } = patch;

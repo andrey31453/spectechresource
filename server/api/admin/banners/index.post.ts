@@ -8,6 +8,6 @@ export default defineEventHandler(async (event) => {
   assertValidContent({ content: input.content });
   if (!hasBannerTarget(input)) throwFieldError("onHome", "Выберите страницы показа");
   await validateBannerTargets(prisma, input);
-  const item = await prisma.banner.create({ data: { title: input.title, content: input.content, image: input.image, markerText: input.markerText, markerImage: input.markerImage, sortOrder: input.sortOrder, isPublished: input.isPublished, onHome: input.onHome, ...bannerTargets(input, "connect") }, include: bannerInclude });
+  const item = await prisma.banner.create({ data: { title: input.title, content: input.content, image: input.image, markerText: input.markerText, markerImage: input.markerImage, sortOrder: input.sortOrder, isPublished: input.isPublished, onHome: input.onHome, paths: input.paths, ...bannerTargets(input, "connect") }, include: bannerInclude });
   setResponseStatus(event, 201); return { banner: toAdminBanner(item) };
 });

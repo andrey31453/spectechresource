@@ -35,6 +35,8 @@ const attachments = [
 
 <template>
   <article id="zakupki" data-lead-page class="bg-cement2 text-ink">
+    <PageBanner scope="path" path="/zakupki" />
+
     <section class="bg-night text-snow">
       <div class="mx-auto max-w-site px-5 pb-16 pt-6 md:px-8 md:pb-24">
         <div class="[&_a]:text-fog [&_span]:text-fog [&_nav]:mb-10 [&_nav]:text-fog">

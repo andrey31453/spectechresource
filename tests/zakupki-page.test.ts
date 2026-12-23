@@ -14,6 +14,7 @@ describe("страница «Закупки»", () => {
     expect(page).toContain("Приглашение к участию");
     expect(page).toContain("Что приложить к запросу");
     expect(page).toContain("<TenderLeadForm");
+    expect(page).toContain('<PageBanner scope="path" path="/zakupki" />');
   });
 
   it("форма собирает обязательные поля закупки и отправляет по месту «tender»", () => {

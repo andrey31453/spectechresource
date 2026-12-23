@@ -180,6 +180,8 @@ model Banner {
   sortOrder   Int      @default(0)
   isPublished Boolean  @default(true)
   onHome      Boolean  @default(false)
+  /// Внутренние адреса сайта, на которых показывать баннер (например, "/zakupki").
+  paths       String[] @default([])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

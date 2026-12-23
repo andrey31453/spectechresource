@@ -5,6 +5,7 @@ import { renderContentParts } from "./content-render";
 
 export function publicBannerWhere(scope: BannerScope, slug: string): Prisma.BannerWhereInput {
   if (scope === "home") return { isPublished: true, onHome: true };
+  if (scope === "path") return { isPublished: true, paths: { has: slug } };
   const page = { slug, isPublished: true };
   if (scope === "category") return { isPublished: true, categories: { some: page } };
   return { isPublished: true, pages: { some: page } };

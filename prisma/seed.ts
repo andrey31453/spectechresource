@@ -11,6 +11,7 @@
 import "dotenv/config";
 import { modelSlug } from "../shared/utils/model-slug";
 import { aboutPageSeed, aboutReviewSeed, aboutThankLetterSeed, contractPageSeed } from "./about-page-data";
+import { bannerSeed } from "./banner-data";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 
@@ -1400,24 +1401,12 @@ async function main() {
     });
   }
 
-  // 9. Баннер главной (по макету): прежние баннеры удаляются, остаётся один.
+  // 9. Баннеры сайта (по макету): прежние баннеры удаляются, остаются демо-слайды.
+  //    Главная — по флагу onHome; закупки — по внутреннему адресу /zakupki.
   await prisma.banner.deleteMany({});
-  await prisma.banner.create({
-    data: {
-      title: "Уборка и вывоз снега в Москве",
-      content: [
-        "## Уборка и вывоз снега **в Москве**",
-        "",
-        "для дворов, парковок и промышленных площадок",
-        "",
-        "[lead-button:Рассчитать уборку снега]",
-      ].join("\n"),
-      image: "/landing/images/hero/sneg-uborka.webp",
-      sortOrder: 10,
-      isPublished: true,
-      onHome: true,
-    },
-  });
+  for (const banner of bannerSeed) {
+    await prisma.banner.create({ data: banner });
+  }
 
   // 10. Итог
   const [

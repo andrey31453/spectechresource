@@ -8,20 +8,27 @@ useSeoMeta({ title: "Баннеры · админка", robots: "noindex, nofoll
 const requestFetch = useRequestFetch();
 const { data, error, refresh } = await useAsyncData("admin-banners", () => requestFetch<AdminBannersDto>("/api/admin/banners"));
 throwIfError(error.value);
-function empty() { return { title: "", content: "", image: "", markerText: "", markerImage: "", sortOrder: 10, isPublished: true, onHome: false, categoryIds: [] as string[], pageIds: [] as string[] }; }
+function empty() { return { title: "", content: "", image: "", markerText: "", markerImage: "", sortOrder: 10, isPublished: true, onHome: false, categoryIds: [] as string[], pageIds: [] as string[], paths: [] as string[] }; }
 const form = ref(empty());
 const editingId = ref<string | null>(null);
 const formOpen = ref(false);
 const notice = ref("");
 const preview = ref<BannerSlide | null>(null);
 const { fieldErrors, formError, pending, submit, reset, errorFor } = useAdminForm();
+/** Адреса вводятся строками; в форме храним массивом, разбираем при сохранении. */
+const pathsRaw = ref("");
+function parsePaths(value: string): string[] {
+  return value.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean);
+}
 function edit(item?: AdminBannerDto) {
   reset(); preview.value = null; editingId.value = item?.id ?? null;
-  form.value = item ? { ...item, markerText: item.markerText || "", markerImage: item.markerImage || "", categoryIds: [...item.categoryIds], pageIds: [...item.pageIds] } : empty();
+  form.value = item ? { ...item, markerText: item.markerText || "", markerImage: item.markerImage || "", categoryIds: [...item.categoryIds], pageIds: [...item.pageIds], paths: [...item.paths] } : empty();
+  pathsRaw.value = (item?.paths ?? []).join("\n");
   formOpen.value = true; notice.value = "";
 }
 async function save() {
   reset();
+  form.value.paths = parsePaths(pathsRaw.value);
   const parsed = v.safeParse(BannerCreateSchema, form.value);
   if (!parsed.success) {
     for (const issue of parsed.issues) fieldErrors.value[issue.path?.map((part) => part.key).join(".") || "content"] = issue.message;
@@ -44,7 +51,7 @@ const groups = computed(() => [
   { key: "pageIds" as const, title: "Страницы", items: data.value?.pages || [] },
 ]);
 function targets(item: AdminBannerDto) {
-  return [item.onHome ? "Главная" : "", ...groups.value.flatMap((group) => group.items.filter((option) => item[group.key].includes(option.id)).map((option) => option.label))].filter(Boolean).join(", ");
+  return [item.onHome ? "Главная" : "", ...item.paths.map((path) => `URL ${path}`), ...groups.value.flatMap((group) => group.items.filter((option) => item[group.key].includes(option.id)).map((option) => option.label))].filter(Boolean).join(", ");
 }
 </script>
 <template>
@@ -66,7 +73,8 @@ function targets(item: AdminBannerDto) {
           <div class="grid gap-2 py-3"><label v-for="option in group.items" :key="option.id"><input v-model="form[group.key]" type="checkbox" :value="option.id"> {{ option.label }}</label></div>
           <p v-if="errorFor(group.key)" class="field__error">{{ errorFor(group.key) }}</p>
         </details>
-        <p class="field__hint">Можно выбирать черновики страниц: на сайте баннер появится после публикации страницы. Для товара должен быть опубликован и его раздел.</p>
+        <AdminField label="Адреса показа (URL)" :error="errorFor('paths')" hint="Внутренние пути через запятую или с новой строки, например /zakupki. Без домена и без слэша в конце."><textarea v-model="pathsRaw" class="field__input field__textarea" rows="3" /></AdminField>
+        <p class="field__hint">Можно выбирать черновики страниц: на сайте баннер появится после публикации страницы. Для товара должен быть опубликован и его раздел. Адрес показывается, если сама страница вызывает баннер (CMS-страницы и страница закупок).</p>
       </fieldset>
       <div class="admin-form__actions"><button class="button" type="submit" :disabled="pending">{{ pending ? 'Сохраняем…' : 'Сохранить' }}</button><button class="button button--ghost" type="button" :disabled="pending" @click="showPreview">Предпросмотр</button><button class="button button--ghost" type="button" :disabled="pending" @click="formOpen = false">Отмена</button></div>
       <BannerGallery v-if="preview" :slides="[preview]" preview />

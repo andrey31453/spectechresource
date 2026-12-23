@@ -4,7 +4,7 @@ import { throwFieldError } from "./admin-request";
 export const bannerInclude = { categories: { select: { id: true } }, pages: { select: { id: true } } } satisfies Prisma.BannerInclude;
 
 export function toAdminBanner(item: Prisma.BannerGetPayload<{ include: typeof bannerInclude }>) {
-  return { id: item.id, title: item.title, content: item.content, image: item.image, markerText: item.markerText, markerImage: item.markerImage, sortOrder: item.sortOrder, isPublished: item.isPublished, onHome: item.onHome, categoryIds: item.categories.map((x) => x.id), pageIds: item.pages.map((x) => x.id) };
+  return { id: item.id, title: item.title, content: item.content, image: item.image, markerText: item.markerText, markerImage: item.markerImage, sortOrder: item.sortOrder, isPublished: item.isPublished, onHome: item.onHome, categoryIds: item.categories.map((x) => x.id), pageIds: item.pages.map((x) => x.id), paths: item.paths };
 }
 
 export function bannerTargets(data: { categoryIds?: string[]; pageIds?: string[] }, mode: "set" | "connect" = "set") {
