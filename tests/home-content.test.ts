@@ -155,7 +155,7 @@ describe("consolidated homepage content", () => {
     expect(home.indexOf('<HomeEditorialSections')).toBeGreaterThan(home.indexOf('<HomeParkCatalog'));
     expect(home.indexOf('<HomeEditorialSections')).toBeLessThan(home.indexOf('<FaqSection'));
     const ids = [...editorial.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
-    expect(ids).toEqual(["geografiya", "podbor", "uslugi", "formaty", "vybor", "podgotovka", "smena", "poryadok", "dokumenty", "cta"]);
+    expect(ids).toEqual(["geografiya", "podbor", "uslugi", "formaty", "vybor", "podgotovka", "smena", "poryadok", "cta"]);
     expect(editorial.indexOf('id="geografiya"')).toBeLessThan(editorial.indexOf('id="podbor"'));
     expect(editorial).toContain("Широкий ассортимент спецтехники для объектов в Москве и по всей Московской области");
     const document = read("docs/homepage-copy.md");
@@ -163,7 +163,9 @@ describe("consolidated homepage content", () => {
     const approved = document.slice(document.indexOf("### Блок 03а."), document.indexOf("### Блок 15."));
     const headings = [...approved.matchAll(/^## (.+)$/gm)].map(match => match[1]);
     expect(headings).toHaveLength(10);
-    for (const title of headings) expect(editorialText).toContain(title);
+    const documentsText = read("app/components/DocumentsSection.vue").replace(/<[^>]+>/g, "");
+    const editorialBlocks = `${editorialText}\n${documentsText}`;
+    for (const title of headings) expect(editorialBlocks).toContain(title);
   });
 
   it("keeps the final editorial CTA immediately before the homepage FAQ", () => {
@@ -270,7 +272,7 @@ describe("consolidated homepage content", () => {
   });
 
   it("uses the shared section kicker and mockup slanted markers in the order flow", () => {
-    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(10);
+    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(9);
     expect(editorial).toContain('<SectionKicker text="Подбор техники"');
     expect(editorial).toContain('<SectionKicker text="Порядок работы" tone="dark"');
     expect(read("app/components/SectionKicker.vue")).toContain("11.645px");
@@ -288,9 +290,21 @@ describe("consolidated homepage content", () => {
     const steps = editorial.slice(editorial.indexOf("const orderSteps"), editorial.indexOf("</script>"));
     expect([...steps.matchAll(/title: "([^"]+)"/g)].map(match => match[1]))
       .toEqual(["Заявка", "Подбор техники", "Расчёт", "Подача на объект"]);
-    for (const title of ["Подготовьте въезд — сберегите время", "Условия аренды — в договоре", "Москва и Московская область — работаем здесь", "Москва", "Московская область"]) {
+    for (const title of ["Подготовьте въезд — сберегите время", "Москва и Московская область — работаем здесь", "Москва", "Московская область"]) {
       expect(editorialText).toContain(title);
       expect(document).toContain(title);
+    }
+    const documents = read("app/components/DocumentsSection.vue");
+    const documentsText = documents.replace(/<[^>]+>/g, "");
+    expect(documentsText).toContain("Условия аренды — в договоре");
+    expect(document).toContain("Условия аренды — в договоре");
+    expect(editorial).toContain("<DocumentsSection");
+    expect(read("app/components/AboutCompany.vue")).toContain("<DocumentsSection");
+    expect(documents).toContain('href="/kontakty"');
+    expect(documents).toContain('href="/documents/dogovor-arendy-tehniki-s-ekipazhem.docx"');
+    expect(documents).toContain('href="/documents/kartochka-kompanii.docx"');
+    for (const removed of ["согласовать до начала", "ЭДО", "НДС", "В день подачи", "Проверьте"]) {
+      expect(documents).not.toContain(removed);
     }
     const geography = editorial.slice(editorial.indexOf('<section id="geografiya"'), editorial.indexOf('<section id="podbor"'));
     expect(geography.match(/cardTitleFlame/g)).toHaveLength(2);
@@ -302,11 +316,6 @@ describe("consolidated homepage content", () => {
     expect(geography).not.toContain("border-white/20");
     expect(editorial).toContain('border-t border-flame bg-coal');
     expect(editorial).toContain("ml-[7%] block h-1.5 w-[22%]");
-    const documents = editorial.slice(editorial.indexOf('<section id="dokumenty"'), editorial.indexOf('</section>', editorial.indexOf('<section id="dokumenty"')));
-    expect(documents).toContain('href="/kontakty"');
-    for (const removed of ["согласовать до начала", "ЭДО", "НДС", "В день подачи", "Проверьте"]) {
-      expect(documents).not.toContain(removed);
-    }
     const costs = editorial.slice(editorial.indexOf("const costs"), editorial.indexOf("const orderSteps"));
     expect([...costs.matchAll(/icon: "([^"]+)"/g)].map(match => match[1]))
       .toEqual(["excavator", "clock", "truck", "helmet"]);

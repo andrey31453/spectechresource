@@ -55,6 +55,8 @@ const clients = [
       </div>
     </section>
 
+    <DocumentsSection />
+
     <section class="bg-carbon text-white" aria-labelledby="about-advantages-title">
       <div :class="[shell, 'grid! gap-10 lg:grid-cols-2']">
         <div>

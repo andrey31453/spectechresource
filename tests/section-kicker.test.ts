@@ -30,7 +30,7 @@ describe("section kicker", () => {
   });
 
   it("stands above every home and about section heading", () => {
-    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(10);
+    expect(editorial.match(/<SectionKicker\b/g)).toHaveLength(9);
     for (const text of [
       "География",
       "Подбор техники",
@@ -40,17 +40,20 @@ describe("section kicker", () => {
       "Подготовка",
       "Стоимость",
       "Порядок работы",
-      "Документы",
       "Расчёт заказа",
     ]) {
       expect(editorial).toContain(`<SectionKicker text="${text}"`);
     }
+    const documents = read("app/components/DocumentsSection.vue");
+    expect(documents).toContain('<SectionKicker text="Документы"');
+    expect(editorial).toContain("<DocumentsSection");
     expect(editorial.match(/tone="dark"/g)).toHaveLength(5);
     expect(read("app/components/HomeParkCatalog.vue")).not.toContain("<SectionKicker");
     expect(read("app/components/FaqSection.vue")).toContain("<SectionKicker");
     expect(read("app/pages/index.vue")).toContain("<FaqSection");
     const about = read("app/components/AboutCompany.vue");
     expect(about.match(/<SectionKicker\b/g)).toHaveLength(4);
+    expect(about).toContain("<DocumentsSection");
     expect(about).toContain('<SectionKicker text="Преимущества" tone="dark"');
     expect(about).toContain('<SectionKicker text="Клиенты"');
   });

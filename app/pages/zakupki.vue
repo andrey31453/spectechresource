@@ -34,7 +34,7 @@ const attachments = [
 </script>
 
 <template>
-  <article id="zakupki" data-lead-page class="bg-cement2 text-ink">
+  <article id="zakupki" data-lead-page class="bg-white text-ink">
     <PageBanner scope="path" path="/zakupki" />
 
     <section class="bg-night text-snow">
@@ -75,14 +75,14 @@ const attachments = [
       </div>
     </section>
 
-    <section class="bg-white">
+    <section class="bg-canvas">
       <div class="mx-auto max-w-site px-5 py-16 md:px-8 md:py-24">
         <SectionKicker text="Как мы участвуем" />
         <div class="grid gap-6 md:grid-cols-2">
           <article
             v-for="block in blocks"
             :key="block.title"
-            class="rounded-card border border-light bg-surface p-6 md:p-8"
+            class="rounded-card border border-light bg-white p-6 md:p-8"
           >
             <p class="mb-3 font-mono text-xs uppercase tracking-widest text-ember-ink">{{ block.kicker }}</p>
             <h2 class="mb-4 text-2xl font-semibold leading-tight md:text-3xl">{{ block.title }}</h2>
@@ -92,7 +92,7 @@ const attachments = [
       </div>
     </section>
 
-    <section class="bg-cement2">
+    <section class="bg-canvas">
       <div class="mx-auto grid max-w-site gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-20">
         <div class="self-start">
           <SectionKicker text="Запрос" />

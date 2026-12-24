@@ -174,7 +174,7 @@ function resetForm() {
   <form
     id="tender-form"
     ref="formEl"
-    class="relative scroll-mt-24 rounded-card border border-light bg-surface p-5 shadow-card sm:p-6"
+    class="relative scroll-mt-24 rounded-card border border-light bg-white p-5 shadow-card sm:p-6"
     novalidate
     @submit.prevent="submit"
   >

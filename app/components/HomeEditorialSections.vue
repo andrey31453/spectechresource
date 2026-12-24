@@ -10,7 +10,6 @@ const shell = "mx-auto w-full max-w-site px-6 py-14 md:px-12 md:py-20 lg:px-[72p
 const heading = "m-0! max-w-5xl text-[clamp(28px,3.8vw,64px)]! leading-[1.08]! font-medium! tracking-normal! normal-case! text-inherit! [overflow-wrap:anywhere]";
 const copy = "m-0! max-w-[68ch] text-base! leading-[1.7]! text-inherit!";
 const button = "btn-skew inline-flex! min-h-11! max-w-full items-center justify-center gap-3 rounded-none bg-flame px-[50px] py-3 text-center text-[clamp(13px,0.95vw,16px)]! leading-snug! font-black! italic text-carbon! no-underline! [font-family:var(--font-logo)] transition-none! hover:bg-flame2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-inset motion-reduce:transition-none!";
-const documentLink = "inline-flex! min-h-11! items-center gap-2 border-b-2 border-flame text-base! font-bold! text-inherit! no-underline! [font-family:var(--font-logo)] hover:border-flame2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-carbon";
 const cardTitle = "m-0! text-xl! leading-snug! font-bold! tracking-normal! normal-case! text-inherit!";
 const serviceTitle = "m-0! text-xl! leading-snug! font-bold! tracking-normal! uppercase! text-inherit!";
 const cardTitleFlame = "m-0! text-xl! leading-snug! font-bold! tracking-normal! normal-case! text-flame!";
@@ -364,21 +363,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section id="dokumenty" aria-labelledby="home-documents-title">
-      <div :class="shell">
-        <SectionKicker text="Документы" />
-        <h2 id="home-documents-title" :class="heading">Условия аренды — в договоре</h2>
-        <div class="mt-6 grid! gap-6 md:grid-cols-2">
-          <p :class="copy">Предмет аренды, оплата и обязанности сторон фиксируются в договоре, а фактический объём работ — в закрывающих документах.</p>
-          <p :class="copy">Нужны реквизиты для оформления? Данные компании и способы связи собраны в разделе «Контакты».</p>
-        </div>
-        <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <a href="/kontakty" :class="button">Контакты и реквизиты</a>
-          <a href="/documents/dogovor-arendy-tehniki-s-ekipazhem.docx" :class="documentLink">Скачать договор аренды</a>
-          <a href="/documents/kartochka-kompanii.docx" :class="documentLink">Карточка компании</a>
-        </div>
-      </div>
-    </section>
+    <DocumentsSection />
 
     <section id="cta" class="bg-carbon text-white" aria-labelledby="home-period-title">
       <div :class="[shell, 'grid! gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end']">
