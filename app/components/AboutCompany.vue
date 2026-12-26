@@ -10,17 +10,23 @@ const advantages = [
   "Оперативная замена оборудования в случае неисправности.",
   "Индивидуальный подход к решению нестандартных производственных задач.",
 ];
-const clients = [
-  { name: "АО «ОЭК»", src: "/landing/images/clients/01-oek.webp", width: 221, height: 78 },
-  { name: "ГУП «Мосводосток»", src: "/landing/images/clients/02-mosvodostok.webp", width: 225, height: 62 },
-  { name: "АНО «ОЭК Стройтрест»", src: "/landing/images/clients/03-oek-stroytrest.webp", width: 212, height: 76 },
-  { name: "АНО «МВС Стройтрест»", src: "/landing/images/clients/04-mvs-stroytrest.webp", width: 168, height: 57 },
-  { name: "Префектура СВАО", src: "/landing/images/clients/08-prefektura-svao.webp", width: 129, height: 104 },
-  { name: "Префектура ЮАО", src: "/landing/images/clients/09-prefektura-uao.webp", width: 101, height: 100 },
-  { name: "ГБУ «Автомобильные дороги»", src: "/landing/images/clients/05-avtomobilnye-dorogi.webp", width: 226, height: 52 },
-  { name: "АО «Мослифт»", src: "/landing/images/clients/06-moslift.webp", width: 226, height: 71 },
-  { name: "ГУП «Москоллектор»", src: "/landing/images/clients/07-moskollektor.webp", width: 226, height: 48 },
-  { name: "ООО «Интех»", src: "/landing/images/clients/10-inteh.webp", width: 182, height: 44 },
+type ClientLogo = { name: string; src: string; width: number; height: number };
+
+/** Первый ряд — 5 логотипов, второй — 6; порядок задан заказчиком. */
+const clientsRow1: ClientLogo[] = [
+  { name: "Объединённая энергетическая компания", src: "/images/clients/01-obedinennaya-energeticheskaya-kompaniya.png", width: 204, height: 78 },
+  { name: "ОЭК Стройтрест", src: "/images/clients/02-oek-stroytrest.png", width: 310, height: 70 },
+  { name: "Мослифт", src: "/images/clients/03-moslift.png", width: 285, height: 78 },
+  { name: "Энергосервис", src: "/images/clients/04-energoservis.png", width: 318, height: 81 },
+  { name: "Автомобильные дороги", src: "/images/clients/05-avtomobilnye-dorogi.png", width: 291, height: 98 },
+];
+const clientsRow2: ClientLogo[] = [
+  { name: "Москоллектор", src: "/images/clients/06-moskollektor.png", width: 224, height: 133 },
+  { name: "Мосводосток", src: "/images/clients/07-mosvodostok.png", width: 172, height: 152 },
+  { name: "МВСС", src: "/images/clients/08-mvss.png", width: 178, height: 152 },
+  { name: "Префектура СВАО", src: "/images/clients/09-prefektura-svao.png", width: 176, height: 131 },
+  { name: "Префектура ЮАО", src: "/images/clients/10-prefektura-yuao.png", width: 309, height: 133 },
+  { name: "Интех", src: "/images/clients/11-inteh.png", width: 239, height: 99 },
 ];
 </script>
 
@@ -97,29 +103,31 @@ const clients = [
       </div>
     </section>
 
-    <section class="bg-white" aria-labelledby="about-clients-title">
+    <section class="bg-canvas" aria-labelledby="about-clients-title">
       <div :class="shell">
         <SectionKicker text="Клиенты" />
         <h2 id="about-clients-title" :class="heading">Клиенты и партнёры</h2>
-        <p :class="[copy, 'mt-8!']">Компании и организации, которые выбирают нашу технику для своих проектов.</p>
-        <ul class="m-0! mt-10! grid! list-none! grid-cols-2 gap-4 p-0! sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
-          <li v-for="client in clients" :key="client.src">
-            <figure class="m-0! flex h-full flex-col items-center justify-between gap-4 rounded-card border border-rail bg-[#f9fafc] p-5 transition-colors hover:border-flame">
-              <span class="flex h-16 w-full items-center justify-center">
-                <img
-                  :src="client.src"
-                  :alt="client.name"
-                  :width="client.width"
-                  :height="client.height"
-                  loading="lazy"
-                  decoding="async"
-                  class="max-h-16 w-auto max-w-full object-contain"
-                >
-              </span>
-              <figcaption class="text-center text-sm! leading-snug! font-bold! text-carbon!">{{ client.name }}</figcaption>
-            </figure>
-          </li>
-        </ul>
+        <p :class="[copy, 'mt-8!']">Городское хозяйство, дорожные работы и капитальный ремонт</p>
+        <div class="mt-10 border-y-2 border-flame">
+          <ul class="m-0! grid list-none! grid-cols-2 p-0! sm:grid-cols-3 lg:grid-cols-5">
+            <li
+              v-for="client in clientsRow1"
+              :key="client.src"
+              class="flex min-h-[104px] items-center justify-center px-3 py-5 sm:min-h-[124px] sm:px-5 lg:min-h-[148px] lg:px-6"
+            >
+              <img :src="client.src" :alt="client.name" :width="client.width" :height="client.height" loading="lazy" decoding="async" class="max-h-[64px] w-auto max-w-full object-contain sm:max-h-[80px] lg:max-h-[96px]">
+            </li>
+          </ul>
+          <ul class="m-0! grid list-none! grid-cols-2 border-t-2 border-flame p-0! sm:grid-cols-3 lg:grid-cols-6">
+            <li
+              v-for="client in clientsRow2"
+              :key="client.src"
+              class="flex min-h-[104px] items-center justify-center px-3 py-5 sm:min-h-[124px] sm:px-5 lg:min-h-[148px] lg:px-6"
+            >
+              <img :src="client.src" :alt="client.name" :width="client.width" :height="client.height" loading="lazy" decoding="async" class="max-h-[64px] w-auto max-w-full object-contain sm:max-h-[80px] lg:max-h-[96px]">
+            </li>
+          </ul>
+        </div>
         <div class="mt-10 text-right">
           <SiteButton href="#zayavka" with-arrow>Запросить коммерческое предложение</SiteButton>
         </div>

@@ -66,8 +66,9 @@ html body a:any-link:hover {
   --color-light: #e8e5db;
 
   /* Светлая полоса макета STR_site (hero-spec.txt): фон заголовка сайта и блока
-     каталога #F3F4F8, текст #333333, приглушённый #4D4D4D, тонкая граница #DADCE0. */
-  --color-canvas: #f3f4f8;
+     каталога (`--color-canvas`), текст #333333, приглушённый #4D4D4D, тонкая граница #DADCE0.
+     Значение canvas — #F7F6F9 (заказчик уточнил тон 26.12.2026; в hero-spec было #F3F4F8). */
+  --color-canvas: #f7f6f9;
   --color-coal: #333333;
   /* Тёмная полоса шапки и текст на жёлтых кнопках макета STR_site_2 (#262626). */
   --color-carbon: #262626;
